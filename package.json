@@ -1,0 +1,20 @@
+{
+  "name": "crit-spike",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "engines": {"node": "24.x"},
+  "scripts": {"build": "vite build web --outDir ../dist --emptyOutDir"},
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@vercel/blob": "^3.0.1",
+    "@vercel/functions": "^4.0.8",
+    "fastify": "^5.4.0",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/ws": "^8",
+    "vite": "^7.0.0"
+  }
+}

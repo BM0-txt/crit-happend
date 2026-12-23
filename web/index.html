@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proba hostinga</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:24px auto;max-width:900px;padding:0 16px;background:#14161a;color:#e8e8e8}
+button,input{font:inherit;padding:6px 12px;margin:4px 4px 4px 0}
+pre{background:#0c0d10;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-word;border-radius:6px}
+h2{font-size:16px;margin:24px 0 4px}
+</style>
+</head>
+<body>
+<h1>Proba hostinga</h1>
+<p>Upiši ključ (SPIKE_KEY), pokreni provjere redom, pa na kraju pritisni „Kopiraj izvještaj”.</p>
+<input id="key" type="password" placeholder="SPIKE_KEY" size="32">
+<h2>1. Poslužitelj i datoteke</h2>
+<button data-get="/api/ping">Ping kroz /api</button>
+<button data-get="/alt/ping">Ping kroz /alt</button>
+<button data-get="/api/files">Datoteke</button>
+<h2>2. Baza</h2>
+<button data-get="/api/db">Turso</button>
+<button data-get="/api/wait">waitUntil</button>
+<button data-get="/api/wait/result">waitUntil rezultat (nakon 5 s)</button>
+<h2>3. Blob</h2>
+<button data-get="/api/blob" id="blob">Blob na poslužitelju</button>
+<button id="signed">Potpisani URL iz preglednika</button>
+<input id="file" type="file">
+<button id="upload">Izravan upload</button>
+<button data-get="/api/blob/clean">Očisti</button>
+<h2>4. WebSocket</h2>
+<button data-ws="/game-sync">Spoji /game-sync</button>
+<button data-ws="/api/server">Spoji /api/server</button>
+<button id="say">Pošalji poruku</button>
+<p>Ostavi vezu otvorenu barem šest minuta da se vidi prekid na 300 s.</p>
+<h2>Izvještaj</h2>
+<button id="copy">Kopiraj izvještaj</button>
+<pre id="out"></pre>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

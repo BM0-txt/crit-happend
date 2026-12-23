@@ -1,0 +1,8 @@
+CREATE TABLE spike_parent(id TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, body BLOB) STRICT;
+CREATE TABLE spike_child(id TEXT PRIMARY KEY, parent TEXT NOT NULL REFERENCES spike_parent(id) ON DELETE CASCADE,
+  at REAL NOT NULL DEFAULT (unixepoch('subsec')), CHECK(id GLOB '[a-z]*')) STRICT;
+CREATE TABLE spike_log(id INTEGER PRIMARY KEY AUTOINCREMENT, note TEXT NOT NULL) STRICT;
+CREATE TRIGGER spike_count AFTER INSERT ON spike_child BEGIN
+  UPDATE spike_parent SET n=n+1 WHERE id=NEW.parent;
+  INSERT INTO spike_log(note) VALUES('child '||NEW.id);
+END;
