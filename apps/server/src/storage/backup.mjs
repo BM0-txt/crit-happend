@@ -1,6 +1,7 @@
 import {decode,storeFile,rollback} from '../assets/media.ts'
 import {capture,insertBranch} from './checkpoints.ts'
 import {atomic} from './db.ts'
+import {schemaVersion} from './database.ts'
 import {DatabaseSync} from 'node:sqlite'
 import {createHash,randomUUID} from 'node:crypto'
 import {closeSync,existsSync,fsyncSync,lstatSync,mkdirSync,mkdtempSync,openSync,readFileSync,
@@ -40,7 +41,7 @@ function verifySql(path){
    db.exec('PRAGMA trusted_schema=OFF')
    check(db.prepare('PRAGMA integrity_check').get().integrity_check==='ok'&&!db.prepare('PRAGMA foreign_key_check').get(),'Neispravna SQLite baza')
    const version=db.prepare('PRAGMA user_version').get().user_version
-   check([13,14,15,16,17,18].includes(version),'Nepodržana verzija baze')
+   check(Number.isInteger(version)&&version>=13&&version<=schemaVersion,'Nepodržana verzija baze')
    return {version,media:db.prepare('SELECT hash,bytes FROM media_files ORDER BY hash').all()}
  }finally{db.close()}
 }
@@ -50,7 +51,7 @@ function readManifest(repo,id){
  const data=readFileSync(path)
  check(sha(data)===id,'Neispravan potpis sadržaja popisa')
  const m=JSON.parse(data)
- check(Number.isFinite(Date.parse(m.created))&&m.format===1&&[13,14,15,16,17,18].includes(m.version)&&['database','storage','campaign'].includes(m.scope)&&Array.isArray(m.files))
+ check(Number.isFinite(Date.parse(m.created))&&m.format===1&&Number.isInteger(m.version)&&m.version>=13&&m.version<=schemaVersion&&['database','storage','campaign'].includes(m.scope)&&Array.isArray(m.files))
  hash(m.set)
  return m
 }
@@ -265,7 +266,7 @@ export async function importCampaign(dir,repo,id,{dm,title='Uvezena igra',token}
      return await atomic(db,async()=>{
      const one=(sql,...args)=>db.prepare(sql).get(...args)
      const run=(sql,...args)=>db.prepare(sql).run(...args)
-     check(one('PRAGMA user_version').user_version===18,'Prvo nadogradi ciljnu bazu')
+     check(one('PRAGMA user_version').user_version===schemaVersion,'Prvo nadogradi ciljnu bazu')
      const owner=one('SELECT id FROM accounts WHERE id=? OR username=? ORDER BY id=? DESC',dm,dm,dm)?.id
      check(owner,'DM račun nije pronađen')
      const existing=one('SELECT game_id FROM imported_campaigns WHERE digest=?',digest)

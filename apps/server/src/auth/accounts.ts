@@ -107,14 +107,22 @@ export function registerAccounts(app:FastifyInstance,source:Db|DatabaseSync,setu
     }))
     const readable=files?assetRoutes(api,db,files,{member,atomic,body,audit}):undefined
     gameRoutes(api,db,{current,member,audit,body,name,atomic,fail,files,beforeRestore,origin})
-    let start=0,attempts=0,busy=0
+    let busy=0
+    // Counted in the database so every server instance shares the limit: per address and per account, each minute.
+    async function attempt(key:string,limit:number){
+      const now=Date.now()
+      const row=await db.prepare(`INSERT INTO login_attempts(key,started,count) VALUES(?,?,1) ON CONFLICT(key) DO UPDATE SET
+        count=CASE WHEN ?-started>=60000 THEN 1 ELSE count+1 END,
+        started=CASE WHEN ?-started>=60000 THEN ? ELSE started END RETURNING count`).get(key,now,now,now,now)
+      return Number(row?.count)>limit
+    }
     for(const mode of ['register','login']){
       api.post('/'+mode,{bodyLimit:4096},async req=>{
         const b=body(req),username=name(b.username),key=username.toLowerCase()
         if(!/^[\p{L}\p{N}_.-]{2,40}$/u.test(username)||typeof b.password!=='string'||
             b.password.length<12||b.password.length>256)fail(400)
-        if(Date.now()-start>=60000){start=Date.now();attempts=0}
-        if(++attempts>30||busy>=2)fail(429)
+        const crowded=await attempt('address:'+req.ip,30),hammered=await attempt('account:'+key,10)
+        if(crowded||hammered||busy>=2)fail(429)
         const user=await read('SELECT * FROM accounts WHERE login_key=?',key)
         const salt=user?user.salt as Uint8Array:randomBytes(16)
         busy++

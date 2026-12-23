@@ -1552,10 +1552,22 @@ Pri povratku na fizicke uredaje nastaviti 09-F.41 Inventory: DOC 5 vrsta predmet
 2026-12-23 · Završetak · Svi poslužiteljski moduli koriste asinkrono sučelje iz 10-004, a pozivnica i provjera adrese čitaju javnu adresu iz konteksta. Node testovi 142 od 144 uz 2 preskočena kao u 10-003, Vitest 2 od 2, Playwright 16 od 17. `backup.mjs` i `openDatabase` ostaju sinkroni jer rade samo lokalno.
 
 ### 10-007 · Nestabilni preglednički testovi
-2026-12-23 · Prepreka · `tests/battle.spec.ts` (ping nakon odobrenog pomaka) i `tests/sync.spec.ts` (reprodukcija zvuka) povremeno padaju s dva radnika. Ponavljanje na izvornom commitu 70fa1e8 daje isti pad testa borbe, pa uzrok nije pretvorba baze. Vratiti se prije vrata prekretnice M1.
+2026-12-23 · Prepreka · `tests/battle.spec.ts` (ping nakon odobrenog pomaka) i `tests/sync.spec.ts` (reprodukcija zvuka) povremeno padaju s dva radnika. Ponavljanje na izvornom commitu 70fa1e8 daje isti pad testa borbe, pa uzrok nije pretvorba baze. Vratiti se prije vrata prekretnice M1. **Riješeno:** [10-012](#10-012--vrata-prekretnice-m1).
 
 ### 10-008 · Probni projekt za hosting
 2026-12-23 · Napredak · Lokalna grana `spike` u mapi `D:\projects\crit-happend-spike` sadrži probni Fastify poslužitelj s provjerama za WebSocket, Turso, privatni Blob i `includeFiles`. Lokalno prolazi nad libSQL datotekom. Čeka Vercel projekt, Turso bazu i Blob store koje otvara korisnik.
 
 ### 10-009 · Magla bez PowerShella
 2026-12-23 · Završetak · Za 08-010 sliku karte pod maglom sada dekodira `sharp` umjesto PowerShella i System.Drawing, pa ista izvedba radi na Windowsu i na Linuxu. Novi `tests/fog.test.mjs` provjerava piksele vidljivih, istraženih i skrivenih polja. Na tri karte kampanje izlaz se od starog razlikuje u najviše 0,09 % bajtova, na rubu uklopljene slike, a crtanje je oko tri puta brže.
+
+### 10-010 · Sučelje za datoteke materijala
+2026-12-23 · Završetak · Novi `assets/store.ts` skriva gdje leže datoteke materijala. Rute materijala, sjeme Neon Saints, izvoz dnevnika, magla i provjera kontrolnih točaka idu kroz njega, zasad s upravljačem za disk. `backup.mjs` i dalje čita disk izravno jer radi samo lokalno.
+
+### 10-011 · Kratkotrajno stanje u bazi
+2026-12-23 · Završetak · Migracija 019 dodaje tablice `presence`, `screens` i `login_attempts`, pa prisutnost, grupni prikaz i ograničenje prijava više ne žive u memoriji procesa. Ograničenje prijava sada vrijedi po adresi (30 u minuti) i po računu (10 u minuti) umjesto jednog brojača za sve. Verzija sheme čita se iz zadnje datoteke migracije.
+
+### 10-012 · Vrata prekretnice M1
+2026-12-23 · Završetak · Za 10-007 test borbe sada čeka da DM-ova karta primi odobreni pomak, a test zvuka čeka do 15 s. Stanje nakon M1: build prolazi, Node testovi 146 od 148 uz 2 preskočena, Vitest 2 od 2, Playwright 17 od 17, Wi-Fi proba se podiže. Preostaje fizička provjera `START-WIFI-PROBA.bat` s mobitelima.
+
+### 10-013 · Pokretanje traži Node 24
+2026-12-23 · Napredak · `scripts\start.bat` je na ovom računalu birao Node 16 iz Program Files, koji ne može pokrenuti projekt. Novi `scripts\find-node.bat` uzima prvi Node 24 ili noviji s PATH-a, iz Program Files, iz nvm-a ili iz Codex okruženja.

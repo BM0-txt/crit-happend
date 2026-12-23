@@ -194,6 +194,8 @@ test('DM plays and resolves a combat encounter',async({page,browser})=>{
     await decision.click()
     await expect(pm.getByText(approve?/Token je na traženom/:/Zahtjev je zatvoren/)).toBeVisible({timeout:8000})
   }
+  // The DM map must have taken in the approved move first, or the chosen tool goes stale.
+  await expect(button('Odobri pomak')).toHaveCount(0)
   await click('Ping i crtanje')
   await field.click()
   await click('Pošalji ping')

@@ -1,9 +1,12 @@
 import {DatabaseSync} from 'node:sqlite'
-import {readFileSync,existsSync} from 'node:fs'
+import {readFileSync,readdirSync,existsSync} from 'node:fs'
 import {randomUUID} from 'node:crypto'
 import {join} from 'node:path'
 
 const root=new URL('../../../../', import.meta.url)
+// The newest schema is whatever the last migration file says, so adding a file is the whole upgrade.
+export const schemaVersion=Math.max(...readdirSync(new URL('database/migrations/',root))
+  .map(name=>/^(\d{3})\.sql$/.exec(name)).filter(match=>match!==null).map(match=>Number(match[1])))
 function verify(db:DatabaseSync){
   if(db.prepare('PRAGMA integrity_check').get()?.integrity_check!=='ok' ||
      db.prepare('PRAGMA foreign_key_check').get()) throw Error('Neispravna baza')
@@ -35,10 +38,10 @@ export function openDatabase(dir:string,temporary=false){
     db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000')
     const version=()=>db.prepare('PRAGMA user_version').get()?.user_version
     const initial=version()
-    if(initial===18){verify(db);return db}
-    if(typeof initial!=='number'||initial<0||initial>18)throw Error('Nepodržana verzija baze')
+    if(initial===schemaVersion){verify(db);return db}
+    if(typeof initial!=='number'||initial<0||initial>schemaVersion)throw Error('Nepodržana verzija baze')
     if(existing){
-      const path=join(dir,'backups','before-v18-'+randomUUID()+'.sqlite')
+      const path=join(dir,'backups','before-v'+schemaVersion+'-'+randomUUID()+'.sqlite')
       db.prepare('VACUUM INTO ?').run(path)
       const copy=new DatabaseSync(path,{readOnly:true})
       try{verify(copy)}finally{copy.close()}
@@ -46,7 +49,7 @@ export function openDatabase(dir:string,temporary=false){
     db.exec('BEGIN IMMEDIATE')
     if(version()!==initial)throw Error('Verzija baze je promijenjena')
     if(initial===0)migrate(db)
-    for(let n=Math.max(2,initial+1);n<=18;n++){
+    for(let n=Math.max(2,initial+1);n<=schemaVersion;n++){
       const file='database/migrations/'+String(n).padStart(3,'0')+'.sql'
       db.exec(readFileSync(new URL(file,root),'utf8'))
       if(version()!==n)throw Error('Migration version mismatch')

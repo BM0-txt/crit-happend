@@ -32,6 +32,8 @@ export async function purgeExpired(source:Db|DatabaseSync,now=Date.now()){
    await db.prepare(`DELETE FROM ${table} WHERE rowid IN (SELECT b.rowid FROM ${table} b LEFT JOIN bin_policy p ON p.game_id=b.game_id
      WHERE coalesce(p.days,30)>0 AND b.removed<=?-coalesce(p.days,30)*86400000)`).run(now)
  }
+ await db.prepare('DELETE FROM presence WHERE until<=?').run(now)
+ await db.prepare('DELETE FROM login_attempts WHERE started<=?').run(now-86400000)
  return (await db.prepare(`DELETE FROM journal WHERE kind='note' AND (game_id,id) IN
    (SELECT b.game_id,b.note FROM note_bin b LEFT JOIN bin_policy p ON p.game_id=b.game_id
     WHERE coalesce(p.days,30)>0 AND b.removed<=?-coalesce(p.days,30)*86400000)`).run(now)).changes

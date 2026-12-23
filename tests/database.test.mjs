@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {readFileSync,mkdtempSync,mkdirSync,readdirSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {openDatabase,preview} from '../apps/server/src/storage/database.ts'
+import {openDatabase,preview,schemaVersion} from '../apps/server/src/storage/database.ts'
 
 function fixture(t){
   const dir=mkdtempSync(join(tmpdir(),'dnd-migration-'))
@@ -70,7 +70,7 @@ test('v1 upgrade preserves existing game and backs up v1',t=>{
   db.close()
   const upgraded=openDatabase(dir)
   try{
-    assert.equal(upgraded.prepare('PRAGMA user_version').get().user_version,18)
+    assert.equal(upgraded.prepare('PRAGMA user_version').get().user_version,schemaVersion)
     assert.equal(upgraded.prepare('SELECT title FROM campaigns').get().title,'Existing')
     assert.equal(upgraded.prepare('SELECT count(*) n FROM accounts').get().n,0)
     const backup=new DatabaseSync(join(dir,'backups',readdirSync(join(dir,'backups'))[0]),{readOnly:true})
@@ -97,7 +97,7 @@ test('v2 upgrade keeps game, session, member and sheet ownership',t=>{
   db.close()
   const next=openDatabase(dir)
   try{
-    assert.equal(next.prepare('PRAGMA user_version').get().user_version,18)
+    assert.equal(next.prepare('PRAGMA user_version').get().user_version,schemaVersion)
     assert.equal(next.prepare('SELECT title FROM game_settings').get().title,'Original')
     assert.equal(next.prepare('SELECT status FROM sessions').get().status,'ended')
     assert.equal(next.prepare('SELECT identity_id FROM character_owners').get().identity_id,'guest')
@@ -122,7 +122,7 @@ test('v3 upgrade preserves current sheet, its version, owner and initial history
   db.close()
   const next=openDatabase(dir)
   try{
-    assert.equal(next.prepare('PRAGMA user_version').get().user_version,18)
+    assert.equal(next.prepare('PRAGMA user_version').get().user_version,schemaVersion)
     const snapshot=next.prepare('SELECT * FROM sheet_history').get()
     assert.equal(snapshot.version,7)
     assert.equal(JSON.parse(snapshot.sheet).nickname,'Legacy')
@@ -143,7 +143,7 @@ test('v4 upgrade seeds current scene, keeps other scenes hidden and persists pro
   db.close()
   const next=openDatabase(dir)
   try{
-    assert.equal(next.prepare('PRAGMA user_version').get().user_version,18)
+    assert.equal(next.prepare('PRAGMA user_version').get().user_version,schemaVersion)
     assert.equal(next.prepare('SELECT current_node FROM story_state').get().current_node,'s')
     assert.equal(JSON.parse(next.prepare("SELECT definition FROM story_nodes WHERE id='other'").get().definition).public,false)
     next.exec("UPDATE story_state SET current_node='other',version=1 WHERE game_id='g'")
@@ -169,7 +169,7 @@ test('v5 migration preserves story, copies backup and reopens economy',t=>{
   db.close()
   const next=openDatabase(dir)
   try{
-    assert.equal(next.prepare('PRAGMA user_version').get().user_version,18)
+    assert.equal(next.prepare('PRAGMA user_version').get().user_version,schemaVersion)
     assert.equal(next.prepare('SELECT version FROM story_state').get().version,12)
     assert.equal(next.prepare('SELECT game_id FROM economy').get().game_id,'g')
     next.exec("UPDATE economy SET version=7 WHERE game_id='g'")
@@ -195,7 +195,7 @@ test('v6 upgrade preserves economy and reopens combat state, without rerunning m
   db.close()
   const next=openDatabase(dir)
   try{
-    assert.equal(next.prepare('PRAGMA user_version').get().user_version,18)
+    assert.equal(next.prepare('PRAGMA user_version').get().user_version,schemaVersion)
     assert.equal(next.prepare('SELECT version FROM economy').get().version,12)
     assert.equal(next.prepare('SELECT game_id FROM combat_state').get().game_id,'g')
     next.prepare('UPDATE combat_state SET state=? WHERE game_id=?').run(JSON.stringify({status:'paused',round:4,current:'DOC'}),'g')
@@ -221,7 +221,7 @@ test('v7 migration preserves paused combat and reopens media indexes',t=>{
   db.close()
   const next=openDatabase(dir)
   try{
-    assert.equal(next.prepare('PRAGMA user_version').get().user_version,18)
+    assert.equal(next.prepare('PRAGMA user_version').get().user_version,schemaVersion)
     assert.equal(JSON.parse(next.prepare('SELECT state FROM combat_state').get().state).round,3)
     next.prepare('INSERT INTO media_files VALUES(?,?,?)').run('a'.repeat(64),'image/png',100)
     assert.equal(next.prepare('PRAGMA foreign_key_check').get(),undefined)
@@ -241,7 +241,7 @@ test('v8 migration preserves media and starts with empty maps',t=>{
  old.close()
  const next=openDatabase(dir)
  try{
-   assert.equal(next.prepare('PRAGMA user_version').get().user_version,18)
+   assert.equal(next.prepare('PRAGMA user_version').get().user_version,schemaVersion)
    assert.equal(next.prepare('SELECT bytes FROM media_files').get().bytes,100)
    assert.equal(next.prepare('SELECT count(*) AS n FROM maps').get().n,0)
    assert.equal(next.prepare('PRAGMA foreign_key_check').get(),undefined)
@@ -256,7 +256,7 @@ test('v9 journal upgrade preserves maps and reopens without a second backup',t=>
  for(let n=0;n<2;n++){
    const next=openDatabase(dir)
    try{
-     assert.equal(next.prepare('PRAGMA user_version').get().user_version,18)
+     assert.equal(next.prepare('PRAGMA user_version').get().user_version,schemaVersion)
      assert.equal(next.prepare('SELECT title FROM maps').get().title,'City')
      assert.equal(next.prepare('SELECT count(*) AS n FROM journal').get().n,0)
      assert.equal(next.prepare('PRAGMA foreign_key_check').get(),undefined)
@@ -281,7 +281,7 @@ test('v10 upgrade preserves private journal entries and makes a single backup',t
  for(let n=0;n<2;n++){
    const next=openDatabase(dir)
    try{
-     assert.equal(next.prepare('PRAGMA user_version').get().user_version,18)
+     assert.equal(next.prepare('PRAGMA user_version').get().user_version,schemaVersion)
      const note=next.prepare('SELECT * FROM journal').get()
      assert.equal(note.audience,'private')
      assert.equal(JSON.parse(note.content).text,'personal')
@@ -306,7 +306,7 @@ test('v11 chronicle migration preserves discovery stages and reopens cleanly',t=
  for(let n=0;n<2;n++){
    const db=openDatabase(dir)
    try{
-     assert.equal(db.prepare('PRAGMA user_version').get().user_version,18)
+     assert.equal(db.prepare('PRAGMA user_version').get().user_version,schemaVersion)
      assert.equal(JSON.parse(db.prepare('SELECT state FROM journal_tracks').get().state).stages[0].text,'City')
      assert.equal(db.prepare('SELECT count(*) AS n FROM journal_recaps').get().n,0)
      assert.equal(db.prepare('PRAGMA foreign_key_check').get(),undefined)
@@ -331,7 +331,7 @@ test('v12 upgrade keeps published recaps and reopens without a second migration'
  for(let n=0;n<2;n++){
    const db=openDatabase(dir)
    try{
-     assert.equal(db.prepare('PRAGMA user_version').get().user_version,18)
+     assert.equal(db.prepare('PRAGMA user_version').get().user_version,schemaVersion)
      assert.equal(db.prepare('SELECT text FROM journal_recaps WHERE published=1').get().text,'Story')
      assert.equal(db.prepare('SELECT count(*) AS n FROM checkpoints').get().n,0)
      assert.equal(db.prepare('PRAGMA foreign_key_check').get(),undefined)
@@ -379,7 +379,7 @@ test('v14 upgrade preserves notes and retention while adding both new bins',t=>{
  old.close()
  const db=openDatabase(dir)
  try{
-   assert.equal(db.prepare('PRAGMA user_version').get().user_version,18)
+   assert.equal(db.prepare('PRAGMA user_version').get().user_version,schemaVersion)
    assert.equal(db.prepare('SELECT note FROM note_bin').get().note,'memo')
    assert.equal(db.prepare('SELECT days FROM bin_policy').get().days,0)
    for(const table of ['mark_bin','mix_bin'])assert.equal(db.prepare('SELECT count(*) n FROM '+table).get().n,0)
@@ -395,7 +395,7 @@ test('v15 upgrade adds voting without changing the existing session',t=>{
  old.close()
  const db=openDatabase(dir)
  try{
-   assert.equal(db.prepare('PRAGMA user_version').get().user_version,18)
+   assert.equal(db.prepare('PRAGMA user_version').get().user_version,schemaVersion)
    assert.equal(db.prepare('SELECT title FROM sessions').get().title,'Original')
    assert.equal(db.prepare('SELECT count(*) n FROM polls').get().n,0)
    assert.equal(db.prepare('SELECT count(*) n FROM poll_voters').get().n,0)
@@ -411,7 +411,7 @@ test('v16 upgrade preserves existing games and creates an empty layout store',t=
  old.close()
  const db=openDatabase(dir)
  try{
-   assert.equal(db.prepare('PRAGMA user_version').get().user_version,18)
+   assert.equal(db.prepare('PRAGMA user_version').get().user_version,schemaVersion)
    assert.equal(db.prepare('SELECT id FROM games').get().id,'g')
    assert.equal(db.prepare('SELECT count(*) n FROM dm_layouts').get().n,0)
    assert.equal(db.prepare('PRAGMA foreign_key_check').get(),undefined)
@@ -425,7 +425,7 @@ test('v17 upgrade preserves games and creates an empty character choice queue',t
  old.close()
  const db=openDatabase(dir)
  try{
-   assert.equal(db.prepare('PRAGMA user_version').get().user_version,18)
+   assert.equal(db.prepare('PRAGMA user_version').get().user_version,schemaVersion)
    assert.equal(db.prepare('SELECT id FROM games').get().id,'g')
    assert.equal(db.prepare('SELECT count(*) n FROM character_choices').get().n,0)
  }finally{db.close()}

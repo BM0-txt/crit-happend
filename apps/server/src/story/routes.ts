@@ -94,20 +94,27 @@ export function storyRoutes(api:FastifyInstance,db:Db,ctx:Context){
    const {game}=await ctx.member(req,true)
    return visual(req,game,String(ctx.body(req).source))
  })
- const screens=new Map<string,{run:string,version:number,card:Card|null}>()
- async function screen(game:string){
+ // The group screen lives in the database so every server instance shows the same card.
+ // It belongs to one run of the session and starts empty when that run changes.
+ type Screen={run:string,version:number,card:Card|null}
+ async function screen(game:string):Promise<Screen>{
    const session=await one("SELECT id,running_since FROM sessions WHERE game_id=? AND status='active'",game)
-   const run=session?JSON.stringify([session.id,session.running_since]):''
-   const old=screens.get(game)
-   if(old?.run===run)return old
-   const state={run,version:0,card:null}
-   screens.set(game,state)
-   return state
+   const stamp=session?JSON.stringify([session.id,session.running_since]):''
+   const old=await one('SELECT run,version,card FROM screens WHERE game_id=?',game)
+   if(old?.run===stamp)return {run:stamp,version:Number(old.version),card:old.card?JSON.parse(String(old.card)):null}
+   await run('INSERT INTO screens VALUES(?,?,0,NULL) ON CONFLICT(game_id) DO UPDATE SET run=excluded.run,version=0,card=NULL',game,stamp)
+   return {run:stamp,version:0,card:null}
+ }
+ // Saves only if nobody changed the screen since it was read.
+ async function show(game:string,state:Screen,card:Card|null){
+   const saved=await run('UPDATE screens SET card=?,version=version+1 WHERE game_id=? AND run=? AND version=?',
+     card?JSON.stringify(card):null,game,state.run,state.version)
+   return Number(saved.changes)>0
  }
  api.get(base+'/screen',async(req,reply)=>{
    const {game,role}=await ctx.member(req)
    reply.header('Cache-Control','no-store')
-   const state=await screen(game)
+   let state=await screen(game)
    const card=state.card
    if(card?.source){
      let valid=false
@@ -115,31 +122,28 @@ export function storyRoutes(api:FastifyInstance,db:Db,ctx:Context){
      catch(err){
        if(role!=='dm')return {card:null}
      }
-     // The check awaits. A card published meanwhile is not the one that failed it.
-     if(!valid&&state.card===card){state.card=null;state.version++}
+     // A card published meanwhile is not the one that failed the check, so re-read instead.
+     if(!valid)state=await show(game,state,null)?{...state,version:state.version+1,card:null}:await screen(game)
    }
    return role==='dm'?state:{card:state.card&&{...state.card,source:undefined}}
  })
  api.post(base+'/screen',async req=>{
    const {game}=await ctx.member(req,true),b=ctx.body(req),state=await screen(game)
    if(!state.run||b.run!==state.run||b.version!==state.version)ctx.fail(409)
-   if(b.hide===true)state.card=null
-   else{
+   let card:Card|null=null
+   if(b.hide!==true){
      const {title,text}=b
      if(typeof title!=='string'||!title.trim()||title.length>200||
        typeof text!=='string'||text.length>10000)return ctx.fail(400)
-     const card:Card={title:title.trim(),text:text.trim()}
+     card={title:title.trim(),text:text.trim()}
      if(b.source){
        card.source=String(b.source)
        card.visual=await visual(req,game,card.source)
        if(JSON.stringify(card.visual)!==JSON.stringify(b.visual))return ctx.fail(409)
-       // The check awaits. Another request may have changed the screen meanwhile.
-       if(screens.get(game)!==state||b.version!==state.version)ctx.fail(409)
      }
-     state.card=card
    }
-   state.version++
-   return state
+   if(!await show(game,state,card))ctx.fail(409)
+   return {run:state.run,version:state.version+1,card}
  })
  api.get(base,async req=>{
    const {game,role}=await ctx.member(req)

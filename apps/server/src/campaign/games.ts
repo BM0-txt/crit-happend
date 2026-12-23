@@ -74,20 +74,19 @@ export function gameRoutes(api:FastifyInstance,db:Db,ctx:GameContext){
   })
   const base='/games/:game'
   // Connection signals are transient and never change session attendance.
-  const signals=new Map<string,number>()
   api.post(base+'/presence',async req=>{
     const {game,id,role}=await member(req)
     const now=Date.now()
-    for(const [key,until] of signals)if(until<=now)signals.delete(key)
-    signals.set(game+'/'+id,now+30000)
+    await run('INSERT INTO presence VALUES(?,?,?) ON CONFLICT(game_id,identity_id) DO UPDATE SET until=excluded.until',game,id,now+30000)
     const session=await live(game)
     const status=session?.status??null
     if(role!=='dm')return {status,role,title:(await one('SELECT title FROM game_settings WHERE game_id=?',game))?.title}
-    const members=await all(`SELECT m.identity_id,m.role,m.read_all,m.edit_all,a.display_name,a.username,t.present
+    const members=await all(`SELECT m.identity_id,m.role,m.read_all,m.edit_all,a.display_name,a.username,t.present,
+      EXISTS(SELECT 1 FROM presence p WHERE p.game_id=m.game_id AND p.identity_id=m.identity_id AND p.until>?) AS recent
       FROM memberships m LEFT JOIN accounts a ON a.id=m.identity_id
       LEFT JOIN attendance t ON t.game_id=m.game_id AND t.session_id=? AND t.participant=m.identity_id
-      WHERE m.game_id=? AND m.role!='dm' ORDER BY a.display_name,m.identity_id`,session?.id??null,game)
-    return {status,session:session?.id??null,members:members.map(m=>({...m,recent:signals.has(game+'/'+m.identity_id)})),
+      WHERE m.game_id=? AND m.role!='dm' ORDER BY a.display_name,m.identity_id`,now,session?.id??null,game)
+    return {status,session:session?.id??null,members:members.map(m=>({...m,recent:!!m.recent})),
       pending:await all(`SELECT r.id,r.guest,a.username,a.display_name FROM requests r JOIN accounts a ON a.id=r.applicant
         WHERE r.game_id=? AND r.state='pending'`,game)}
   })
