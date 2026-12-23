@@ -16,6 +16,8 @@ h2{font-size:16px;margin:24px 0 4px}
 <p>Upiši ključ (SPIKE_KEY), pokreni provjere redom, pa na kraju pritisni „Kopiraj izvještaj”.</p>
 <input id="key" type="password" placeholder="SPIKE_KEY" size="32">
 <h2>1. Poslužitelj i datoteke</h2>
+<button data-get="/api/hello">Najjednostavnija funkcija</button>
+<button data-get="/api/plain">Goli poslužitelj</button>
 <button data-get="/api/ping">Ping kroz /api</button>
 <button data-get="/alt/ping">Ping kroz /alt</button>
 <button data-get="/api/files">Datoteke</button>
@@ -32,6 +34,7 @@ h2{font-size:16px;margin:24px 0 4px}
 <h2>4. WebSocket</h2>
 <button data-ws="/game-sync">Spoji /game-sync</button>
 <button data-ws="/api/server">Spoji /api/server</button>
+<button data-ws="/api/plain">Spoji /api/plain</button>
 <button id="say">Pošalji poruku</button>
 <p>Ostavi vezu otvorenu barem šest minuta da se vidi prekid na 300 s.</p>
 <h2>Izvještaj</h2>
