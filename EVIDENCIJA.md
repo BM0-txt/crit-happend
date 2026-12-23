@@ -1574,3 +1574,6 @@ Pri povratku na fizicke uredaje nastaviti 09-F.41 Inventory: DOC 5 vrsta predmet
 
 ### 10-014 · Upravljač za udaljenu bazu
 2026-12-23 · Napredak · `storage/turso.ts` daje isto asinkrono sučelje nad libSQL klijentom i u jednoj instanci propušta jedno pisanje odjednom. `npm run test:hosted` vrti postojeće Node testove kroz taj upravljač nad lokalnom libSQL datotekom, bez mreže: 146 od 148 uz 2 preskočena, isto kao lokalno. Ponašanje na pravom Tursu još treba potvrditi probnim projektom iz 10-008.
+
+### 10-015 · M1 i M2.1 u grani main
+2026-12-23 · Napredak · Na zahtjev korisnika grana `vercel` spojena je u `main` i poslana na GitHub: asinkrona baza, zajednička jezgra, sučelje za datoteke, magla bez PowerShella, migracija 019 i upravljač za udaljenu bazu. Grana `spike` iz 10-008 ostaje lokalna dok ne postoje Vercel projekt i Turso baza.
