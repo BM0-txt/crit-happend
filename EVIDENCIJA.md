@@ -1577,3 +1577,6 @@ Pri povratku na fizicke uredaje nastaviti 09-F.41 Inventory: DOC 5 vrsta predmet
 
 ### 10-015 · M1 i M2.1 u grani main
 2026-12-23 · Napredak · Na zahtjev korisnika grana `vercel` spojena je u `main` i poslana na GitHub: asinkrona baza, zajednička jezgra, sučelje za datoteke, magla bez PowerShella, migracija 019 i upravljač za udaljenu bazu. Grana `spike` iz 10-008 ostaje lokalna dok ne postoje Vercel projekt i Turso baza.
+
+### 10-016 · Računi otvoreni, probna grana poslana
+2026-12-23 · Napredak · Korisnik je otvorio Vercel projekt, spojio Turso i privatni Blob store s read-write tokenom. Grana `spike` iz 10-008 poslana je na GitHub radi preview deploya. Čeka se izvještaj provjera sa stranice probnog projekta.
