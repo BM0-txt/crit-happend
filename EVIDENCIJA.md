@@ -951,7 +951,7 @@ Svaki zapis ima trajnu oznaku faze i redni broj. Primjer upita za izmjenu je „
 2026-12-15 · Napredak · U 08-I DM i igrači mogu označiti polje na osam sekundi, crtati, dodavati tekst i uklanjati vlastite oznake, a DM upravlja dozvolom crtanja. Prošli su izgradnja, osam testova mapa i dva Chrome scenarija s provjerama isteka pinga i privatnosti crteža.
 
 ### 08-010 · Pozadina karte pod maglom
-2026-12-15 · Napredak · Za 02-110 i 04-045 lokalni Windows poslužitelj izrađuje zaseban PNG grupne ili osobne karte bez skrivenih piksela, uz zatamnjenje istraženih polja i provjeru ovlasti prije slanja. Prošli su izgradnja, 124 Node testa (jedan preskočen), dva Chrome scenarija i pet istodobnih zahtjeva, a pri selidbi na hosting provjeriti zamjenu za Windows System.Drawing.
+2026-12-15 · Napredak · Za 02-110 i 04-045 lokalni Windows poslužitelj izrađuje zaseban PNG grupne ili osobne karte bez skrivenih piksela, uz zatamnjenje istraženih polja i provjeru ovlasti prije slanja. Prošli su izgradnja, 124 Node testa (jedan preskočen), dva Chrome scenarija i pet istodobnih zahtjeva, a pri selidbi na hosting provjeriti zamjenu za Windows System.Drawing. **Zamijenjeno:** [10-009](#10-009--magla-bez-powershella).
 
 ### 08-011 · Završna provjera interaktivnih mapa
 2026-12-15 · Završetak · U 08-K DM može izraditi prvu kartu sa slikom i neobaveznom maglom, a novi odabir magle čeka spremljenu verziju. Prošli su izgradnja, 124 redovna Node testa, zaseban test uvoza zvuka, Vitest i tri Chrome scenarija na privremenim bazama, dok u 09 treba pripremiti stvarne karte Neon Saintsa i provjeriti fizičke uređaje.
@@ -1556,3 +1556,6 @@ Pri povratku na fizicke uredaje nastaviti 09-F.41 Inventory: DOC 5 vrsta predmet
 
 ### 10-008 · Probni projekt za hosting
 2026-12-23 · Napredak · Lokalna grana `spike` u mapi `D:\projects\crit-happend-spike` sadrži probni Fastify poslužitelj s provjerama za WebSocket, Turso, privatni Blob i `includeFiles`. Lokalno prolazi nad libSQL datotekom. Čeka Vercel projekt, Turso bazu i Blob store koje otvara korisnik.
+
+### 10-009 · Magla bez PowerShella
+2026-12-23 · Završetak · Za 08-010 sliku karte pod maglom sada dekodira `sharp` umjesto PowerShella i System.Drawing, pa ista izvedba radi na Windowsu i na Linuxu. Novi `tests/fog.test.mjs` provjerava piksele vidljivih, istraženih i skrivenih polja. Na tri karte kampanje izlaz se od starog razlikuje u najviše 0,09 % bajtova, na rubu uklopljene slike, a crtanje je oko tri puta brže.
