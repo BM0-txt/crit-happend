@@ -6,11 +6,13 @@ import Fastify,{type FastifyInstance} from 'fastify'
 import {WebSocketServer} from 'ws'
 import {registerAccounts,type Site} from './auth/accounts.ts'
 import {asDb,type Db} from './storage/db.ts'
+import type {Files} from './assets/store.ts'
 
 export type Options={
   db:Db|DatabaseSync
   setupKey?:string
-  assetDir?:string
+  // A folder for the local server, or another store for the hosted one.
+  assets?:string|Files
   beforeRestore?:()=>void|Promise<void>
   trialHost?:string
   // Hosted: the public addresses. Local: left out, and localOrigin names the
@@ -25,7 +27,7 @@ export const createApp=():FastifyInstance=>Fastify()
 // the API and the live channel that tells clients which area changed.
 export function buildApp(app:FastifyInstance,options:Options){
   const db=asDb(options.db)
-  const renewSeat=registerAccounts(app,db,options.setupKey,options.assetDir,options.beforeRestore,options.trialHost,options.site)
+  const renewSeat=registerAccounts(app,db,options.setupKey,options.assets,options.beforeRestore,options.trialHost,options.site)
   const allowed=(origin?:string)=>options.site?!!origin&&options.site.origins.includes(origin):origin===options.localOrigin?.()
   return {renewSeat,...syncHub(app,db,allowed)}
 }

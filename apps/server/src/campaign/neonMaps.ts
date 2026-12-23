@@ -2,7 +2,8 @@ import {readFileSync} from 'node:fs'
 import {randomUUID} from 'node:crypto'
 import type {Db} from '../storage/db.ts'
 import {initial} from '../maps/geometry.mjs'
-import {decode,storeFile} from '../assets/media.ts'
+import {decode} from '../assets/media.ts'
+import type {Files} from '../assets/store.ts'
 
 type Plan=[string,string,number,number,string[],[number,number,string][]]
 const entrances:Record<string,[number,number]>={
@@ -19,7 +20,7 @@ const plans:Plan[]=[
     [15,16,'Ulaz u postaju'],[4,5,'Kontrolna soba'],[15,8,'Jezgra'],[27,4,'Laboratorij']]]
 ]
 
-export async function seedMaps(db:Db,game:string,actor:string,dir:string|undefined,created:string[]){
+export async function seedMaps(db:Db,game:string,actor:string,files:Files|undefined,created:string[]){
   const links=new Map<string,string>()
   for(const [id,title,width,height,scenes,points] of plans){
     const state=initial({width,height,kind:'battle',fog:false})
@@ -33,10 +34,10 @@ export async function seedMaps(db:Db,game:string,actor:string,dir:string|undefin
       requires:null,link:null,event:null,dc:null
     }]))
     let asset=null
-    if(dir){
+    if(files){
       const source=new URL('../../../../campaigns/neon-saints/maps/'+id+'.png',import.meta.url)
       const file=decode(readFileSync(source).toString('base64'))
-      storeFile(dir,file,created)
+      await files.put(file,created)
       asset=randomUUID()
       await db.prepare('INSERT OR IGNORE INTO media_files VALUES(?,?,?)').run(file.hash,file.mime,file.bytes)
       await db.prepare(`INSERT INTO assets(id,owner,kind,name,folder,tags,categories,touched)

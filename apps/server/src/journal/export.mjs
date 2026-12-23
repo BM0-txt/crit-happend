@@ -1,4 +1,3 @@
-import {lstatSync,readFileSync} from 'node:fs'
 import {filePath} from '../assets/media.ts'
 
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -22,7 +21,7 @@ async function pdf(html,fail){
    await browser?.close()
  }
 }
-export async function renderExport(rows,m,b,{choice,readable,assetDir,fail}){
+export async function renderExport(rows,m,b,{choice,readable,files,fail}){
  const format=choice(b.format??'json',['json','html','md','txt','pdf'])
  const pictures={},counts=new Map()
  let bytes=0
@@ -36,11 +35,11 @@ export async function renderExport(rows,m,b,{choice,readable,assetDir,fail}){
      if(!Object.hasOwn(pictures,id)){
        const info=await readable?.(m.game,id,m.id,m.role==='dm')
        if(!info||info.kind!=='image'||!['image/png','image/jpeg','image/webp','image/gif'].includes(info.mime))continue
-       const path=filePath(assetDir,String(info.hash)),stat=lstatSync(path,{throwIfNoEntry:false})
-       if(!stat?.isFile()||stat.size!==info.bytes)fail(410)
-       bytes+=stat.size
+       const hash=String(info.hash)
+       if(await files.size(hash)!==info.bytes)fail(410)
+       bytes+=info.bytes
        if(bytes>16*1024*1024)fail(413)
-       pictures[id]='data:'+info.mime+';base64,'+readFileSync(path).toString('base64')
+       pictures[id]='data:'+info.mime+';base64,'+(await files.read(hash)).toString('base64')
      }
      ids.push(id)
    }

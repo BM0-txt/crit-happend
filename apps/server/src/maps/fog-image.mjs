@@ -1,18 +1,17 @@
 import {promisify} from 'node:util'
 import {crc32,deflate} from 'node:zlib'
-import {filePath} from '../assets/media.ts'
 
 // Keep only masked PNGs. Coalesce simultaneous requests from the same table.
 const cache=new Map(),pending=new Map()
 let bytes=0
-export async function renderFog(dir,source,view,key){
+export async function renderFog(files,source,view,key){
   if(cache.has(key))return cache.get(key)
   if(pending.has(key))return pending.get(key)
   if(pending.size>=3){
     await Promise.race(pending.values()).catch(()=>{})
-    return renderFog(dir,source,view,key)
+    return renderFog(files,source,view,key)
   }
-  const task=render(dir,source,view).then(png=>{
+  const task=render(files,source,view).then(png=>{
     cache.set(key,png)
     bytes+=png.length
     while(bytes>24*1024*1024||cache.size>16){
@@ -32,8 +31,8 @@ const sharp=()=>library??=import('sharp').then(module=>module.default)
 // Decodes the picture and says where it sits when fitted inside w by h without
 // stretching, centred. across and down map an output column or row to the
 // source pixel under its centre, so nothing is smoothed.
-async function fitted(path,w,h){
-  const {data,info}=await (await sharp())(path).toColourspace('srgb').ensureAlpha().raw({depth:'uchar'}).toBuffer({resolveWithObject:true})
+async function fitted(bytes,w,h){
+  const {data,info}=await (await sharp())(bytes).toColourspace('srgb').ensureAlpha().raw({depth:'uchar'}).toBuffer({resolveWithObject:true})
   const {width,height}=info
   if(!width||!height||info.channels!==4||data.length!==width*height*4)throw Error('Invalid raster')
   const fit=Math.min(w/width,h/height)
@@ -51,10 +50,10 @@ function chunk(type,data){
   const body=Buffer.concat([Buffer.from(type),data])
   return Buffer.concat([integer(data.length),body,integer(crc32(body))])
 }
-async function render(dir,{hash},{width,height,cells}){
+async function render(files,{hash},{width,height,cells}){
   const scale=2048/Math.max(width,height)
   const w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale))
-  const picture=await fitted(filePath(dir,hash),w,h)
+  const picture=await fitted(await files.read(hash),w,h)
   // PNG scanlines start with a zero filter byte. All hidden pixels stay zero, including RGB.
   const stride=1+w*4,raw=Buffer.alloc(h*stride)
   for(const [key,state] of Object.entries(cells)){

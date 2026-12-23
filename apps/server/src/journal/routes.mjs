@@ -5,7 +5,7 @@ import {inventory} from '../inventory/routes.ts'
 import {randomUUID} from 'node:crypto'
 const base='/games/:game/journal'
 
-export function journalRoutes(api,db,{member,atomic,body,fail,readable,load,settleQuest,assetDir}){
+export function journalRoutes(api,db,{member,atomic,body,fail,readable,load,settleQuest,files}){
  const one=(sql,...args)=>db.prepare(sql).get(...args)
  const all=(sql,...args)=>db.prepare(sql).all(...args)
  const run=(sql,...args)=>db.prepare(sql).run(...args)
@@ -155,7 +155,7 @@ export function journalRoutes(api,db,{member,atomic,body,fail,readable,load,sett
  }))
  api.get(base,async req=>feed(await member(req),req.query))
  recoveryRoutes(api,db,{member,body,atomic,one,all,run,text,list,choice,fail,feed,entry,content})
- chronicleRoutes(api,db,{member,body,atomic,one,all,run,text,list,choice,fail,feed,readable,assetDir})
+ chronicleRoutes(api,db,{member,body,atomic,one,all,run,text,list,choice,fail,feed,readable,files})
  async function feed(m,q={}){
    const dm=m.role==='dm'
    const rows=await all(`SELECT * FROM journal WHERE game_id=? AND NOT EXISTS

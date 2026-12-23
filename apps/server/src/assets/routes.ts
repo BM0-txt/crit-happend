@@ -2,8 +2,8 @@ import type {FastifyInstance,FastifyRequest} from 'fastify'
 import type {SQLInputValue} from 'node:sqlite'
 import type {Db} from '../storage/db.ts'
 import {randomUUID} from 'node:crypto'
-import {createReadStream,lstatSync,mkdirSync} from 'node:fs'
-import {channels,decode,fail,filePath,folder,imageSettings,integer,label,labels,obj,rollback,storeFile,track,type Data} from './media.ts'
+import {channels,decode,fail,folder,imageSettings,integer,label,labels,obj,track,type Data} from './media.ts'
+import type {Files} from './store.ts'
 
 interface Context{
  member:(req:FastifyRequest,dm?:boolean)=>Promise<{id:string,game:string,role:string}>
@@ -15,8 +15,7 @@ const base='/games/:game/assets'
 const params=(req:FastifyRequest)=>req.params as Record<string,string>
 const parse=(s:unknown)=>JSON.parse(String(s))
 const routeFile='/:asset/file'
-export function assetRoutes(api:FastifyInstance,db:Db,dir:string,ctx:Context){
- mkdirSync(dir,{recursive:true})
+export function assetRoutes(api:FastifyInstance,db:Db,store:Files,ctx:Context){
  // one/all/run and linked return promises: every use is awaited.
  const one=(sql:string,...args:SQLInputValue[])=>db.prepare(sql).get(...args)
  const all=(sql:string,...args:SQLInputValue[])=>db.prepare(sql).all(...args)
@@ -47,10 +46,10 @@ export function assetRoutes(api:FastifyInstance,db:Db,dir:string,ctx:Context){
    const created:string[]=[]
    // The await keeps a failed transaction inside this try, so its new files are removed.
    try{return await ctx.atomic(db,()=>fn(created))}
-   catch(e){rollback(created);throw e}
+   catch(e){await store.remove(created);throw e}
  }
  async function version(asset:string,revision:number,file:ReturnType<typeof decode>,created:string[]){
-   storeFile(dir,file,created)
+   await store.put(file,created)
    await run('INSERT OR IGNORE INTO media_files VALUES(?,?,?)',file.hash,file.mime,file.bytes)
    await run('INSERT INTO asset_versions VALUES(?,?,?,?)',asset,revision,file.hash,Date.now())
  }
@@ -86,7 +85,7 @@ export function assetRoutes(api:FastifyInstance,db:Db,dir:string,ctx:Context){
          await run('INSERT INTO assets(id,owner,kind,name,folder,tags,categories,touched) VALUES(?,?,?,?,?,?,?,?)',
            asset,id,kind,name,folder,JSON.stringify(tags),JSON.stringify(categories),Date.now())
          await version(asset,1,file,created)
-       }else storeFile(dir,file,created)
+       }else await store.put(file,created)
        await attach(game,asset,Number((await owned(id,asset)).library_revision))
        await ctx.audit(id,id,'asset.import',{asset,duplicate},game)
        report.push({...summary,asset})
@@ -204,9 +203,8 @@ export function assetRoutes(api:FastifyInstance,db:Db,dir:string,ctx:Context){
    const revision=(req.query as {revision?:string}).revision
    if(revision!==undefined&&String(r?.revision)!==revision)fail(409)
    if(!r)fail(404)
-   const path=filePath(dir,String(r.hash)),size=Number(r.bytes)
-   const stat=lstatSync(path,{throwIfNoEntry:false})
-   if(!stat?.isFile()||stat.size!==size)fail(410)
+   const hash=String(r.hash),size=Number(r.bytes)
+   if(await store.size(hash)!==size)fail(410)
    let start=0,end=size-1
    const range=req.headers.range
    reply.header('Accept-Ranges','bytes').header('X-Content-Type-Options','nosniff')
@@ -219,7 +217,7 @@ export function assetRoutes(api:FastifyInstance,db:Db,dir:string,ctx:Context){
      reply.code(206).header('Content-Range','bytes '+start+'-'+end+'/'+size)
    }
    if(role==='dm')await run('UPDATE assets SET touched=? WHERE id=?',Date.now(),asset)
-   return reply.type(String(r.mime)).header('Content-Length',end-start+1).send(createReadStream(path,{start,end}))
+   return reply.type(String(r.mime)).header('Content-Length',end-start+1).send(await store.stream(hash,start,end))
  })
  // Give remote listeners time to poll and decode, including scene-triggered playback.
  const scheduled=(start:unknown,mode:unknown)=>start==null?null:Number(start)+(mode==='tabletop'?0:450)

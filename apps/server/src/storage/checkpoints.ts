@@ -2,9 +2,7 @@ import type {FastifyInstance} from 'fastify'
 import type {DatabaseSync,SQLInputValue} from 'node:sqlite'
 import {randomUUID,createHash} from 'node:crypto'
 import {gzipSync,gunzipSync} from 'node:zlib'
-import {lstatSync,readFileSync} from 'node:fs'
 import {itemFacts} from '../inventory/model.ts'
-import {filePath} from '../assets/media.ts'
 import type {GameContext} from '../campaign/games.ts'
 import {asDb,atomic as transaction} from './db.ts'
 import type {Db} from './db.ts'
@@ -217,8 +215,7 @@ export function checkpointRoutes(api:FastifyInstance,db:Db,ctx:GameContext){
    for(const a of saved.rows.game_assets){
      const ref=await one(`SELECT hash FROM asset_versions v JOIN assets a ON a.id=v.asset
        WHERE v.asset=? AND v.revision=? AND a.trashed IS NULL`,a.asset,a.revision)
-     const path=ref&&ctx.assetDir?filePath(ctx.assetDir,String(ref.hash)):null
-     if(!path||!lstatSync(path,{throwIfNoEntry:false})?.isFile()||digest(readFileSync(path))!==ref?.hash)unavailable.push(a.asset)
+     if(!ref||!await ctx.files?.intact(String(ref.hash)))unavailable.push(a.asset)
    }
    const changed=tables.filter(t=>JSON.stringify(current.rows[t])!==JSON.stringify(saved.rows[t]))
    const stable=structuredClone(current)

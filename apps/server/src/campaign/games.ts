@@ -1,5 +1,5 @@
 import {startNeonSaints} from './neon.ts'
-import {rollback} from '../assets/media.ts'
+import type {Files} from '../assets/store.ts'
 import {claimGuest} from './claim.ts'
 import {pollRoutes} from './polls.ts'
 import {approvalRoutes} from './approvals.ts'
@@ -24,7 +24,7 @@ function qrSvg(value:string){
 const hash=(value:string)=>createHash('sha256').update(value).digest('hex')
 const params=(req:FastifyRequest)=>req.params as Record<string,string>
 export interface GameContext {
-  assetDir?:string
+  files?:Files
   beforeRestore?:()=>void|Promise<void>
   current:(r:FastifyRequest)=>Promise<{id:string}>
   member:(r:FastifyRequest,dm?:boolean)=>Promise<{id:string,game:string,role:string}>
@@ -66,11 +66,11 @@ export function gameRoutes(api:FastifyInstance,db:Db,ctx:GameContext){
     await run("INSERT INTO games VALUES(?,'neon-saints','start',0)",game)
     await run('INSERT INTO game_settings(game_id,title) VALUES(?,?)',game,title)
     await run("INSERT INTO memberships(game_id,identity_id,role) VALUES(?,?,'dm')",game,id)
-    if(body(req).roster==='neon-saints')await startNeonSaints(db,game,id,ctx.assetDir,created)
+    if(body(req).roster==='neon-saints')await startNeonSaints(db,game,id,ctx.files,created)
     else await run("INSERT INTO game_characters(game_id,campaign_id,template_id) SELECT ?,campaign_id,id FROM character_templates WHERE campaign_id='neon-saints'",game)
     await audit(id,id,'game.create',{title},game)
     return {game}
-    })}catch(error){rollback(created);throw error}
+    })}catch(error){await ctx.files?.remove(created);throw error}
   })
   const base='/games/:game'
   // Connection signals are transient and never change session attendance.

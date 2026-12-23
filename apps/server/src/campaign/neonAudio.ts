@@ -1,7 +1,8 @@
 import {existsSync,readFileSync} from 'node:fs'
 import {randomUUID} from 'node:crypto'
 import type {Db} from '../storage/db.ts'
-import {decode,storeFile,track} from '../assets/media.ts'
+import {decode,track} from '../assets/media.ts'
+import type {Files} from '../assets/store.ts'
 
 const sources:Record<string,string>={
   moon:'Music/Cyberpunk/Cyberpunk Moonlight Sonata v2.mp3',
@@ -26,7 +27,7 @@ const scenes:string[][]=[
   ['deal','Helixov potpis','code','lab','computerNoise','Potvrda ugovora']
 ]
 
-export async function seedAudio(db:Db,game:string,actor:string,dir:string,created:string[]){
+export async function seedAudio(db:Db,game:string,actor:string,files:Files,created:string[]){
   const cache=new Map<string,string>()
   async function attach(path:string,name:string,cue?:string){
     if(cache.has(path))return cache.get(path)
@@ -38,7 +39,7 @@ export async function seedAudio(db:Db,game:string,actor:string,dir:string,create
     const old=await db.prepare(`SELECT a.id FROM assets a JOIN asset_versions v ON v.asset=a.id AND v.revision=1
       WHERE a.owner=? AND a.folder=? AND a.name=? AND a.trashed IS NULL AND v.hash=?`).get(actor,folder,name,file.hash)
     const id=old?String(old.id):randomUUID()
-    storeFile(dir,file,created)
+    await files.put(file,created)
     if(!old){
       await db.prepare('INSERT OR IGNORE INTO media_files VALUES(?,?,?)').run(file.hash,file.mime,file.bytes)
       await db.prepare(`INSERT INTO assets(id,owner,kind,name,folder,tags,categories,touched)

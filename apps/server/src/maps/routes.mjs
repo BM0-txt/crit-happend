@@ -39,7 +39,7 @@ export function mapRoutes(api,db,ctx){
      return dm||(!t.hidden&&layer('tokens')&&clear(t)&&!combat.f.units.some(u=>u.id===t.character&&u.hidden))
    }
    async function background(){
-     if(!ctx.assetDir||dm||!m.fog||!row.asset||!layer('background')||!Object.keys(fog).length)return
+     if(!ctx.files||dm||!m.fog||!row.asset||!layer('background')||!Object.keys(fog).length)return
      const source=await one(`SELECT v.hash,f.mime FROM game_assets g JOIN assets a ON a.id=g.asset
        JOIN asset_versions v ON v.asset=g.asset AND v.revision=g.revision JOIN media_files f ON f.hash=v.hash
        WHERE g.game_id=? AND g.asset=? AND a.trashed IS NULL AND a.kind='image' AND
@@ -117,7 +117,7 @@ export function mapRoutes(api,db,ctx){
      return image
    }
    const {source,view,stamp}=await authorize()
-   const png=await renderFog(ctx.assetDir,source,view,stamp).catch(()=>fail(503))
+   const png=await renderFog(ctx.files,source,view,stamp).catch(()=>fail(503))
    await authorize()
    return reply.type('image/png').send(png)
  })

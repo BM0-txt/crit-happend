@@ -36,7 +36,7 @@ const app=hosting?hosting.createApp():null
 if(trial&&!full)throw Error('Prvo pokreni npm run build.')
 const prepare=trial?rehearsal(app,host):null
 const server:any=app?.server || createServer()
-const shared=app&&hosting!.buildApp(app,{db,setupKey:trial?undefined:process.env.DND_SETUP_KEY,assetDir:join(dir,'assets'),
+const shared=app&&hosting!.buildApp(app,{db,setupKey:trial?undefined:process.env.DND_SETUP_KEY,assets:join(dir,'assets'),
  beforeRestore:trial?undefined:async()=>{
    await createBackup(dir,process.env.DND_BACKUP_DIR||join(dir,'backups','archive'),{mirror:process.env.DND_BACKUP_MIRROR})
  },trialHost:trial?host:undefined,localOrigin:()=>'http://'+host+':'+server.address().port})

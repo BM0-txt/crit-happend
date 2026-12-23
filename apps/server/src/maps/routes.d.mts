@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { DatabaseSync } from 'node:sqlite'
 import type { Db } from '../storage/db.ts'
+import type { Files } from '../assets/store.ts'
 import type { combatRoutes } from '../combat/routes.ts'
 type Wait<T>=T|Promise<T>
 export function mapRoutes(api:FastifyInstance,db:Db|DatabaseSync,ctx:{
@@ -9,6 +10,6 @@ export function mapRoutes(api:FastifyInstance,db:Db|DatabaseSync,ctx:{
  body:(req:FastifyRequest)=>Record<string,unknown>
  combatContext:ReturnType<typeof combatRoutes>
  fireMap:(game:string,id:string,event:string,action:string,override:boolean)=>Wait<void>
- assetDir?:string
+ files?:Files
  publishedMap?:(req:FastifyRequest,game:string,id:string)=>Wait<unknown>
 }):(req:FastifyRequest,map:string)=>Promise<{asset:string|null}>

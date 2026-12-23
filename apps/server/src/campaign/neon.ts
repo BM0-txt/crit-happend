@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import {seedMaps} from './neonMaps.ts'
 import {seedAudio} from './neonAudio.ts'
 import type {Db} from '../storage/db.ts'
+import type {Files} from '../assets/store.ts'
 import {validate,type Sheet} from '../characters/sheet.ts'
 import {inventory} from '../inventory/routes.ts'
 import {definition,key,type Entry} from '../story/engine.ts'
@@ -23,8 +24,8 @@ const cast:Record<string,{sheet:Sheet,attitude:string,talks:Talk[]}>=JSON.parse(
 ))
 
 // Called inside the game creation transaction. The insert trigger snapshots version zero.
-export async function startNeonSaints(db:Db,game:string,actor:string,dir:string|undefined,created:string[]){
-  const maps=await seedMaps(db,game,actor,dir,created)
+export async function startNeonSaints(db:Db,game:string,actor:string,files:Files|undefined,created:string[]){
+  const maps=await seedMaps(db,game,actor,files,created)
   // The game trigger already created the start node. Only seed this new game.
   const seed=db.prepare(`INSERT INTO story_nodes(game_id,id,kind,definition) VALUES(?,?,?,?)
     ON CONFLICT(game_id,id) DO UPDATE SET definition=excluded.definition`)
@@ -32,7 +33,7 @@ export async function startNeonSaints(db:Db,game:string,actor:string,dir:string|
     const mapId=maps.get(node.id)
     await seed.run(game,key(node.id),node.kind,JSON.stringify(definition(mapId?{...node.def,mapId}:node.def)))
   }
-  if(dir)await seedAudio(db,game,actor,dir,created)
+  if(files)await seedAudio(db,game,actor,files,created)
   const {act,s}=await inventory(db,game,actor,true)
   const insert=db.prepare("INSERT INTO game_characters(game_id,campaign_id,template_id,sheet) VALUES(?,'neon-saints',?,?)")
   for(const [owner,{sheet,gear}] of Object.entries(roster)){

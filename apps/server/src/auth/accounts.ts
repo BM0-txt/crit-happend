@@ -2,6 +2,7 @@ import {journalRoutes} from '../journal/routes.mjs'
 import {checkedLayout} from '../../../../packages/dm-layout.mjs'
 import {mapRoutes} from '../maps/routes.mjs'
 import {assetRoutes} from '../assets/routes.ts'
+import {diskFiles,type Files} from '../assets/store.ts'
 import {combatRoutes} from '../combat/routes.ts'
 import {inventoryRoutes} from '../inventory/routes.ts'
 import {storyRoutes} from '../story/routes.ts'
@@ -34,8 +35,9 @@ function language(value:unknown){
 // it the server keeps the local rule: 127.0.0.1 or the rehearsal Wi-Fi address.
 export type Site={origins:string[]}
 
-export function registerAccounts(app:FastifyInstance,source:Db|DatabaseSync,setupKey?:string,assetDir?:string,beforeRestore?:()=>void|Promise<void>,trialHost?:string,site?:Site){
+export function registerAccounts(app:FastifyInstance,source:Db|DatabaseSync,setupKey?:string,assets?:string|Files,beforeRestore?:()=>void|Promise<void>,trialHost?:string,site?:Site){
   const db=asDb(source)
+  const files=typeof assets==='string'?diskFiles(assets):assets
   const hosts=new Map(site?.origins.map(origin=>[new URL(origin).host,origin]))
   const local=(host:string)=>/^127\.0\.0\.1(:\d+)?$/.test(host)||!!trialHost&&host.split(':')[0]===trialHost
   function origin(req:FastifyRequest){
@@ -103,8 +105,8 @@ export function registerAccounts(app:FastifyInstance,source:Db|DatabaseSync,setu
         .run(game,id,next,JSON.stringify(config))
       return {revision:next}
     }))
-    const readable=assetDir?assetRoutes(api,db,assetDir,{member,atomic,body,audit}):undefined
-    gameRoutes(api,db,{current,member,audit,body,name,atomic,fail,assetDir,beforeRestore,origin})
+    const readable=files?assetRoutes(api,db,files,{member,atomic,body,audit}):undefined
+    gameRoutes(api,db,{current,member,audit,body,name,atomic,fail,files,beforeRestore,origin})
     let start=0,attempts=0,busy=0
     for(const mode of ['register','login']){
       api.post('/'+mode,{bodyLimit:4096},async req=>{
@@ -214,8 +216,8 @@ export function registerAccounts(app:FastifyInstance,source:Db|DatabaseSync,setu
     inventoryRoutes(api,db,{member,atomic,body,syncItems})
     const combatSheet=characterRoutes(api,db,{member,audit,atomic,body,fail})
     const combatContext=combatRoutes(api,db,{member,atomic,body,syncCombat,combatSheet,syncItems})
-    journalRoutes(api,db,{member,atomic,body,fail,readable,load,settleQuest,assetDir})
-    project=mapRoutes(api,db,{member,atomic,body,combatContext,fireMap,assetDir,publishedMap})
+    journalRoutes(api,db,{member,atomic,body,fail,readable,load,settleQuest,files})
+    project=mapRoutes(api,db,{member,atomic,body,combatContext,fireMap,files,publishedMap})
   },{prefix:'/api'})
   if(trialHost)return async(id:string,token:string)=>{
     const active=await read('SELECT 1 FROM auth_sessions WHERE digest=? AND identity_id=? AND expires>?',digest(token),id,Date.now())

@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {crc32,deflateSync,inflateSync} from 'node:zlib'
 import {renderFog} from '../apps/server/src/maps/fog-image.mjs'
+import {diskFiles} from '../apps/server/src/assets/store.ts'
 
 const u32=n=>{const b=Buffer.alloc(4);b.writeUInt32BE(n);return b}
 const chunk=(type,data)=>{const body=Buffer.concat([Buffer.from(type),data]);return Buffer.concat([u32(data.length),body,u32(crc32(body))])}
@@ -35,7 +36,7 @@ function setup(t,width,height,pixels){
  t.after(()=>rmSync(dir,{recursive:true,force:true}))
  const file=png(width,height,pixels),hash=createHash('sha256').update(file).digest('hex')
  writeFileSync(join(dir,hash),file)
- return {dir,source:{hash}}
+ return {dir:diskFiles(dir),source:{hash}}
 }
 const near=(actual,expected,slack)=>actual.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<=slack,actual+' vs '+expected))
 const red=[220,30,40,255],green=[20,200,60,255],blue=[10,40,230,255],grey=[90,90,90,255]
