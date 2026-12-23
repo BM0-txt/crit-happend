@@ -1,0 +1,148 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {fixture} from './api-fixture.mjs'
+
+async function setup(t){
+ const {call,db}=fixture(t)
+ const dm=await call('POST','/register',null,{username:'JournalDM',password:'only-for-tests'})
+ const root='/games/'+(await call('POST','/games',dm,{title:'Test'})).game
+ const a=await call('POST',root+'/guests',dm),b=await call('POST',root+'/guests',dm)
+ const path=root+'/journal'
+ const get=(who,query='')=>call('GET',path+query,who)
+ const post=(who,data,status)=>call('POST',path,who,data,status)
+ return {call,db,root,path,dm,a,b,get,post}
+}
+test('quick event, scene privacy, session filtering and branching',async t=>{
+ const {call,root,dm,a,b,get,post}=await setup(t)
+ const {session}=await call('POST',root+'/sessions',dm,{title:'First'})
+ await call('PATCH',root+'/sessions/'+session,dm,{action:'start'})
+ await post(a,{text:'fake'},403)
+ await post(dm,{text:'Secret'})
+ await post(dm,{text:'Door',audience:'all',characters:['DOC'],importance:'high'})
+ await post(a,{kind:'note',text:'private'})
+ await post(a,{kind:'message',text:'public'})
+ assert.equal((await get(dm,'?kind=event&session='+session)).length,2)
+ const [door]=await get(b,'?character=DOC&importance=high')
+ assert.equal(door.text,'Door')
+ assert.equal(door.scene,undefined)
+ assert.equal((await get(a,'?search=secret')).length,0)
+ const copy=await call('POST',root+'/branch',dm,{title:'Copy'})
+ const rows=await call('GET','/games/'+copy.game+'/journal',dm)
+ assert.deepEqual(rows.filter(x=>x.kind!=='history').map(x=>x.text).sort(),['Door','Secret'])
+})
+test('selected notes, stale edits, revocation and no DM bypass',async t=>{
+ const {call,path,dm,a,b,get,post}=await setup(t)
+ const {id}=await post(a,{kind:'note',text:'Cypher',tags:['key'],audience:'selected',readers:[b.id]})
+ assert.equal((await get(b,'?tag=key&search=cyp')).length,1)
+ assert.equal((await get(dm,'?search=cypher')).length,0)
+ await call('PATCH',path+'/'+id,b,{version:0,text:'change'},403)
+ await call('PATCH',path+'/'+id,a,{version:0,audience:'private',readers:[],pinned:true})
+ await call('PATCH',path+'/'+id,a,{version:0,text:'stale'},409)
+ assert.equal((await get(b,'?kind=note')).length,0)
+ assert.equal((await get(a,'?kind=note'))[0].pinned,true)
+})
+test('whisper policy is prospective and requires explicit DM recipient',async t=>{
+ const {call,path,dm,a,b,get,post}=await setup(t)
+ const msg={kind:'message',text:'whisper',channel:'team',audience:'selected',readers:[b.id]}
+ const {id}=await post(a,msg)
+ const react=path+'/'+id+'/reaction'
+ await call('PUT',react,dm,{emoji:'ok',active:true},404)
+ await call('PUT',react,b,{emoji:'ok',active:true})
+ await post(b,{...msg,reply:id,readers:[a.id]})
+ assert.equal((await get(a,'?channel=team')).find(x=>x.id===id).reactions.length,1)
+ await call('PUT',path+'/policy',b,{mode:'monitored'},403)
+ await call('PUT',path+'/policy',dm,{mode:'monitored'})
+ assert.equal((await get(a,'/policy')).dm,dm.id)
+ await post(a,msg,409)
+ await post(a,{...msg,readers:[dm.id,b.id],reply:id},409)
+ await post(a,{...msg,readers:[dm.id,b.id],text:'shared'})
+ assert.deepEqual((await get(dm,'?kind=message')).map(x=>x.text),['shared'])
+ await call('PUT',path+'/policy',dm,{mode:'disabled'})
+ await post(a,msg,403)
+ await post(a,{...msg,readers:[dm.id]})
+})
+test('automatic history preserves combat audiences',async t=>{
+ const {db,dm,a,b,root,get}=await setup(t)
+ for(const [i,scope] of ['private','all','dm'].entries())
+   db.prepare('INSERT INTO combat_log(game_id,version,action_id,actor,audience,entry) VALUES(?,?,?,?,?,?)')
+     .run(root.slice(7),i+1,scope,a.id,scope,JSON.stringify({action:'roll',result:scope}))
+ for(const [user,expected] of [[a,['all','private']],[b,['all']],[dm,['all','dm']]])
+   assert.deepEqual((await get(user,'?category=roll')).map(x=>x.data.result).sort(),expected)
+})
+
+test('merge unrelated offline changes, reject overlap, selectively undo and redo with privacy',async t=>{
+ const {root,path,call,dm,a,b,post,get}=await setup(t)
+ const {id}=await post(a,{kind:'note',text:'Original',audience:'all'})
+ const change=(data,user=a,status)=>call('POST',path+'/'+id+'/reconcile',user,data,status)
+ await change({version:0,changes:{text:'New'}})
+ await change({version:0,changes:{pinned:true}})
+ const conflict=await change({version:0,changes:{text:'Offline'}})
+ assert.deepEqual(conflict.conflicts,['text'])
+ assert.equal(conflict.requiresDM,true)
+ assert.equal((await call('GET',root+'/conflicts',dm))[0].proposed.text,'Offline')
+ await call('GET',root+'/conflicts',a,undefined,403)
+ await change({version:2,action:'resolve',changes:{text:'Offline'}},a,409)
+ await change({version:1,action:'undo'})
+ const [note]=await get(a,'?kind=note')
+ assert.equal(note.text,'Original')
+ assert.equal(note.pinned,true)
+ await change({version:1,action:'redo'})
+ await change({version:4,action:'resolve',changes:{text:'Offline'}},dm)
+ assert.equal((await get(a,'?kind=note'))[0].text,'Offline')
+ await call('GET',path+'/'+id+'/versions',b,undefined,403)
+ assert.equal((await call('GET',path+'/'+id+'/versions',a))[0].actor,dm.id)
+})
+test('trash hides notes, restores atomically and respects disabled and default retention',async t=>{
+ const {db,root,call,dm,a,b,post,get}=await setup(t)
+ const {purgeExpired}=await import('../apps/server/src/storage/recovery.ts')
+ const trash=root+'/trash'
+ const entries=await Promise.all(['One','Two'].map(text=>post(a,{kind:'note',text,audience:'all'})))
+ const batch=(action,entries,status)=>call('POST',trash,a,{action,entries},status)
+ await batch('remove',entries)
+ assert.equal((await get(b,'?kind=note')).length,0)
+ const bin=async who=>call('GET',trash,who)
+ assert.equal((await bin(dm)).items.length,0)
+ const items=(await bin(a)).items
+ await batch('restore',[items[0],{id:'missing',version:1}],404)
+ assert.equal((await bin(a)).items.length,2)
+ await batch('restore',items)
+ assert.equal((await get(b,'?kind=note')).length,2)
+ await batch('remove',(await get(a,'?kind=note')))
+ const later=Date.now()+31*86400000
+ await call('PUT',trash+'/policy',dm,{days:0})
+ assert.equal(purgeExpired(db,later),0)
+ await call('PUT',trash+'/policy',dm,{days:30})
+ assert.equal(purgeExpired(db,later),2)
+ assert.equal(db.prepare('SELECT count(*) n FROM note_versions').get().n,0)
+})
+
+test('offline queue survives reopening, refreshes notes and refuses online-only commands',async t=>{
+ const {reconnect}=await import('../apps/web/src/journal/reconnect.js')
+ const {root,call,dm,post,get}=await setup(t)
+ const {id}=await post(dm,{kind:'note',text:'Original'})
+ const memory=new Map()
+ const storage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)}
+ const options={game:root.slice(7),user:dm.id,request:(method,url,payload)=>call(method,url,dm,payload),
+   events:new EventTarget(),storage,characters:['DOC']}
+ const first=reconnect(options)
+ assert.throws(()=>first.queue('trade','x',0,'item'))
+ assert.throws(()=>first.queue('roll','x',0,'d20'))
+ assert.throws(()=>first.queue('combat','x',0,'turn'))
+ first.queue('draft','draft',0,'my draft')
+ first.queue('note',id,0,'offline')
+ first.close()
+ const second=reconnect(options)
+ try{
+   assert.equal(second.read().queue.length,2)
+   await second.sync()
+   assert.equal(second.read().queue.length,0)
+   assert.ok(second.read().sheets.DOC)
+   assert.equal((await get(dm,'?kind=note'))[0].text,'offline')
+   assert.equal((await call('GET',root+'/drafts/draft',dm))[0].content,'my draft')
+   second.queue('note',id,0,'competing')
+   await second.sync()
+   assert.equal(second.read().queue[0].conflict.saved,false)
+   assert.equal(second.read().notes[0].text,'offline')
+ }finally{second.close(true)}
+ assert.equal(memory.size,0)
+})

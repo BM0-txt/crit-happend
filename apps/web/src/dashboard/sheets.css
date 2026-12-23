@@ -1,0 +1,53 @@
+.mySheets section {margin:1rem 0;padding:1rem;border:1px solid #417175;border-radius:14px;background:#101d29;color:#edfaff;overflow-wrap:anywhere}
+.mySheets dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(6rem,100%),1fr));gap:.5rem}
+.mySheets dl div {background:#1b3240;border-radius:8px;padding:.6rem}
+.mySheets dt,.mySheets small {color:#81e7d6;font-size:.85rem}
+.mySheets dd {margin:0;font-size:1.35rem;font-weight:bold}
+.mySheets summary {cursor:pointer;padding:.8rem 0;border-top:1px solid #345160}
+.dm .mySheets nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(6rem,100%),1fr));gap:.35rem;margin:1rem 0}
+.dm .mySheets nav button {min-height:44px;padding:.4rem;font-size:.88rem;background:#203347;color:#daf4fa;border:1px solid #496378}
+.dm .mySheets nav button[aria-pressed=true] {background:#81e7d6;color:#102334;border-color:#81e7d6}
+.mySheets strong {font-size:1.3rem;color:#81e7d6}
+.mySheets select {width:100%}
+.dm .mySheets,.dm .mySheets section {display:block;min-width:0;width:100%}
+.dm .sheetEdit fieldset {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr));width:100%;gap:.6rem}.dm .sheetEdit label,.dm .sheetEdit input{margin:.25rem 0}.sheetEdit fieldset button{grid-column:1/-1}
+.dm .sheetRoll button{margin:3px;max-width:100%;overflow-wrap:anywhere;min-height:44px}.dm .sheetRoll button[aria-pressed=true]{border-color:#81e7d6;color:#81e7d6}.dm .sheetRoll label{margin:0;min-width:0}.dm .sheetRoll b{min-width:0}
+.dm .pack button{margin:4px 3px;white-space:normal;overflow-wrap:anywhere;max-width:100%;min-height:44px}
+.pack summary{font-weight:bold}
+.pack .gearIcon{display:block;width:28px;height:28px;flex:none;color:#80ebdd}
+.pack .packList summary,.pack .packGrid summary{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere;cursor:pointer}
+.pack summary::-webkit-details-marker{display:none}
+.pack .packList summary:after{content:"";margin-left:auto;width:7px;height:7px;border:solid #80ebdd;border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+.pack .packList details[open] summary:after{transform:rotate(225deg)}
+.packGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.packGrid details{background:linear-gradient(145deg,#193747,#122334);border:1px solid #36596b;border-radius:12px;min-width:0}
+.pack .packGrid summary{flex-direction:column;text-align:center;border:0;padding:12px 4px;line-height:1.3;font-size:.9rem}
+.packGrid .gearIcon{width:42px;height:42px}
+.packGrid .gearCount{display:block;white-space:nowrap;margin-top:4px;color:#81e7d6}
+.packGrid details[open]{grid-column:1/-1;border-color:#80ebdd;padding:0 8px 8px}
+.pack .packGrid details[open] summary{flex-direction:row;text-align:left;border-bottom:1px solid #36596b}
+.dm .packGrid details button{max-width:calc(100% - 6px)}
+.packGrid details select,.packGrid details input{min-width:0;max-width:100%;box-sizing:border-box}
+@media(min-width:760px){.packGrid{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}}
+.dm .powers button{display:block;width:100%;margin:.4rem 0;white-space:normal;overflow-wrap:anywhere;min-height:44px}.dm .powers button[aria-pressed=true]{border-color:#81e7d6;color:#81e7d6}.dm .powers label{min-width:0;margin:.5rem 0}
+.dm .playerTurn button{width:100%;margin:.3rem 0;min-height:44px;white-space:normal;overflow-wrap:anywhere}.dm .playerTurn label{min-width:0;margin:0}.playerTurn h4{color:#81e7d6}
+.dm .characterDiary textarea{display:block;width:100%;margin-top:.5rem;background:#0b0c19;color:white;border:1px solid #595773;border-radius:8px;padding:.7rem;font:inherit;resize:vertical}.dm .characterDiary input[type=checkbox]{display:inline;width:auto;margin:0}.characterDiary fieldset{width:100%}.characterDiary .logEntry p{white-space:pre-wrap}.dm .characterDiary button{min-height:44px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.dm .trade form fieldset{width:100%;padding:.5rem;border:1px solid #417175;border-radius:8px}.trade legend{color:#81e7d6}
+.dm .lootDesk summary{cursor:pointer;padding:12px 0}.dm .lootDesk input[type=checkbox]{display:inline;width:auto;margin-right:10px}.dm .lootDesk button{margin:4px;max-width:100%;white-space:normal}
+.dm .mySheets .playerCard{border-color:var(--accent);font-size:calc(1rem * var(--scale))}
+.dm .playerCard :is(small,dt,strong,h4){color:var(--accent)}
+.dm .playerCard :is(dt,small){font-size:.85em}
+.dm .playerCard dd{font-size:1.35em}
+.dm .playerCard strong{font-size:1.3em}
+.dm .mySheets .playerCard nav button[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+.dm .mySheets .playerCard nav button,.dm .playerCard button{font-size:calc(.88rem * var(--scale));max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.dm .playerCard .personalize label{min-width:0}
+.dm .playerCard .personalize select{width:100%;margin-top:.3rem}
+
+.trade .tradeAlert{color:#ffe2ae;background:#382817;border-left:3px solid #ffc361;padding:10px;overflow-wrap:anywhere}
+.dm .powers .healingResult{margin:12px 0;padding:14px;background:#102e2a;color:#c5fff3;border-left:4px solid #5ae1c3;border-radius:8px;line-height:1.6;overflow-wrap:anywhere;scroll-margin:20px}
+
+.dm .powers .powerGroup h4{margin:18px 0 8px;color:#81e7d6}
+.dm .powers .powerGroup button{text-align:start;padding:11px 14px;line-height:1.45}
+.dm .powers .powerGroup button span{display:block;color:#c5c6e2;font-size:.92em}
+.dm .playerCard .lifeStatus{margin:8px 0;padding:10px 14px;border-left:4px solid #ff8795;border-radius:6px;color:#ffbec7;background:#391d2b;font-weight:700}

@@ -1,1 +1,19 @@
-<!doctype html><meta charset="utf-8"><title>Neon Saints · D&D Online</title><div id="root"></div><script type="module" src="/src/main.tsx"></script>
+<!doctype html><html lang="hr" translate="no"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Neon Saints · D&D Online</title><div id="root"><div id="boot" style="padding:24px;background:#111322;color:#fff;font:16px/1.5 system-ui">
+<strong>Neon Saints</strong>
+<p id="bootInfo">Učitavanje…</p>
+<button hidden id="bootRetry" type="button">Pokušaj ponovno</button>
+</div></div>
+<script>
+{
+ const english=localStorage.getItem('lang')==='en'||navigator.language.startsWith('en')
+ const info=document.getElementById('bootInfo'),retry=document.getElementById('bootRetry')
+ info.textContent=english?'Connected. Loading the app…':'Veza uspostavljena. Učitavam aplikaciju…'
+ setTimeout(()=>{
+   if(!info.isConnected)return
+   info.textContent=english?'Connected, but the app has not started yet.':'Veza je uspostavljena, ali aplikacija se još nije pokrenula.'
+   retry.hidden=false
+   retry.textContent=english?'Retry':'Pokušaj ponovno'
+   retry.onclick=()=>location.reload()
+ },8000)
+}
+</script><script type="module" src="/src/main.tsx"></script></html>

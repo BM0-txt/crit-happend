@@ -1,0 +1,7 @@
+.storyBranches{max-height:45vh;overflow:auto;padding:8px;overflow-wrap:anywhere}
+.storyBranches strong,.storyBranches small{display:block;margin:8px 0}
+.storyBranches button{white-space:normal;max-width:100%;text-align:left}
+.storyBranches button[aria-pressed=true]{outline:2px solid #65e6cf}
+.storyEdge{position:relative;margin-left:10px;padding:8px 0 4px 14px;border-left:1px solid #55818a;min-width:145px}
+.storyEdge:before{content:"";position:absolute;left:0;top:17px;width:10px;border-top:1px solid #55818a}
+.storyEdge>span{display:block;color:#9be1dc;font-size:.88rem;margin-bottom:6px}

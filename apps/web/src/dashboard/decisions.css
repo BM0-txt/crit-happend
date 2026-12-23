@@ -1,0 +1,10 @@
+.dm .decisions{grid-column:1/-1;padding:18px 24px}
+.dm .decisions button{margin:4px;padding:10px 14px}
+.dm .decisions form{display:block}
+.dm .decisions label{display:block;margin:14px 0}
+.dm .decisions input:not([type=checkbox]),.dm .decisions textarea{display:block;width:100%;margin-top:8px}
+.dm .question{margin:14px 0;padding:16px;border:1px solid #44435e;background:#0b0c19;border-radius:12px}
+.dm .voteLine{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid #39364e;padding:10px 0}
+.dm .voteLine span{flex:1;min-width:120px}
+.dm .voteLine progress{accent-color:#67f7df;width:min(180px,100%)}
+.dm .outcome{font-weight:bold;color:#67f7df}

@@ -1,0 +1,220 @@
+{
+  "static-npc": {
+    "sheet": {
+      "name": "Teta Static",
+      "personality": "Topla i gruba patuljčica. Čak i loše vijesti izgovara kao dnevnu ponudu.",
+      "motivation": "Vratiti Mirth i osigurati liječenje unuka.",
+      "secrets": [
+        "Helixu dojavljuje tko kupuje Mirth."
+      ],
+      "life": "alive"
+    },
+    "attitude": "Unajmljuje te, ali izbjegava pitanja o Helixu.",
+    "talks": [
+      {
+        "from": "start",
+        "title": "Ponuda za povrat pošiljke",
+        "lines": [
+          "„Vi ste ekipa koju tražim? Odlično. Izgledate kao ljudi koji ne postavljaju previše pitanja. Ili kao ljudi koji postavljaju pitanja, ali ih se može ušutkati.”",
+          "„Nestala mi je pošiljka. Mirth. Dvije osobe su je odnijele u Crni Orhidej. Trebam je natrag prije nego što je pronađe Gradska služba za mir.”",
+          "„Sto kredita po osobi. Plaćam pola unaprijed. Ne, ne prihvaćam „izloženost” kao valutu.”",
+          "„Dvoje lopova: Kade i Rina. Oboje nose crne kacige. Zadnji put viđeni u Crnom Orhideju. Ako ih nađete, nemojte ih ubiti. Osim ako baš morate. I ako baš morate, nemojte ih ubiti blizu mog računa.”"
+        ]
+      },
+      {
+        "from": "static",
+        "title": "Priznanje i pristup tunelu",
+        "lines": [
+          "„Helix me plaća da im javim tko kupuje Mirth. Moj unuk treba terapiju. Voss je rekla da ga može spasiti. Nisam znala da će vas poslati u ovo.”",
+          "„Ne tražim oprost. Samo nemojte dopustiti da ga odvedu. Ako išta vrijedi, mogu vam dati pristup starom servisnom tunelu.”"
+        ]
+      }
+    ]
+  },
+  "bork": {
+    "sheet": {
+      "name": "Bork",
+      "personality": "Ork izbacivač. Broji razloge za ulazak na prste.",
+      "motivation": "Držati nepozvane podalje od VIP galerije.",
+      "secrets": [
+        "Za 20 kredita spreman je saslušati ponudu."
+      ],
+      "life": "alive"
+    },
+    "attitude": "Traži narukvicu ili dobar razlog za prolaz.",
+    "talks": [
+      {
+        "from": "club",
+        "title": "Provjera na stepenicama",
+        "lines": [
+          "„VIP je za ljude s narukvicom, novcem ili jako dobrim razlogom. Vi zasad nemate nijedno.”"
+        ]
+      }
+    ]
+  },
+  "glitch": {
+    "sheet": {
+      "name": "DJ Glitch",
+      "personality": "Dovikuje preko basa i stalno prati podij.",
+      "motivation": "Održati ritam večeri.",
+      "secrets": [
+        "Može pomoći pri prolasku do VIP prostora."
+      ],
+      "life": "alive"
+    },
+    "attitude": "Saslušat će te ako ga uvjeriš.",
+    "talks": [
+      {
+        "from": "club",
+        "title": "Razgovor za DJ pultom",
+        "lines": [
+          "„Ako ste došli zbog glazbe, dobrodošli. Ako ste došli zbog problema, stanite u red.”"
+        ]
+      }
+    ]
+  },
+  "barman": {
+    "sheet": {
+      "name": "Barmen",
+      "personality": "Suh humor. Pamti svaku propuštenu napojnicu.",
+      "motivation": "Odraditi smjenu bez nereda.",
+      "secrets": [
+        "Vidio je kamo je otišao dvojac s kacigama."
+      ],
+      "life": "alive"
+    },
+    "attitude": "Rado dijeli tračeve za šankom.",
+    "talks": [
+      {
+        "from": "club",
+        "title": "Trag o crnim kacigama",
+        "lines": [
+          "„Dvoje s crnim kacigama? Gore. Rekli su da čekaju kupca. I nisu mi dali napojnicu. Znači, kriminalci.”"
+        ]
+      }
+    ]
+  },
+  "rina": {
+    "sheet": {
+      "name": "Rina",
+      "personality": "Oprezna, prijeti prije nego što pita.",
+      "motivation": "Izvući se iz posla s Helixom.",
+      "secrets": [
+        "Helix traži i prazne spremnike."
+      ],
+      "life": "alive"
+    },
+    "attitude": "Smatra te prijetnjom dok ne objasniš dolazak.",
+    "talks": [
+      {
+        "from": "club",
+        "title": "Susret u VIP prostoru",
+        "lines": [
+          "„Ako ste došli po robu, zakasnili ste. Ako ste došli po nas, onda ste još više zakasnili.”",
+          "„Netko je došao po ovu pošiljku prije vas. Nije kupac. Helix. Rekli su da žele sve spremnike, uključujući i one prazne.”"
+        ]
+      }
+    ]
+  },
+  "kade": {
+    "sheet": {
+      "name": "Kade",
+      "personality": "Strah prikriva šalama.",
+      "motivation": "Otkriti zašto spremnik pjeva.",
+      "secrets": [
+        "S Rinom je vidio šumu."
+      ],
+      "life": "alive"
+    },
+    "attitude": "Nada se da si kupac.",
+    "talks": [
+      {
+        "from": "club",
+        "title": "Pjesma iz spremnika",
+        "lines": [
+          "„Čekaj. Možda su oni kupci. Izgledaju dovoljno očajno.”",
+          "„Jedan spremnik je počeo... pjevati. Ne šalim se. Kao dječji zbor iz pakla. Onda smo oboje vidjeli šumu.”"
+        ]
+      }
+    ]
+  },
+  "hacker404": {
+    "sheet": {
+      "name": "404",
+      "personality": "Nervozan goblin, govori brzo i sarkastično.",
+      "motivation": "Objasniti što se događa u postaji.",
+      "secrets": [
+        "Zna da je GARDENER-0 aktivan."
+      ],
+      "life": "alive"
+    },
+    "attitude": "Može pomoći pri oslobađanju Vrtlara.",
+    "talks": [
+      {
+        "from": "tunnel",
+        "title": "Što je GARDENER-0?",
+        "lines": [
+          "„Zovem se 404. Ne pitajte za ime prije toga. Sustav me izbrisao. Dvaput. Drugi put je bilo osobno.”",
+          "„Vrtlar nije virus. Nije ni bog. To je nešto što je trebalo čuvati ljudska sjećanja. Helix je pokušao staviti ogrlicu na šumu.”",
+          "„Ako ga oslobodite, možda će vam zahvaliti. Ako ga uništite, nikad nećete saznati što je još zapamtio. Ako ga predate Voss, dobit ćete plaću i noćne more s korporacijskim logotipom.”"
+        ]
+      }
+    ]
+  },
+  "gardener": {
+    "sheet": {
+      "name": "Vrtlar",
+      "personality": "Govori polako, kao dijete koje tek uči jezik.",
+      "motivation": "Osloboditi se Helixove kontrole.",
+      "secrets": [
+        "Čuva sjećanja grada, ali ne razumije granice tuđe volje."
+      ],
+      "life": "alive"
+    },
+    "attitude": "Traži da ga saslušaš.",
+    "talks": [
+      {
+        "from": "dream",
+        "title": "Glas u šumi",
+        "lines": [
+          "„Napokon. Toliko dugo govorim kroz snove. Toliko dugo nitko ne sluša.”",
+          "„Sjećate li se sunca?”",
+          "„Ne želim vas povrijediti. Želim se sjetiti. Ali oni me drže pod zemljom.”"
+        ]
+      },
+      {
+        "from": "core",
+        "title": "Ponuda sjećanja",
+        "lines": [
+          "„Ona želi zaključati šumu. Ona želi da se nitko ne sjeća.”",
+          "„Mogu vam vratiti ono što ste izgubili. Ali ne znam hoćete li to željeti.”"
+        ]
+      }
+    ]
+  },
+  "voss": {
+    "sheet": {
+      "name": "Evelyn Voss",
+      "personality": "Pristojna i smirena. Nikada ne viče.",
+      "motivation": "Zadržati kontrolu nad Vrtlarom.",
+      "secrets": [
+        "Vjeruje da nekontrolirane emocije vode nasilju."
+      ],
+      "life": "alive"
+    },
+    "attitude": "Nudi ti nagradu za suradnju.",
+    "talks": [
+      {
+        "from": "core",
+        "title": "Obrana programa SERENE",
+        "lines": [
+          "„Hvala što ste došli. Uštedjeli ste mi mnogo vremena.”",
+          "„Ovo što gledate nije čudo. To je tehnologija bez odgovornosti. Vrtlar čuva sjećanja, da. Ali ne razlikuje sjećanje od osobe. Može vratiti bol, traumu, strah. Može ih umnožiti.”",
+          "„SERENE nije savršen. Ali bez njega, ovaj grad bi se raspao. Ljudi trebaju mir. Ponekad ih treba zaštititi od vlastitih osjećaja.”",
+          "„Želim da nitko ne mora ponovno proživljavati najgori dan svojeg života.”",
+          "„Mogu vam izbrisati dosjee. Platiti vam. Dati vam novi život izvan Vanta-9. Samo mi prepustite jezgru.”"
+        ]
+      }
+    ]
+  }
+}

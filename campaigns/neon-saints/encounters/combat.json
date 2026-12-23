@@ -1,0 +1,10 @@
+{
+  "rina":{"ac":13,"hp":16,"abilities":["Napad +4 · 1d6+2","Jednom po borbi pomak 3 m bez napada prilike."],"behavior":"Na 5 HP ili manje pokušava pobjeći ili se predati."},
+  "kade":{"ac":12,"hp":12,"abilities":["Napad +3 · 1d4+1","Pogođena meta gubi reakciju do početka Kadeova sljedećeg poteza."],"behavior":"Predaje se na 4 HP ili manje."},
+  "voss":{"ac":14,"hp":18,"abilities":["Napad +3 · 1d6+1","Jednom po borbi EMP u krugu 3 m. CON DC 12 ili nedostatak na sljedeći napad."],"behavior":"Najprije pregovara. Na 6 HP ili manje bježi ili se predaje."},
+  "guard":{"name":"Helixov zaštitar","ac":13,"hp":15,"abilities":["Napad +4 · 1d6+2"],"behavior":"U klubu se priključuje nakon prve runde za četiri igrača."},
+  "turret1":{"name":"Sigurnosna kupola 1","ac":13,"hp":13,"speed":0,"abilities":["Napad +4 · 1d6+2 · 18 m"],"behavior":"Najbliža vidljiva meta. Istraga ili alat DC 13 gasi jednu kupolu, hitni prekidač obje."},
+  "turret2":{"name":"Sigurnosna kupola 2","ac":13,"hp":13,"speed":0,"abilities":["Napad +4 · 1d6+2 · 18 m"],"behavior":"Najbliža vidljiva meta. Istraga ili alat DC 13 gasi jednu kupolu, hitni prekidač obje."},
+  "root":{"name":"Mutirani korijen","ac":12,"hp":18,"abilities":["Napad +4 · 1d8+1","Na pogodak STR DC 12 ili brzina 0 do kraja sljedećeg poteza mete."],"behavior":"Bira lika najbližeg jezgri."},
+  "agent":{"name":"Helixov agent","ac":14,"hp":22,"abilities":["Napad +4 · 1d8+1","Štit jednom po borbi umanjuje sljedeću štetu za 5."]}
+}

@@ -1,0 +1,15 @@
+.dm .dicePanel{grid-column:1/-1;padding:16px 24px}
+.dm .dicePanel nav{margin:8px 0}
+.dm .dicePanel nav small{margin-right:auto}
+.dm .dicePanel button{margin:0;padding:10px 14px}
+.dm .dicePanel label{display:flex;align-items:center;gap:8px;max-width:100%;flex-wrap:wrap;font-size:14px}
+.dm .dicePanel input[type=number]{width:90px}
+.dm .dicePanel .pendingRoll,.dm .rollResult{border-left:3px solid #67f7df;background:#090c17;padding:16px;margin:14px 0}
+.dm .rollResult p{margin:6px 0}
+.dm .rollResult .roller{font-weight:700;color:#67f7df;overflow-wrap:anywhere}
+.dm .rollResult strong{font:700 28px monospace}
+.dm .faces{display:inline-flex;flex-wrap:wrap;align-items:center;max-width:100%;overflow-wrap:anywhere}
+.dm .dicePanel .pendingRoll{border-color:#ff52ae}
+@media(max-width:600px){.dm .dicePanel{padding:12px}.dm .dicePanel input:not([type=checkbox]){min-width:0}}
+
+.dicePanel .rollError{flex-basis:100%;grid-column:1/-1;color:#ffbaba;background:#391421;padding:10px;border-left:3px solid #ff7189;margin:6px 0}

@@ -1,0 +1,50 @@
+<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Neon Saints • 03-M</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f1f5f9;background:radial-gradient(ellipse at 70% 0,#211936,transparent 58%),#080b14;font:16px/1.5 system-ui;min-height:100vh}
+header,nav,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer{padding:16px 3%;background:#0d101c;border-block:1px solid #293047}header b{font:italic 900 22px system-ui;letter-spacing:2px}small,label{font: bold 12px monospace;letter-spacing:1.4px;color:#67e8f9}button,select,textarea{font:inherit;color:inherit;background:#1a2033;border:1px solid #343951;border-radius:8px;padding:9px 14px;cursor:pointer}button:hover,button:focus-visible{border-color:#67e8f9}button[aria-pressed=true],.cta{background:#713ac6;border-color:#ac7df8;color:white}
+nav,main{margin:22px 3%}main{display:grid;grid-template-columns:1fr 2.5fr 1.15fr;gap:16px}article,aside,dialog{background:#111624;border:1px solid #30344b;border-radius:16px;padding:22px;min-width:0;color:inherit}aside button{display:block;width:100%;margin-top:14px;text-align:left}h1{font-size:clamp(26px,3vw,44px);line-height:1.1;margin:14px 0 24px}h2{font-size:19px}p{color:#c4cce1}blockquote{font:22px/1.6 Georgia;margin:20px 0;padding-left:20px;border-left:3px solid #22d3ee}progress{width:100%;accent-color:#22d3ee;height:9px}.secret{background:#2b1c35;padding:15px;border-radius:8px;color:#f9a8d4}textarea{width:100%;min-height:130px;cursor:text}dialog{width:min(460px,94%)}dialog::backdrop{background:#050611cc}output{color:#67e8f9;font:bold 18px monospace}.push{margin-left:auto}
+.sky{height:110px;position:relative;overflow:hidden;border-radius:9px;background:radial-gradient(circle at 69% 65%,#fdb2de 0 26px,transparent 27px),linear-gradient(160deg,#191444,#7c3aed 60%,#ec4899)}
+.sky:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 16px,#121128 16px 21px),repeating-linear-gradient(#121128 0 9px,#544484 9px 11px);clip-path:polygon(0 100%,0 35%,8% 35%,8% 67%,15% 67%,15% 19%,23% 19%,23% 74%,30% 74%,30% 45%,44% 45%,44% 87%,56% 87%,56% 68%,63% 68%,63% 91%,78% 91%,78% 40%,83% 40%,83% 64%,89% 64%,89% 24%,100% 24%,100% 100%)}
+@media(max-width:1000px){main{grid-template-columns:1fr 2fr}aside:last-child{grid-column:1/-1}}@media(max-width:650px){main{display:block}article,aside{margin-bottom:14px}}
+</style>
+<header><b>◈ NEON SAINTS</b><small>03-M / DEMO</small><span class="push" id="status"></span><button id="lang">EN</button></header>
+<nav></nav><main><aside id="left"></aside><article></article><aside id="right"></aside></main>
+<footer><button id="roll"></button><output aria-live="polite"></output><button class="push" id="settings"></button></footer>
+<dialog><form method="dialog"><div id="body"></div><p><button id="close"></button></p></form></dialog>
+<script>
+const $=q=>document.querySelector(q),names=['DOC','HEX','REX-09','RIOT'],hp=[18,14,24,21],gear=[1,1,1,1],cash=[40,40,40,40],ready=[false,false,false];
+let en=false,mode=0,scene=0,hero=0,turn=0,note='',result='',quiet=false;
+const t=(hr,eng)=>en?eng:hr;
+const btn=(label,fn,on=false)=>'<button type="button" aria-pressed="'+on+'" onclick="'+fn+'">'+label+'</button>';
+function modal(html){$('#body').innerHTML=html;$('dialog').showModal()}
+function render(){
+ document.documentElement.lang=en?'en':'hr';
+ const tabs=en?['Story','Combat','Preparation','Character sheet','Inventory','Player preview']:['Priča','Borba','Priprema','List lika','Inventar','Pregled za igrače'];
+ const places=['Posljednja stanica','Crni Orhidej','Podzemna postaja'];
+ const lines=['Kiša se cijedi niz šank. Šanker podmeće čašu pod posljednju kap i dodaje je na račun stola broj šest.','Bas trese staklo. Iznad praznog separea treperi natpis REZERVIRANO ZA PIXELA.','Na peronu nema tračnica. Razglas se svejedno ispričava zbog kašnjenja.'];
+ $('#lang').textContent=en?'HR':'EN';$('#status').textContent=t('Probni podaci · bez spremanja','Sample data · unsaved');
+ $('nav').innerHTML=tabs.map((v,i)=>btn(v,'mode='+i+';render()',mode===i)).join('');
+ $('#left').innerHTML=mode===5?'<small>'+t('JAVNI PRIKAZ','PUBLIC PREVIEW')+'</small><p>'+places[scene]+'</p>':'<small>'+t('SCENE','SCENES')+'</small>'+places.map((v,i)=>btn('0'+(i+1)+'　'+v,'scene='+i+';render()',i===scene)).join('');
+ $('#right').innerHTML=mode===5?'<small>'+t('GRUPA','PARTY')+'</small><p>'+names.join(' · ')+'</p>':'<small>'+t('GRUPA / LISTOVI','PARTY / SHEETS')+'</small>'+names.map((v,i)=>btn(v+'　'+hp[i]+'/24 HP<progress max="24" value="'+hp[i]+'"></progress>','hero='+i+';mode=3;render()',mode===3&&hero===i)).join('');
+ let html='<small>0'+(scene+1)+' / 03</small><h1>'+places[scene]+'</h1><div class="sky"></div><blockquote>'+lines[scene]+'</blockquote>';
+ if(mode===0)html+='<p class="secret">'+t('Samo DM · Pixel je ostavio poruku iza ventilacijske rešetke.','DM only · Pixel left a note behind the vent.')+'</p>'+btn(t('Provjera opažanja +3','Perception +3'),'dice(3)')+' '+btn(t('Pregled za igrače','Player preview'),'mode=5;render()');
+ if(mode===1)html='<small>'+t('RUNDA ','ROUND ')+(1+Math.floor(turn/4))+'</small><h1>'+names[turn%4]+'</h1>'+names.map((_,i)=>'<p>'+(i?'':'▶ ')+names[(turn+i)%4]+' · '+hp[(turn+i)%4]+' HP</p>').join('')+btn(t('Sljedeći potez','Next turn'),'turn++;render()',true)+' '+btn(t('Prethodni','Previous'),'turn=Math.max(0,turn-1);render()');
+ if(mode===2)html='<h1>'+tabs[2]+'</h1>'+ (en?['Opening scene','Sound check','Player preview']:['Početna scena','Provjera zvuka','Pregled za igrače']).map((v,i)=>'<p>'+btn((ready[i]?'✓ ':'○ ')+v,'ready['+i+']=!ready['+i+'];render()',ready[i])+'</p>').join('')+'<textarea id="note" oninput="note=this.value" placeholder="'+t('Privatna bilješka','Private note')+'"></textarea>'+btn(t('+ Dodaj materijal','+ Add Asset'),'asset()');
+ if(mode===3)html='<small>'+tabs[3]+'</small><h1>'+names[hero]+'</h1><h2>'+hp[hero]+' / 24 HP</h2><progress max="24" value="'+hp[hero]+'"></progress><p>'+btn('− 1 HP','hp[hero]=Math.max(0,hp[hero]-1);render()')+' '+btn('+ 1 HP','hp[hero]=Math.min(24,hp[hero]+1);render()')+'</p>'+btn(t('Opažanje +3','Perception +3'),'dice(3)')+' '+btn(t('Otvori inventar','Open inventory'),'mode=4;render()');
+ if(mode===4)html='<small>'+names[hero]+'</small><h1>'+tabs[4]+'</h1><p>'+t('Saldo','Balance')+' · '+cash[hero]+'</p><h2>'+t('Neonska značka','Neon badge')+' × '+gear[hero]+'</h2>'+btn(t('Kupi za 10','Buy for 10'),'buy()');
+ $('article').innerHTML=html;if($('#note'))$('#note').value=note;
+ $('footer').hidden=mode===5;$('footer').style.display=mode===5?'none':'flex';
+ $('#roll').textContent=t('Baci D20','Roll D20');$('output').textContent=result;
+ $('#settings').textContent=t('Postavke','Settings');$('#close').textContent=t('Zatvori','Close');
+}
+function buy(){if(cash[hero]<10)return modal(t('Nedovoljan saldo','Insufficient balance'));modal('<h2>'+names[hero]+' · '+cash[hero]+' → '+(cash[hero]-10)+'</h2>'+btn(t('Potvrdi kupnju','Confirm purchase'),'purchase()',true))}
+function purchase(){cash[hero]-=10;gear[hero]++;$('dialog').close();render()}
+function asset(){modal('<h2>'+t('Dodaj materijal','Add Asset')+'</h2><p>'+t('Pregled lokalne datoteke bez prijenosa','Local preview without upload')+'</p><input type="file" accept="image/*,audio/*" onchange="preview(this.files[0])"><div id="media"></div>')}
+let url;
+function preview(file){if(!file)return;const m=document.createElement(file.type.startsWith('audio/')?'audio':'img');m.controls=true;m.style.maxWidth='100%';m.style.maxHeight='40vh';if(url)URL.revokeObjectURL(url);m.src=url=URL.createObjectURL(file);$('#media').replaceChildren(m)}
+$('dialog').onclose=()=>{if(url)URL.revokeObjectURL(url);url=null;$('#body').replaceChildren()};
+function dice(b){const n=1+Math.floor(Math.random()*20);result='D20 · '+n+' + '+b+' = '+(n+b);$('output').textContent=result}
+$('#roll').onclick=()=>dice(0);$('#lang').onclick=()=>{en=!en;render()};
+$('#settings').onclick=()=>modal('<h2>'+t('Postavke','Settings')+'</h2><label>'+t('Veličina teksta','Text size')+' <input type="range" min="14" max="22" value="'+parseInt(getComputedStyle(document.body).fontSize)+'" oninput="document.body.style.fontSize=this.value+\'px\'"></label>');
+render()
+</script></html>

@@ -1,0 +1,24 @@
+.dm .collection{padding:1rem;border:1px solid #406074;border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.dm .collection summary{cursor:pointer;padding:.6rem 0}
+.dm .collection .filters,.dm .collection .results>div{display:flex;gap:.5rem;align-items:center}
+.dm .collection .filters{flex-wrap:wrap}
+.dm .collection .filters>*{flex:1 1 11rem}
+.dm .collection .results{max-height:42vh;overflow:auto}
+.dm .collection .results>div{margin:.35rem 0}
+.dm .collection .results button:last-child{flex:1;text-align:left;white-space:normal;min-width:0;overflow-wrap:anywhere}
+.dm .collection small{display:block;opacity:.8}
+.dm .collection [aria-pressed=true]{color:#71f6dc;box-shadow:inset 0 0 0 1px currentColor}
+.dm .collection :is(audio,img,input,select){max-width:100%;min-width:0}
+.dm .collection :is(audio,img){display:block;width:100%;max-height:40vh;object-fit:contain}
+.dm .soundboard .sound-track{border-top:1px solid #406074;padding-block:.8rem;margin-top:.7rem}
+.dm .soundboard .filters{margin-block:.5rem}
+.dm .soundboard .filters label{min-width:0}
+.dm .soundboard :is(select,input){width:100%;display:block}
+.dm .soundboard .sound-track button{margin:.2rem}
+.dm .soundboard audio{display:none}
+@media(max-width:540px){
+ .dm .collection{padding:.65rem}
+ .dm .collection :is(button,label,select,input,.filters>*){box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .dm .collection label{display:block}
+ .dm .collection .filters{display:grid;grid-template-columns:minmax(0,1fr)}
+}

@@ -1,0 +1,286 @@
+{
+  "DOC": {
+    "gear": [
+      "Lančani oklop",
+      "Štit",
+      "Buzdovan",
+      "Samostrel",
+      "Medicinski ruksak"
+    ],
+    "sheet": {
+      "name": "DOC",
+      "background": "ULIČNI MEDICINAR",
+      "species": "Dwarf",
+      "className": "Cleric",
+      "level": 2,
+      "rules": "2024",
+      "hp": 19,
+      "maxHp": 19,
+      "ac": 18,
+      "initiative": 0,
+      "speed": 30,
+      "life": "alive",
+      "stats": {
+        "str": 14,
+        "dex": 10,
+        "con": 14,
+        "int": 12,
+        "wis": 16,
+        "cha": 8
+      },
+      "skills": {
+        "Medicine": 5,
+        "Insight": 5,
+        "Religion": 3,
+        "Persuasion": 1
+      },
+      "proficiencies": [
+        "Proficiency +2",
+        "WIS +5, CHA +1",
+        "Koncentracija: samo jedna čarolija istodobno. Nakon štete CON save DC 10 ili pola štete, što je više."
+      ],
+      "abilities": [
+        "Buzdovan: +4, 1d6+2 bludgeoning. Samostrel: +2, 1d8 piercing, 80/320 ft (odloži štit prije uporabe).",
+        "Protector (teški oklop). Darkvision 120 ft, otpornost na otrov, +1 HP po razini.",
+        "3 spell slota; DC 13, spell attack +5.",
+        "Channel Divinity: 2 korištenja, jedno se vraća kratkim odmorom, oba dugim.",
+        "Divine Spark: 30 ft, liječi 1d8+3 ili nanosi toliko radiant/necrotic štete (CON save za pola).",
+        "Turn Undead: 30 ft, WIS save ili Frightened i Incapacitated, udaljava se do 1 min ili dok primi štetu.",
+        "Healing Word koristi za podizanje palih saveznika. Bless pomaže cijeloj ekipi."
+      ],
+      "spells": [
+        "Guidance (+1d4 na odabranu vještinu, koncentracija)",
+        "Sacred Flame (DEX save, 1d8 radiant)",
+        "Thaumaturgy (sitni efekti).",
+        "Bless: 3 mete +1d4 na napade i saves, koncentracija 1 min.",
+        "Cure Wounds: dodir, 2d8+3 HP.",
+        "Healing Word: bonus akcija, 60 ft, 2d4+3 HP.",
+        "Guiding Bolt: +5, 4d6 radiant, sljedeći napad ima prednost.",
+        "Sanctuary: bonus akcija, 30 ft, napadači rade WIS save."
+      ],
+      "description": "Imaš 86 godina. Napustio si HELIX nakon otkrića pokusa na siromašnima i otvorio ilegalnu kliniku u Crijevima. Sarkastičan si i nervozan, ali nikada ne ostavljaš ranjenog čovjeka.",
+      "secrets": [
+        "Liječio si pacijenta koji je sanjao zelenu šumu u kojoj nikada nije bio. Sačuvao si njegov uzorak."
+      ],
+      "visibility": {
+        "name": "all",
+        "className": "all",
+        "species": "all",
+        "background": "all",
+        "level": "all",
+        "secrets": "owner"
+      }
+    }
+  },
+  "HEX": {
+    "gear": [
+      "Holografska knjiga",
+      "Rukavica",
+      "Bodež",
+      "Komunikator"
+    ],
+    "sheet": {
+      "name": "HEX",
+      "background": "TEHNOMANT",
+      "species": "Elf",
+      "className": "Wizard",
+      "level": 2,
+      "rules": "2024",
+      "hp": 14,
+      "maxHp": 14,
+      "ac": 12,
+      "initiative": 2,
+      "speed": 30,
+      "life": "alive",
+      "stats": {
+        "str": 8,
+        "dex": 14,
+        "con": 14,
+        "int": 16,
+        "wis": 12,
+        "cha": 10
+      },
+      "skills": {
+        "Arcana": 5,
+        "History": 5,
+        "Investigation": 5,
+        "Perception": 3
+      },
+      "proficiencies": [
+        "Proficiency +2",
+        "INT +5, WIS +3",
+        "Koncentracija: samo jedna čarolija istodobno. Nakon štete CON save DC 10 ili pola štete, što je više."
+      ],
+      "abilities": [
+        "Fire Bolt: +5, 1d10 fire, 120 ft. Bodež: +4, 1d4+2 piercing.",
+        "Darkvision 60 ft; prednost protiv Charmed.",
+        "3 spell slota 1. razine; DC 13, spell attack +5.",
+        "Arcane Recovery: jednom dnevno nakon kratkog odmora vrati 1 slot.",
+        "Drži se pozadine. Mage Armor koristi prije borbe; Shield je reakcija."
+      ],
+      "spells": [
+        "Fire Bolt: +5, 1d10 fire, 120 ft",
+        "Mage Hand (pomicanje lakih predmeta)",
+        "Minor Illusion (mali zvuk ili slika).",
+        "Mage Armor (AC 15, 8 sati)",
+        "Magic Missile (3 automatske strelice, svaka 1d4+1)",
+        "Shield (reakcija, +5 AC do početka sljedećeg poteza)",
+        "Thunderwave (15 ft kocka, CON save, 2d8, pola na uspjeh, na neuspjeh odgurni 10 ft)",
+        "Disguise Self (izgled, 1 sat).",
+        "Detect Magic (ritual, bez slota uz dodatnih 10 min)",
+        "Find Familiar (ritual, bez slota uz dodatnih 10 min)",
+        "Comprehend Languages (ritual, bez slota uz dodatnih 10 min)"
+      ],
+      "description": "Imaš 117 godina. Bivši HELIX istraživač. Pobjegao si s dokazima o eksperimentima na ljudskim sjećanjima. Znatiželjan, arogantan, razgovaraš s računalima i ne dopuštaš uništavanje dokaza.",
+      "secrets": [
+        "Sudjelovao si u prvom eksperimentu koji je probudio nešto ispod grada. Prepoznaješ dio istraživačkog koda."
+      ],
+      "visibility": {
+        "name": "all",
+        "className": "all",
+        "species": "all",
+        "background": "all",
+        "level": "all",
+        "secrets": "owner"
+      }
+    }
+  },
+  "RIOT": {
+    "gear": [
+      "Synth gitara",
+      "Slušalice",
+      "Ojačana punk jakna",
+      "Bodež",
+      "Bodež",
+      "Radio",
+      "Kaseta GARDENER-0"
+    ],
+    "sheet": {
+      "name": "RIOT",
+      "background": "ULIČNI BARD",
+      "species": "Human",
+      "className": "Bard",
+      "level": 2,
+      "rules": "2024",
+      "hp": 15,
+      "maxHp": 15,
+      "ac": 14,
+      "initiative": 2,
+      "speed": 30,
+      "life": "alive",
+      "stats": {
+        "str": 8,
+        "dex": 14,
+        "con": 13,
+        "int": 12,
+        "wis": 10,
+        "cha": 16
+      },
+      "skills": {
+        "Performance": 7,
+        "Persuasion": 7,
+        "Deception": 5,
+        "Insight": 2
+      },
+      "proficiencies": [
+        "Proficiency +2",
+        "DEX +4, CHA +5",
+        "Koncentracija: samo jedna čarolija istodobno. Nakon štete CON save DC 10 ili pola štete, što je više."
+      ],
+      "abilities": [
+        "Bodež: +4, 1d4+2 piercing. Vicious Mockery: WIS save, 1d6 psychic i disadvantage na sljedeći napad.",
+        "3 spell slota; DC 13, spell attack +5.",
+        "Bardic Inspiration: bonus akcija, 60 ft, daj savezniku d6 koji može dodati neuspjelom D20 testu unutar 1 sata; 3 korištenja po dugom odmoru.",
+        "Jack of All Trades: +1 na checkove bez proficiency.",
+        "Expertise: Performance, Persuasion.",
+        "Pregovaraj i zabavljaj. Daj inspiraciju saveznicima i koristi Faerie Fire."
+      ],
+      "spells": [
+        "Vicious Mockery: WIS save, 1d6 psychic i disadvantage na sljedeći napad.",
+        "Light (svjetlo 1 sat).",
+        "Healing Word: bonus akcija, 60 ft, 2d4+3 HP.",
+        "Dissonant Whispers: 60 ft, WIS save, 3d6 psychic i udaljavanje reakcijom na neuspjeh, pola štete na uspjeh.",
+        "Faerie Fire: DEX save, prednost na napade na označene mete, koncentracija 1 min.",
+        "Thunderwave: 15 ft kocka, CON save, 2d8 i odgurivanje 10 ft na neuspjeh, pola štete na uspjeh.",
+        "Charm Person: WIS save, humanoid te smatra prijateljem do 1 sat."
+      ],
+      "description": "Ulični DJ i voditelj piratskog radija FREQUENCY FUCKUP. HELIX ti je ugasio postaju nakon emitiranja misterioznog signala. Pričaš previše, provociraš autoritete i humorom skrivaš strah da ćeš prestati osjećati.",
+      "secrets": [
+        "Možda si emitirao prvi signal VRTLARA. Na kaseti GARDENER-0 nalazi se glas koji ti se obraća."
+      ],
+      "visibility": {
+        "name": "all",
+        "className": "all",
+        "species": "all",
+        "background": "all",
+        "level": "all",
+        "secrets": "owner"
+      }
+    }
+  },
+  "REX-09": {
+    "gear": [
+      "Lančani oklop",
+      "Štit",
+      "Energetski mač",
+      "Bacačka sjekira",
+      "Bacačka sjekira",
+      "Vojni komunikator"
+    ],
+    "sheet": {
+      "name": "REX-09",
+      "background": "KIBORG PLAĆENIK",
+      "species": "Human",
+      "className": "Fighter",
+      "level": 2,
+      "rules": "2024",
+      "hp": 22,
+      "maxHp": 22,
+      "ac": 19,
+      "initiative": 2,
+      "speed": 30,
+      "life": "alive",
+      "stats": {
+        "str": 16,
+        "dex": 14,
+        "con": 15,
+        "int": 10,
+        "wis": 12,
+        "cha": 8
+      },
+      "skills": {
+        "Athletics": 5,
+        "Intimidation": 1,
+        "Perception": 3,
+        "Survival": 3
+      },
+      "proficiencies": [
+        "Proficiency +2",
+        "STR +5, CON +4"
+      ],
+      "abilities": [
+        "Energetski mač: +5, 1d8+3 slashing. Bacačka sjekira: +5, 1d6+3 slashing, 20/60 ft.",
+        "Defense +1 AC već uračunat.",
+        "Second Wind (bonus akcija): 1d10+2 HP, 2 korištenja; jedno se vraća nakon kratkog odmora, oba nakon dugog.",
+        "Action Surge: dodatna akcija (ne Magic), jednom po odmoru.",
+        "Tactical Mind: nakon neuspjelog checka potroši Second Wind i dodaj 1d10; ako opet ne uspiješ, ne trošiš korištenje.",
+        "Sap (mač): pogođena meta ima disadvantage na sljedeći napad prije početka tvog sljedećeg poteza.",
+        "Vex (sjekira): prednost na sljedeći napad na pogođenu metu do kraja sljedećeg poteza.",
+        "Stani ispred ranjivih saveznika. Koristi Second Wind kad si ranjen."
+      ],
+      "spells": [],
+      "description": "Bivši elitni vojnik HELIX-a, 38 godina. Odbio si naredbu koja bi ubila civile. Sada si plaćenik s vlastitim kodeksom. Govoriš kratko, ne vjeruješ korporacijama i štitiš slabije.",
+      "secrets": [
+        "Tvoj stari vojni identifikator još radi u HELIX mreži. Može otvoriti vrata, ali i otkriti tvoju lokaciju."
+      ],
+      "visibility": {
+        "name": "all",
+        "className": "all",
+        "species": "all",
+        "background": "all",
+        "level": "all",
+        "secrets": "owner"
+      }
+    }
+  }
+}

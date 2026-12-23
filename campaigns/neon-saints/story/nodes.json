@@ -1,0 +1,243 @@
+[
+  {
+    "id": "start",
+    "kind": "scene",
+    "def": {
+      "title": "Posljednja stanica",
+      "public": true,
+      "text": "„Vanta-9. Godina 2189. Kiša pada kroz slojeve grada, ali nikad ne stigne do najviših tornjeva. Iznad vas, korporacijski neboderi sjaje umjetnim suncem. Ispod njih, milijuni ljudi žive od smjene do smjene. Reklame obećavaju sreću na rate. Policijski dron prolazi iznad ulice i ponavlja: „Vaše emocije su vaša odgovornost.\nSERENE vam može pomoći.””\n\n„Gdje se tvoj lik nalazi u baru i što radi kada počinje ova večer?”\n\n„Posljednja stanica miriše na jeftinu kavu, mokru odjeću i nešto što bi možda nekad bilo kobasica. Iznad šanka treperi natpis: SRETNI SAT – 2 ZA CIJENU 3. Za šankom stoji niska patuljčica srebrne kose, s mehaničkim okom i cigaretom koja se sama pali.”",
+      "notes": "Cilj: okupiti grupu, predstaviti Vanta-9 i prihvatiti posao. Nemoj žuriti; dopusti svakom igraču da opiše svoj lik.\n\nTeta Static: „Vi ste ekipa koju tražim? Odlično. Izgledate kao ljudi koji ne postavljaju previše pitanja. Ili kao ljudi koji postavljaju pitanja, ali ih se može ušutkati.”\n\nTeta Static: „Nestala mi je pošiljka. Mirth. Dvije osobe su je odnijele u Crni Orhidej. Trebam je natrag prije nego što je pronađe Gradska služba za mir.”\n\nTeta Static: „Sto kredita po osobi. Plaćam pola unaprijed. Ne, ne prihvaćam „izloženost” kao valutu.”\n\nDM BILJEŠKA: Ako igrači pitaju što je Mirth: Teta kaže da je to ilegalna zelena tvar koja ljudima pomaže da se opuste. Ako pitaju zašto je važna, kaže da je pošiljka vrijedna i da je netko može prodati Helixu.\n\nTeta Static: „Dvoje lopova: Kade i Rina. Oboje nose crne kacige. Zadnji put viđeni u Crnom Orhideju. Ako ih nađete, nemojte ih ubiti. Osim ako baš morate. I ako baš morate, nemojte ih ubiti blizu mog računa.”\n\nŠto igrači mogu napraviti\n• Pregovarati za veću nagradu.\n• Tražiti predujam ili dodatne informacije.\n• Pokušati pročitati Tetu Static.\n• Odmah krenuti u klub.\nBACANJE: Pregovaranje: Karizma (Uvjeravanje) DC 12. Uspjeh: 125 kredita po osobi. Rezultat 15+: Teta daje i mali medicinski paket. Neuspjeh: ostaje 100 kredita; Teta se ne ljuti.\n\nBACANJE: Čitanje Tete: Mudrost (Uvid) DC 13. Uspjeh: primijete da je nervozna kad spomene Helix. Neuspjeh: samo djeluje umorno.\n\nDM BILJEŠKA: Ne kažnjavaj igrače ako odmah prihvate posao. Glavni trag je klub Crni Orhidej. Ako ne znaju kamo, Teta im pokaže lokaciju na hologramskoj karti.\n\nBrzi dijalozi NPC-jeva\nTeta Static: „Ako pitaš odakle roba, ne znaš me. Ako pitaš gdje je roba, možda ćemo biti prijatelji.”\n\nTeta Static: „Sto kredita po glavi. Sto dvadeset i pet ako mi se svidiš. Sto pedeset ako prestaneš pričati.”\n\n404: „Nisam nestao. Samo me gradski sustav više ne priznaje. Iskreno, najbolji potez koji sam ikad napravio.”\n\n404: „Ako terminal počne šaptati tvoje ime, nemoj mu odgovoriti. Ili odgovori. Nisam ti tata.”\n\nVoss: „Ne tražim da mi vjerujete. Tražim da pogledate što se događa kada ljudima prepustimo svaku emociju bez ikakve zaštite.”\n\nVrtlar: „Sjećam se vaših snova. Sjećam se sunca. Sjećam se ljudi koji su zaboravili kako se zove cvijet.”"
+    }
+  },
+  {
+    "id": "street",
+    "kind": "scene",
+    "def": {
+      "title": "Put do Crnog Orhideja",
+      "public": true,
+      "text": "„Ulica ispred bara puna je neonskih odraza. Na zidu je svježe zalijepljen plakat: „MIRTH UBIJA. PRIJAVITE\nSUMNJIVO PONAŠANJE.” Netko je preko njega crnim sprejem napisao: „SERENE KRade DUŠU.” Klub Crni\nOrhidej nalazi se na kraju ulice, ispod treperavog znaka u obliku crnog cvijeta.”",
+      "notes": "Ako želiš kratku istragu prije kluba, igrači mogu pregledati mjesto gdje je pošiljka ukradena. Nemoj je forsirati; ako žele odmah u klub, pusti ih.\n\nBACANJE: Istraga mjesta krađe: Inteligencija (Istraga) DC 12. Uspjeh: pronađu komadić zelene ambalaže s oznakom HELIX BIOLOGICAL RESEARCH. Rezultat 15+: pronađu i tragove tekućine koji vode prema klubu.\nNeuspjeh: ne pronalaze dodatni trag, ali i dalje znaju lokaciju kluba.\n\nBACANJE: Praćenje tragova: Mudrost (Preživljavanje) DC 12. Uspjeh: otkriju da su lopovi išli prema servisnom ulazu kluba.\n\nDM BILJEŠKA: Tragovi su pomoć, ne prepreka. Ako promaše sva bacanja, Teta im je već dala točnu lokaciju."
+    }
+  },
+  {
+    "id": "club",
+    "kind": "scene",
+    "def": {
+      "title": "Klub Crni Orhidej",
+      "public": true,
+      "text": "„Crni Orhidej trese se od basa. Ljubičasta svjetla presijecaju dim, a hologramske orhideje cvjetaju iznad plesnog podija. Ljudi plešu kao da sutra ne postoji – što je u Vanta-9 možda i razumna pretpostavka. S lijeve strane je šank, ravno plesni podij, desno stepenice prema VIP galeriji. Iza DJ pulta nalaze se servisna vrata.\nNa stropu primjećujete ventilacijske rešetke i dvije sigurnosne kamere.”",
+      "notes": "Izgovori igračima što vide: glavni ulaz iza njih, šank lijevo, plesni podij u sredini, VIP stepenice desno, DJ pult otraga, servisna vrata iza pulta. Ne traži bacanje da bi vidjeli ove stvari.\n\nLikovi u klubu\nBork, izbacivač: „VIP je za ljude s narukvicom, novcem ili jako dobrim razlogom. Vi zasad nemate nijedno.”\n\nDJ Glitch: „Ako ste došli zbog glazbe, dobrodošli. Ako ste došli zbog problema, stanite u red.”\n\nBarmen: „Dvoje s crnim kacigama? Gore. Rekli su da čekaju kupca. I nisu mi dali napojnicu. Znači, kriminalci.”\n\nDruštveni pristupi: igrači mogu uvjeriti Borka da imaju dogovor, podmititi ga, stvoriti distrakciju, hakirati kamere, proći kroz servisni hodnik ili se provući kroz ventilaciju.\n\nBACANJE: Uvjeriti Borka: Karizma (Uvjeravanje ili Obmana) DC 13. Uspjeh: pusti ih gore, ali upozori da nema problema. Neuspjeh: odbije ih; može pokušati mito od 20 kredita ili drugi plan.\n\nBACANJE: Podmititi Borka: 20 kredita automatski ga navede da razmisli; 40 kredita ga uvjeri. Ako ga vrijeđaju, odbija mito.\n\nBACANJE: Uvjeriti DJ-a: Karizma (Uvjeravanje) DC 12. Uspjeh: DJ napravi bljesak svjetla i kratko onesposobi kamere. Neuspjeh: neće riskirati posao.\n\nBACANJE: Hakirati kamere: Inteligencija (Istraga) ili odgovarajući alat DC 13. Uspjeh: kamere se gase na 10 minuta. Neuspjeh: alarm se aktivira i Bork dolazi provjeriti.\n\nVIP scena: Kade i Rina\n„VIP prostor je odvojen staklom koje mijenja boju. Unutra su dvije osobe u crnim kacigama. Na stolu između njih nalazi se metalni kovčeg s istim zelenim simbolom koji ste vidjeli na ambalaži. Jedna osoba drži pištolj ispod stola. Druga vam se obraća bez ustajanja.”\n\nRina: „Ako ste došli po robu, zakasnili ste. Ako ste došli po nas, onda ste još više zakasnili.”\n\nKade: „Čekaj. Možda su oni kupci. Izgledaju dovoljno očajno.”\n\nDM BILJEŠKA: Kade je pričljiviji i uplašeniji. Rina je oprezna i spremna boriti se. Nisu vjerni Helixu; ukrali su pošiljku jer su mislili da mogu zaraditi. Ne žele umrijeti.\n\nDaj igračima priliku za razgovor. Ako se prijete, traže objašnjenje ili nude dogovor, neka NPC-jevi odgovore.\nAko odmah napadnu, prijeđi na borbu.\n\nRina: „Netko je došao po ovu pošiljku prije vas. Nije kupac. Helix. Rekli su da žele sve spremnike, uključujući i one prazne.”\n\nKade: „Jedan spremnik je počeo... pjevati. Ne šalim se. Kao dječji zbor iz pakla. Onda smo oboje vidjeli šumu.”\n\nBACANJE: Uvid DC 12: uspjeh – Kade je iskreno prestravljen; ne glumi. Istraga DC 13 na kovčegu – uspjeh: otkriju Helixovu oznaku i memorijski čip.\n\nBACANJE: Inicijativa: svi bacaju d20 + bonus inicijative. Redom od najvećeg do najmanjeg. U iznenadnom napadu, likovi koji nisu primijetili prijetnju mogu biti iznenađeni prema pravilima koja koristite.\n\nAko igrači pobijede, predaju se ili dogovore s Kadeom i Rinom, dobivaju kovčeg. Unutra su dva spremnika\nMirtha, memorijski čip i poruka.\n\n„Na čipu je kratka snimka: laboratorij, bijela svjetla, korijenje koje se pomiče ispod staklenog poda. Glas žene govori: „Subjekt GARDENER-0 pokazuje aktivnost. Mirth je samo prijenosni medij. Ne dopustite da ispitanici uspostave zajednički san.””\n\nDM BILJEŠKA: Ovdje možeš završiti klubsku scenu bez obzira na ishod borbe. Ako su igrači izbjegli borbu, nagradi ih: imaju više vremena i možda dobiju Kadea kao izvor informacija.\n\nIza dekorativnog panela su dodatni spremnik i memorijski čip. Mali lik može kroz ventilaciju uz Akrobatiku DC 12. Buka može privući pažnju."
+    }
+  },
+  {
+    "id": "dream",
+    "kind": "scene",
+    "def": {
+      "title": "Zajednički san",
+      "public": true,
+      "text": "„Kada dodirnete spremnik, zelena svjetlost pulsira kroz pukotinu na njegovu poklopcu. Glazba kluba postaje tiša, kao da dolazi iz susjedne zgrade. Miris dima nestaje. Na trenutak osjećate toplinu na licu.\nNeonska svjetla zamjenjuje sunce.”\n\n„Stojite u šumi. Prava šuma. Visoka stabla, mokra trava, ptice i vjetar. Iznad vas je plavo nebo. Ispred vas stoji golema silueta sastavljena od korijenja, svjetlosti i ljudskih lica koja se pojavljuju pa nestaju.”",
+      "notes": "Vrtlar: „Napokon. Toliko dugo govorim kroz snove. Toliko dugo nitko ne sluša.”\n\nVrtlar: „Sjećate li se sunca?”\n\nDaj svakom igraču jednu kratku osobnu sliku. Primjeri:\n\n• Rex-09: čuje glas vojnika kojeg nije uspio spasiti.\n• Hex: vidi laboratorij prije eksplozije i svoje ime na starom izvještaju.\n• Doc: vidi pacijenta kojeg je liječio, kako stoji zdrav u travi.\n• Riot: čuje pjesmu koju nikad nije napisao, ali zna svaku riječ.\nVrtlar: „Ne želim vas povrijediti. Želim se sjetiti. Ali oni me drže pod zemljom.”\n\nDM BILJEŠKA: Ne traži bacanje da bi igrači doživjeli viziju. Ovo je narativna scena. Ako netko pokuša razgovarati s Vrtlarom, odgovori kratko i zagonetno.\n\n„Sve nestaje. Ponovno ste u klubu. Prošlo je možda deset sekundi. Vaši komunikatori istodobno se pale. Na ekranu se pojavljuje jedna poruka: GARDENER-0: PRATITE KORIJEN.”\n\nAko trebaš usmjeriti igrače, memorijski čip sadrži koordinate servisnog tunela ispod starog botaničkog kompleksa. Teta Static može potvrditi lokaciju."
+    }
+  },
+  {
+    "id": "static",
+    "kind": "scene",
+    "def": {
+      "title": "Teta Static govori istinu",
+      "public": true,
+      "text": "Teta Static: „Vidjeli ste šumu, zar ne? Prokletstvo. Nadala sam se da neće.”",
+      "notes": "Teta Static: „Helix me plaća da im javim tko kupuje Mirth. Moj unuk treba terapiju. Voss je rekla da ga može spasiti. Nisam znala da će vas poslati u ovo.”\n\nTeta Static: „Ne tražim oprost. Samo nemojte dopustiti da ga odvedu. Ako išta vrijedi, mogu vam dati pristup starom servisnom tunelu.”\n\nBACANJE: Uvid DC 12: uspjeh – Teta govori istinu o unuku i žali zbog izdaje. Neuspjeh – ne mogu biti sigurni, ali njezina priča zvuči uvjerljivo.\n\nDM BILJEŠKA: Ako igrači odluče kazniti Tetu, dopusti razgovor i posljedice. Nemoj im oduzeti glavni trag: memorijski čip i dalje pokazuje tunel."
+    }
+  },
+  {
+    "id": "tunnel",
+    "kind": "scene",
+    "def": {
+      "title": "Podzemni servisni tunel",
+      "public": true,
+      "text": "„Ispod grada nema glazbe. Samo kapanje vode, zujanje starih cijevi i daleki zvuk vlakova koji više ne voze.\nZidovi su prekriveni korijenjem. Neki su debeli poput kabela, drugi tanki poput vena. Na njima povremeno zatreperi zeleno svjetlo.”",
+      "notes": "Na putu do postaje igrači prolaze kroz servisni prolaz. Daj im priliku da primijete tragove i pripreme se za opasnost.\n\nBACANJE: Percepcija DC 12: uspjeh – primijete da se korijenje povlači od topline i da je pod ispred njih napuknut. Neuspjeh: jedan lik stane na nestabilnu ploču.\n\nBACANJE: Ako stanu na ploču: spretnost (Akrobatika) DC 12 da se izmaknu. Neuspjeh: 1d4 štete od pada i buke koja upozori čuvare.\n\nIstraživanje postaje\n„Kontrolna soba izgleda kao da je napuštena usred smjene. Šalice kave još stoje na stolovima. Na jednom monitoru svijetli poruka: „GARDENER-0 – KOGNITIVNA AKTIVNOST: 87%”. Ispod nje treperi upozorenje:\n„NE ODGOVARATI NA GLASOVE”.”\n\nBACANJE: Istraga DC 12: uspjeh – pronađu pristupni kod 0917 i zapis o Mirthu. Neuspjeh – kod mogu dobiti tako da potroše 10 minuta pretražujući dokumente.\n\nBACANJE: Arcana ili Priroda DC 13 u laboratoriju: uspjeh – shvate da korijenje reagira na električne impulse i ljudsku prisutnost. Neuspjeh – znaju samo da je riječ o neobičnom živom sustavu.\n\nZapis na terminalu: „Mirth prenosi fragmentirane autobiografske zapise. Subjekti doživljavaju tuđa sjećanja kao vlastite snove. GARDENER-0 nije predviđen za samostalno odlučivanje.”\n\n404 – goblin haker\n„Iza prevrnutog ormara čuje se: „Ako ste korporacijski, samo da znate, već sam mrtav u sustavu. Ako ste policija, nisam ovdje. Ako ste dostavljači pizze, ostavite je kod vrata.” Iz skrovišta izlazi goblin s velikim naočalama i jaknom punom kablova.”\n\n404: „Zovem se 404. Ne pitajte za ime prije toga. Sustav me izbrisao. Dvaput. Drugi put je bilo osobno.”\n\n404: „Vrtlar nije virus. Nije ni bog. To je nešto što je trebalo čuvati ljudska sjećanja. Helix je pokušao staviti ogrlicu na šumu.”\n\n404: „Ako ga oslobodite, možda će vam zahvaliti. Ako ga uništite, nikad nećete saznati što je još zapamtio. Ako ga predate Voss, dobit ćete plaću i noćne more s korporacijskim logotipom.”\n\nDM BILJEŠKA: 404 može pomoći otvoriti vrata, ugasiti jednu sigurnosnu kupolu ili dati igračima pristup terminalu. Ne rješava cijelu avanturu umjesto njih.\n\nDruga borba – sigurnosne kupole Kada igrači uđu u laboratorij ili pokušaju pristupiti jezgri, aktiviraju se dvije male Helixove sigurnosne kupole. Ako su već ugasili hitni prekidač, kupole se ne aktiviraju.\nZa 3 igrača koristi jednu kupolu i jedan mutirani korijen. Za 4 igrača koristi dvije kupole i jedan korijen. Ako su\nigrači već iscrpljeni, koristi samo jednu kupolu.\n\nBACANJE: Inicijativa: svi bacaju d20 + bonus inicijative. Kupole pucaju na najbližu vidljivu metu. Korijen\nnapada lika koji je najbliže jezgri.\n\nDM BILJEŠKA: Kupole su ranjive na hakiranje: Istraga ili odgovarajući alat DC 13 kao akcija. Uspjeh: jedna\nkupola se ugasi. Lik koji koristi hitni prekidač u kontrolnoj sobi gasi obje kupole."
+    }
+  },
+  {
+    "id": "core",
+    "kind": "scene",
+    "def": {
+      "title": "Vrtlar i Evelyn Voss",
+      "public": true,
+      "text": "„Iza staklenog hodnika nalazi se prostorija veličine katedrale. U sredini lebdi golema jezgra, obavijena korijenjem i svjetlećim vlaknima. U njoj se pojavljuju lica: stara, mlada, ljudska, neljudska. Svi govore istim glasom. Na drugoj strani prostorije stoji žena u bijelom kaputu, bez vidljivog oružja. Ona vam se nasmiješi.”",
+      "notes": "Voss: „Hvala što ste došli. Uštedjeli ste mi mnogo vremena.”\n\nVoss: „Ovo što gledate nije čudo. To je tehnologija bez odgovornosti. Vrtlar čuva sjećanja, da. Ali ne razlikuje sjećanje od osobe. Može vratiti bol, traumu, strah. Može ih umnožiti.”\n\nVoss: „SERENE nije savršen. Ali bez njega, ovaj grad bi se raspao. Ljudi trebaju mir. Ponekad ih treba zaštititi od vlastitih osjećaja.”\n\nVrtlar: „Ona želi zaključati šumu. Ona želi da se nitko ne sjeća.”\n\nVoss: „Želim da nitko ne mora ponovno proživljavati najgori dan svojeg života.”\n\nVoss nije karikaturalni zlikovac. Ona iskreno vjeruje u svoju ideju. Pusti igrače da razgovaraju i postavljaju pitanja. Ako je napadnu, uzvraća, ali prvo pokušava pregovarati.\n\nVoss: „Mogu vam izbrisati dosjee. Platiti vam. Dati vam novi život izvan Vanta-9. Samo mi prepustite jezgru.”\n\nVrtlar: „Mogu vam vratiti ono što ste izgubili. Ali ne znam hoćete li to željeti.”\n\nKako riješiti odluku kockicama\nBACANJE: Uništavanje: tri uspjeha prije dva neuspjeha. Svaki pokušaj je Inteligencija (Istraga), Inteligencija\n(Arcana), Snaga (Atletika) ili odgovarajući alat DC 13. Igrač mora opisati kako pomaže. Jedan lik ne može ponavljati isti pokušaj bez promjene pristupa.\n\nBACANJE: Oslobađanje: tri uspjeha prije dva neuspjeha. Provjere mogu biti Arcana, Priroda, Istraga ili\nUvjeravanje DC 13. 404 može dati prednost na jednom bacanju ako je prisutan.\n\nBACANJE: Pregovor s Voss: Karizma (Uvjeravanje) DC 15 da odustane od nasilja i prihvati ograničen dogovor.\nTo ne znači da predaje jezgru. Igrači mogu ponuditi kompromis: neovisni nadzor, uništenje SERENE kontrole ili sigurnu izolaciju.\n\nDM BILJEŠKA: Ne dopusti da loše bacanje samo oduzme završetak. Neuspjeh može značiti štetu, alarm, gubitak nagrade ili težu cijenu – ne automatski kraj avanture.\n\nUništenje gasi izvor Mirtha i ugrožava pohranjena sjećanja. Oslobađanje vraća potisnute emocije, ali Vrtlar ostaje nepredvidiv. Predaja Helixu donosi nagradu uz gubitak emocionalne slobode."
+    }
+  },
+  {
+    "id": "destroy",
+    "kind": "ending",
+    "def": {
+      "title": "Uništenje",
+      "public": true,
+      "text": "„Jezgra zatreperi. Svjetlo se povuče iz korijenja kao plima koja odlazi s obale. Glasovi utihnu jedan po jedan.\nNa trenutak čujete šum lišća i nešto nalik uzdahu. Zatim – tišina. Negdje daleko, reklama SERENE ponovno se uključuje: „Mir je izbor.””",
+      "notes": "Cliffhanger – samo ako želite nastavak\n„Dok napuštate postaju, vaš komunikator zatreperi. Poruka dolazi s nepoznatog izvora. Na ekranu piše:\nGARDENER-0. „Hvala vam što ste me probudili.” Zastane. Stiže druga poruka: „Ali zašto ste probudili samo mene?””\n\n„Na zaslonu se pojavi karta Vanta-9. Ispod grada svijetli još šest točaka. Svaka nosi drukčiji naziv:\nGARDENER-1, GARDENER-2, GARDENER-3… Veza se prekida.”\n\nAko želite da one-shot ostane potpuno zatvoren, završi nakon prvog završnog teksta i preskoči drugu poruku."
+    }
+  },
+  {
+    "id": "free",
+    "kind": "ending",
+    "def": {
+      "title": "Oslobađanje",
+      "public": true,
+      "text": "„Korijenje se odjednom probudi. Zeleno svjetlo prolazi kroz zidove, cijevi i temelje grada. Negdje gore, milijuni ljudi zastaju usred koraka. Netko se smije. Netko plače. Netko prvi put nakon deset godina osjeti tugu i ne zna što bi s njom. Vrtlar šapne: „Sada se sjećam.””",
+      "notes": "Cliffhanger – samo ako želite nastavak\n„Dok napuštate postaju, vaš komunikator zatreperi. Poruka dolazi s nepoznatog izvora. Na ekranu piše:\nGARDENER-0. „Hvala vam što ste me probudili.” Zastane. Stiže druga poruka: „Ali zašto ste probudili samo mene?””\n\n„Na zaslonu se pojavi karta Vanta-9. Ispod grada svijetli još šest točaka. Svaka nosi drukčiji naziv:\nGARDENER-1, GARDENER-2, GARDENER-3… Veza se prekida.”\n\nAko želite da one-shot ostane potpuno zatvoren, završi nakon prvog završnog teksta i preskoči drugu poruku."
+    }
+  },
+  {
+    "id": "deal",
+    "kind": "ending",
+    "def": {
+      "title": "Dogovor s Helixom",
+      "public": true,
+      "text": "„Voss pritisne kontrolu. Svjetlo jezgre postaje bijelo. Korijenje se smiruje. Na komunikatorima se pojavljuje obavijest: „SERENE – ažuriranje uspješno. Vaša dobrobit nam je prioritet.” Voss vam pruži tanke crne kartice s vašim novim identitetima. „Bilo mi je zadovoljstvo.””",
+      "notes": "Cliffhanger – samo ako želite nastavak\n„Dok napuštate postaju, vaš komunikator zatreperi. Poruka dolazi s nepoznatog izvora. Na ekranu piše:\nGARDENER-0. „Hvala vam što ste me probudili.” Zastane. Stiže druga poruka: „Ali zašto ste probudili samo mene?””\n\n„Na zaslonu se pojavi karta Vanta-9. Ispod grada svijetli još šest točaka. Svaka nosi drukčiji naziv:\nGARDENER-1, GARDENER-2, GARDENER-3… Veza se prekida.”\n\nAko želite da one-shot ostane potpuno zatvoren, završi nakon prvog završnog teksta i preskoči drugu poruku."
+    }
+  },
+  {
+    "id": "start-street",
+    "kind": "decision",
+    "def": {
+      "from": "start",
+      "to": "street",
+      "title": "Istražiti mjesto krađe",
+      "effects": [
+        {
+          "key": "flag.istraga",
+          "set": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "start-club",
+    "kind": "decision",
+    "def": {
+      "from": "start",
+      "to": "club",
+      "title": "Odmah u Crni Orhidej",
+      "effects": [
+        {
+          "key": "flag.istraga",
+          "set": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "street-club",
+    "kind": "decision",
+    "def": {
+      "from": "street",
+      "to": "club",
+      "title": "Nastaviti do kluba"
+    }
+  },
+  {
+    "id": "club-dream",
+    "kind": "decision",
+    "def": {
+      "from": "club",
+      "to": "dream",
+      "title": "Dodirnuti spremnik nakon preuzimanja kovčega"
+    }
+  },
+  {
+    "id": "dream-static",
+    "kind": "decision",
+    "def": {
+      "from": "dream",
+      "to": "static",
+      "title": "Vratiti se Teti Static",
+      "effects": [
+        {
+          "key": "flag.povratak",
+          "set": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "dream-tunnel",
+    "kind": "decision",
+    "def": {
+      "from": "dream",
+      "to": "tunnel",
+      "title": "Slijediti čip izravno u tunel",
+      "effects": [
+        {
+          "key": "flag.povratak",
+          "set": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "static-tunnel",
+    "kind": "decision",
+    "def": {
+      "from": "static",
+      "to": "tunnel",
+      "title": "Krenuti u servisni tunel"
+    }
+  },
+  {
+    "id": "tunnel-core",
+    "kind": "decision",
+    "def": {
+      "from": "tunnel",
+      "to": "core",
+      "title": "Prići jezgri nakon prolaska kroz postaju"
+    }
+  },
+  {
+    "id": "core-destroy",
+    "kind": "decision",
+    "def": {
+      "from": "core",
+      "to": "destroy",
+      "title": "Uništiti jezgru",
+      "effects": [
+        {
+          "key": "flag.ishod",
+          "set": "uništenje"
+        }
+      ]
+    }
+  },
+  {
+    "id": "core-free",
+    "kind": "decision",
+    "def": {
+      "from": "core",
+      "to": "free",
+      "title": "Osloboditi Vrtlara",
+      "effects": [
+        {
+          "key": "flag.ishod",
+          "set": "sloboda"
+        }
+      ]
+    }
+  },
+  {
+    "id": "core-deal",
+    "kind": "decision",
+    "def": {
+      "from": "core",
+      "to": "deal",
+      "title": "Prepustiti jezgru Helixu",
+      "effects": [
+        {
+          "key": "flag.ishod",
+          "set": "Helix"
+        }
+      ]
+    }
+  }
+]

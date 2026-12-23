@@ -1,0 +1,18 @@
+.dm .journalPanel{grid-column:1/-1;padding:16px 24px}
+.dm .journalPanel nav{margin:8px 0}
+.dm .journalPanel nav small{margin-right:auto}
+.dm .journalPanel button{margin:3px;padding:10px 14px}
+.dm .journalPanel label{display:flex;align-items:center;gap:8px;max-width:100%;flex-wrap:wrap;font-size:15px}
+.dm .journalPanel .noteEditor{display:block}
+.dm .noteEditor label{margin:12px 0}
+.dm .noteEditor input:not([type=checkbox]){width:100%}
+.dm .journalPanel .logFilters details{width:100%}
+.dm .logFilters details>*{margin:4px}
+.dm .logEntry{background:#0b0c19;border-left:3px solid #8277b2;border-radius:6px;margin:12px 0;padding:16px;overflow-wrap:anywhere}
+.dm .logEntry.pin{border-color:#ff52ae}
+.dm .logEntry>div:first-of-type{color:#c6b8ff;font-size:14px;margin-top:8px}
+.dm .logEntry p{margin:10px 0}
+.dm .logEntry pre{white-space:pre-wrap;max-height:300px;overflow:auto}
+.dm .logEntry b{background:none;border:none;padding:0}
+.dm .logEntry img{max-width:min(100%,240px);max-height:200px;margin:4px;border-radius:6px}
+@media(max-width:600px){.dm .journalPanel{padding:12px}.dm .journalPanel input{min-width:0}}

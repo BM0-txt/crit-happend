@@ -1,0 +1,8 @@
+.distribute .lootGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr));gap:8px}
+.distribute .lootGrid form{display:flex;flex-direction:column;gap:5px;min-width:0;margin:0;padding:8px;font-size:0.9rem;border:1px solid #41405d;border-radius:12px;background:#171728}
+.lootGrid strong{text-align:center;overflow-wrap:anywhere;margin-bottom:auto}
+.lootGrid .gearIcon{display:block;width:32px;height:32px;margin:0 auto 3px;color:#80ebdd}
+.lootGrid strong span{display:block;white-space:nowrap;margin-top:4px;color:#81e7d6}
+.distribute .lootGrid label{display:grid;gap:4px}
+.distribute .lootGrid :is(input,select,button){box-sizing:border-box;width:100%;min-width:0;white-space:normal;font-size:0.875rem;padding:6px}
+
