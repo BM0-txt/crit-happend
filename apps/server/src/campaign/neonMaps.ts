@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {randomUUID} from 'node:crypto'
-import type {DatabaseSync} from 'node:sqlite'
+import type {Db} from '../storage/db.ts'
 import {initial} from '../maps/geometry.mjs'
 import {decode,storeFile} from '../assets/media.ts'
 
@@ -19,7 +19,7 @@ const plans:Plan[]=[
     [15,16,'Ulaz u postaju'],[4,5,'Kontrolna soba'],[15,8,'Jezgra'],[27,4,'Laboratorij']]]
 ]
 
-export function seedMaps(db:DatabaseSync,game:string,actor:string,dir:string|undefined,created:string[]){
+export async function seedMaps(db:Db,game:string,actor:string,dir:string|undefined,created:string[]){
   const links=new Map<string,string>()
   for(const [id,title,width,height,scenes,points] of plans){
     const state=initial({width,height,kind:'battle',fog:false})
@@ -38,13 +38,13 @@ export function seedMaps(db:DatabaseSync,game:string,actor:string,dir:string|und
       const file=decode(readFileSync(source).toString('base64'))
       storeFile(dir,file,created)
       asset=randomUUID()
-      db.prepare('INSERT OR IGNORE INTO media_files VALUES(?,?,?)').run(file.hash,file.mime,file.bytes)
-      db.prepare(`INSERT INTO assets(id,owner,kind,name,folder,tags,categories,touched)
+      await db.prepare('INSERT OR IGNORE INTO media_files VALUES(?,?,?)').run(file.hash,file.mime,file.bytes)
+      await db.prepare(`INSERT INTO assets(id,owner,kind,name,folder,tags,categories,touched)
         VALUES(?,?,'image',?,'Neon Saints/Maps','[]','[]',?)`).run(asset,actor,title,Date.now())
-      db.prepare('INSERT INTO asset_versions VALUES(?,1,?,?)').run(asset,file.hash,Date.now())
-      db.prepare("INSERT INTO game_assets(game_id,asset,revision,audience) VALUES(?,?,1,'all')").run(game,asset)
+      await db.prepare('INSERT INTO asset_versions VALUES(?,1,?,?)').run(asset,file.hash,Date.now())
+      await db.prepare("INSERT INTO game_assets(game_id,asset,revision,audience) VALUES(?,?,1,'all')").run(game,asset)
     }
-    db.prepare('INSERT INTO maps(game_id,id,title,asset,state) VALUES(?,?,?,?,?)')
+    await db.prepare('INSERT INTO maps(game_id,id,title,asset,state) VALUES(?,?,?,?,?)')
       .run(game,id,title,asset,JSON.stringify({...state,objects,tokens,assignedOnly:true}))
     for(const scene of scenes)links.set(scene,id)
   }

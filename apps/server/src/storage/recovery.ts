@@ -1,4 +1,8 @@
 import type {DatabaseSync} from 'node:sqlite'
+import {asDb,type Db} from './db.ts'
+
+// heartbeat and startRun belong to the long-running local server and stay
+// synchronous: the exit handler that closes a run cannot wait for a promise.
 
 export function heartbeat(db:DatabaseSync,now=Date.now()){
  db.prepare('UPDATE recovery_run SET heartbeat=? WHERE singleton=1 AND ended IS NULL').run(now)
@@ -22,12 +26,13 @@ export function startRun(db:DatabaseSync,now=Date.now()){
  }
  return ()=>db.prepare('UPDATE recovery_run SET ended=? WHERE singleton=1 AND started=?').run(Date.now(),now)
 }
-export function purgeExpired(db:DatabaseSync,now=Date.now()){
+export async function purgeExpired(source:Db|DatabaseSync,now=Date.now()){
+ const db=asDb(source)
  for(const table of ['mix_bin','mark_bin']){
-   db.prepare(`DELETE FROM ${table} WHERE rowid IN (SELECT b.rowid FROM ${table} b LEFT JOIN bin_policy p ON p.game_id=b.game_id
+   await db.prepare(`DELETE FROM ${table} WHERE rowid IN (SELECT b.rowid FROM ${table} b LEFT JOIN bin_policy p ON p.game_id=b.game_id
      WHERE coalesce(p.days,30)>0 AND b.removed<=?-coalesce(p.days,30)*86400000)`).run(now)
  }
- return db.prepare(`DELETE FROM journal WHERE kind='note' AND (game_id,id) IN
+ return (await db.prepare(`DELETE FROM journal WHERE kind='note' AND (game_id,id) IN
    (SELECT b.game_id,b.note FROM note_bin b LEFT JOIN bin_policy p ON p.game_id=b.game_id
-    WHERE coalesce(p.days,30)>0 AND b.removed<=?-coalesce(p.days,30)*86400000)`).run(now).changes
+    WHERE coalesce(p.days,30)>0 AND b.removed<=?-coalesce(p.days,30)*86400000)`).run(now)).changes
 }

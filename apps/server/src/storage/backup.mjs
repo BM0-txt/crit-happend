@@ -1,5 +1,6 @@
 import {decode,storeFile,rollback} from '../assets/media.ts'
 import {capture,insertBranch} from './checkpoints.ts'
+import {atomic} from './db.ts'
 import {DatabaseSync} from 'node:sqlite'
 import {createHash,randomUUID} from 'node:crypto'
 import {closeSync,existsSync,fsyncSync,lstatSync,mkdirSync,mkdtempSync,openSync,readFileSync,
@@ -137,7 +138,7 @@ export function inspectBackup(repo,id){
 
 // A new full backup starts an independent block set. Incrementals share only verified blocks.
 /** @param {string} dir @param {string} repo @param {{scope?:string,base?:string,mirror?:string,game?:string}} [options] */
-export function createBackup(dir,repo,{scope='storage',base,mirror,game}={}){
+export async function createBackup(dir,repo,{scope='storage',base,mirror,game}={}){
  check(['storage','database','campaign'].includes(scope),'Nepoznat opseg')
  check(scope==='campaign'?typeof game==='string'&&game.length>0:game===undefined,'Provjeri odabir igre')
  if(mirror)check(resolve(mirror).toLowerCase()!==resolve(repo).toLowerCase(),'Dodatna mapa mora biti različita od glavne')
@@ -158,7 +159,7 @@ export function createBackup(dir,repo,{scope='storage',base,mirror,game}={}){
      const gameDb=new DatabaseSync(snapshot,{readOnly:true})
      try{
        check(gameDb.prepare('SELECT 1 FROM games WHERE id=?').get(game),'Igra nije pronađena')
-       const saved=capture(gameDb,game,Date.now())
+       const saved=await capture(gameDb,game,Date.now())
        const materials=gameDb.prepare(`SELECT a.id,a.kind,a.name,g.revision,v.hash,f.mime,f.bytes
          FROM game_assets g JOIN assets a ON a.id=g.asset
          JOIN asset_versions v ON v.asset=g.asset AND v.revision=g.revision
@@ -206,7 +207,7 @@ export function createBackup(dir,repo,{scope='storage',base,mirror,game}={}){
 }
 
 // Restore into a fresh sibling directory. Never replace a live database or existing files.
-export function restoreBackup(repo,id,destination,{dir,selection}={}){
+export async function restoreBackup(repo,id,destination,{dir,selection}={}){
  const m=readManifest(repo,id),dest=resolve(destination)
  check(!existsSync(dest),'Odredište već postoji')
  if(selection)hash(selection)
@@ -226,7 +227,7 @@ export function restoreBackup(repo,id,destination,{dir,selection}={}){
      verifySql(join(temp,'data','preview.sqlite'))
    }
    const safety=dir&&existsSync(join(dir,'data','preview.sqlite'))?
-     createBackup(dir,repo,{scope:'database'}):null
+     await createBackup(dir,repo,{scope:'database'}):null
    check(!existsSync(dest),'Odredište već postoji')
    renameSync(temp,dest)
    return {id,destination:dest,safety:safety?.id,scope:selection?'asset':m.scope}
@@ -244,7 +245,7 @@ export function listBackups(repo){
  return {free:info.bavail*info.bsize,copies}
 }
 // Only local operators can import a verified campaign archive. No HTTP path accepts file names.
-export function importCampaign(dir,repo,id,{dm,title='Uvezena igra',token}={}){
+export async function importCampaign(dir,repo,id,{dm,title='Uvezena igra',token}={}){
  const m=readManifest(repo,id)
  check(m.scope==='campaign','Potrebna je kopija kampanje')
  check(typeof title==='string'&&title.trim()&&title.length<=60&&typeof dm==='string','Provjeri naslov i DM račun')
@@ -257,8 +258,11 @@ export function importCampaign(dir,repo,id,{dm,title='Uvezena igra',token}={}){
    const s=JSON.parse(data),r=s.rows
    check(r&&r.story_state?.length===1&&r.combat_state?.length===1&&r.economy?.length===1&&r.game_characters?.length,'Nepotpuna igra')
    const db=new DatabaseSync(target)
+   // A preview leaves the transaction by throwing this marker, so all it wrote is rolled back.
+   const dry={}
    try{
-     db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; BEGIN IMMEDIATE')
+     db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000')
+     return await atomic(db,async()=>{
      const one=(sql,...args)=>db.prepare(sql).get(...args)
      const run=(sql,...args)=>db.prepare(sql).run(...args)
      check(one('PRAGMA user_version').user_version===18,'Prvo nadogradi ciljnu bazu')
@@ -271,7 +275,7 @@ export function importCampaign(dir,repo,id,{dm,title='Uvezena igra',token}={}){
      const expected=sha(JSON.stringify([id,preview]))
      if(token!==undefined)check(token===expected,'Pregled nije važeći')
      const commit=token!==undefined
-     const safety=commit?createBackup(dir,repo):null
+     const safety=commit?await createBackup(dir,repo):null
      const parent=one("SELECT game_id FROM memberships WHERE game_id=? AND identity_id=? AND role='dm'",s.game,owner)?.game_id??null
      const people=new Map()
      function actor(source){
@@ -321,17 +325,18 @@ export function importCampaign(dir,repo,id,{dm,title='Uvezena igra',token}={}){
        }
        if(commit)storeFile(folder(join(dir,'assets')),file,created)
      }
-     const {game}=insertBranch(db,s,owner,title,parent)
+     const {game}=await insertBranch(db,s,owner,title,parent)
      check(!one('PRAGMA foreign_key_check'),'Neispravne veze')
-     if(!commit)return {...preview,token:expected}
+     if(!commit){dry.result={...preview,token:expected};throw dry}
      run('INSERT INTO imported_campaigns(digest,game_id) VALUES(?,?)',digest,game)
      run("INSERT INTO account_history(actor,subject,game_id,action,changes) VALUES(?,?,?,'game.import',?)",owner,owner,game,JSON.stringify({digest}))
-     db.exec('COMMIT')
      return {game,safety:safety.id}
-   }finally{
-     if(db.isTransaction){db.exec('ROLLBACK');rollback(created)}
-     db.close()
-   }
+     })
+   }catch(e){
+     rollback(created)
+     if(e!==dry)throw e
+     return dry.result
+   }finally{db.close()}
  }finally{rmSync(temp,{recursive:true,force:true})}
 }
 if(import.meta.main){
@@ -339,15 +344,19 @@ if(import.meta.main){
  const {values:v,positionals:[cmd]}=parseArgs({options,allowPositionals:true})
  const dir=resolve(v.dir??process.env.DND_DATA_DIR??join(process.env.LOCALAPPDATA||process.env.HOME||process.cwd(),'DnDOnline'))
  const repo=resolve(v.repo??process.env.DND_BACKUP_DIR??join(dir,'backups','archive'))
- try{
-   let result
-   if(cmd==='create')result=createBackup(dir,repo,{...v,mirror:v.mirror??process.env.DND_BACKUP_MIRROR})
-   else if(cmd==='preview-import')result=importCampaign(dir,repo,v.id,{dm:v.dm,title:v.title})
-   else if(cmd==='import'&&v.token)result=importCampaign(dir,repo,v.id,v)
-   else if(cmd==='list')result=listBackups(repo)
-   else if(cmd==='verify')result=inspectBackup(repo,v.id)
-   else if(cmd==='restore'&&v.out)result=restoreBackup(repo,v.id,v.out,{dir,selection:v.asset})
-   else throw Error('create | list | verify --id ID | restore --id ID --out DIRECTORY | preview-import --id ID --dm USER | import --id ID --dm USER --token TOKEN')
-   console.log(JSON.stringify(result,null,2))
- }catch(e){console.error(e.message);process.exitCode=1}
+ // No top-level await: the server imports this module too.
+ async function command(){
+   try{
+     let result
+     if(cmd==='create')result=await createBackup(dir,repo,{...v,mirror:v.mirror??process.env.DND_BACKUP_MIRROR})
+     else if(cmd==='preview-import')result=await importCampaign(dir,repo,v.id,{dm:v.dm,title:v.title})
+     else if(cmd==='import'&&v.token)result=await importCampaign(dir,repo,v.id,v)
+     else if(cmd==='list')result=listBackups(repo)
+     else if(cmd==='verify')result=inspectBackup(repo,v.id)
+     else if(cmd==='restore'&&v.out)result=await restoreBackup(repo,v.id,v.out,{dir,selection:v.asset})
+     else throw Error('create | list | verify --id ID | restore --id ID --out DIRECTORY | preview-import --id ID --dm USER | import --id ID --dm USER --token TOKEN')
+     console.log(JSON.stringify(result,null,2))
+   }catch(e){console.error(e.message);process.exitCode=1}
+ }
+ command()
 }

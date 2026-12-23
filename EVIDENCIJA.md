@@ -16,6 +16,7 @@ Svaki zapis ima trajnu oznaku faze i redni broj. Primjer upita za izmjenu je „
 | 07 | Campaign Editor | Osnovni opseg provjeren, spremno za 08 |
 | 08 | Interaktivne mape | Osnovni opseg softverski provjeren, kampanja i uređaji u 09 |
 | 09 | Testiranje i ispravci | U tijeku |
+| 10 | Objava na Vercelu | U tijeku |
 
 ## 00 – Glavni plan i evidencija razvoja
 
@@ -56,7 +57,7 @@ Svaki zapis ima trajnu oznaku faze i redni broj. Primjer upita za izmjenu je „
 2026-12-12 · Za kasnije · Za 00-010 u fazi 03 odabrati naziv ili ikonu gumba te popis ili skočni prozor. U fazi 06 dogovoriti praktičan način organizacije i odabira podmapa. **Status:** djelomično definirano u [02-041](#02-041--organizacija-zbirke), odabir u sučelju ostaje otvoren. **Djelomično riješeno:** [03-014](#03-014--mape-zvukovi-i-materijali), podmape u fazi 06.
 
 ### 00-013 · Lokalno testiranje i online igra
-2026-12-12 · Odluka · Nastavak 00-009. Arhitektura od početka podržava istu sesiju na više računala i sinkronizaciju uživo, uz lokalno testiranje bez interneta prije objave. Izbor hostinga ostaje otvoren do pripreme objave.
+2026-12-12 · Odluka · Nastavak 00-009. Arhitektura od početka podržava istu sesiju na više računala i sinkronizaciju uživo, uz lokalno testiranje bez interneta prije objave. Izbor hostinga ostaje otvoren do pripreme objave. **Hosting odabran:** [10-001](#10-001--odluke-o-hostingu).
 
 ### 00-014 · Dinamično upravljanje susretima
 2026-12-12 · Odluka · DM vidi igrače te po potrebi neprijatelje i NPC-eve. Može mijenjati statistike, odnos prema grupi i uključiti bilo kojeg NPC-a u borbu usred scene.
@@ -1529,3 +1530,29 @@ Pri povratku na fizicke uredaje nastaviti 09-F.41 Inventory: DOC 5 vrsta predmet
 
 ### 09-189 · Nova runda nakon oživljavanja
 2026-12-23 · 09-F.117 · Završena provjera iz 09-188. Sva tri uređaja potvrđuju novu rundu, HEX ima sve tri akcije, DOC 5/19 HP-a i samo reakciju. Završeno fizičko testiranje ovog scenarija smrti, stabilizacije i oživljavanja.
+
+## 10 – Objava na Vercelu
+
+### 10-001 · Odluke o hostingu
+2026-12-23 · Odluka · Za 00-013 odabran je Vercel na Hobby planu za vlastitu grupu, uz praznu bazu u oblaku i lokalni Windows način koji ostaje raditi. Baza u oblaku ide na Turso, a materijali u privatni Vercel Blob.
+
+### 10-002 · Plan po prekretnicama
+2026-12-23 · Odluka · Prihvaćen je plan M0 do M6: dokaz izvedivosti, odvajanje poslužitelja od stroja, prvi deploy, sinkronizacija uživo, učvršćivanje, optimizacija i produkcija. Rad ide na grani vercel, a main dobiva spajanje nakon svake prekretnice.
+
+### 10-003 · Polazno stanje testova
+2026-12-23 · Napredak · Node 24.24.0 instaliran je uz postojeći Node 16, koji ostaje zadani. Prije izmjena poslužitelja: build prolazi, Node testovi 137 od 139 uz 2 preskočena, Vitest 2 od 2, Playwright 16 od 17. Pada `tests/sync.spec.ts` na provjeri reprodukcije zvuka, uzrok nije istražen.
+
+### 10-004 · Asinkrono sučelje baze
+2026-12-23 · Odluka · Poslužitelj prelazi na asinkrono sučelje `storage/db.ts`. Lokalno i dalje omata `node:sqlite`, a transakcija se prenosi kroz `AsyncLocalStorage`, pa pomoćne funkcije ne primaju ručku transakcije. Pod `node --test` svaki poziv baze bez `await` ruši test.
+
+### 10-005 · Zajednička jezgra poslužitelja
+2026-12-23 · Napredak · API i kanal `/game-sync` izdvojeni su iz `main.ts` u `apps/server/src/app.ts`, koji će koristiti i Vercel funkcija. Provjera adrese čita popis dopuštenih adresa, a bez popisa vrijedi dosadašnje lokalno pravilo.
+
+### 10-006 · Poslužitelj na asinkronoj bazi
+2026-12-23 · Završetak · Svi poslužiteljski moduli koriste asinkrono sučelje iz 10-004, a pozivnica i provjera adrese čitaju javnu adresu iz konteksta. Node testovi 142 od 144 uz 2 preskočena kao u 10-003, Vitest 2 od 2, Playwright 16 od 17. `backup.mjs` i `openDatabase` ostaju sinkroni jer rade samo lokalno.
+
+### 10-007 · Nestabilni preglednički testovi
+2026-12-23 · Prepreka · `tests/battle.spec.ts` (ping nakon odobrenog pomaka) i `tests/sync.spec.ts` (reprodukcija zvuka) povremeno padaju s dva radnika. Ponavljanje na izvornom commitu 70fa1e8 daje isti pad testa borbe, pa uzrok nije pretvorba baze. Vratiti se prije vrata prekretnice M1.
+
+### 10-008 · Probni projekt za hosting
+2026-12-23 · Napredak · Lokalna grana `spike` u mapi `D:\projects\crit-happend-spike` sadrži probni Fastify poslužitelj s provjerama za WebSocket, Turso, privatni Blob i `includeFiles`. Lokalno prolazi nad libSQL datotekom. Čeka Vercel projekt, Turso bazu i Blob store koje otvara korisnik.

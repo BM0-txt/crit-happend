@@ -6,6 +6,8 @@ import {lstatSync,readFileSync} from 'node:fs'
 import {itemFacts} from '../inventory/model.ts'
 import {filePath} from '../assets/media.ts'
 import type {GameContext} from '../campaign/games.ts'
+import {asDb,atomic as transaction} from './db.ts'
+import type {Db} from './db.ts'
 
 const interval=15*60*1000
 const tables=['game_characters','cast_members','sheet_history','sessions','attendance','events',
@@ -21,13 +23,14 @@ const filters:Record<string,string>={
 }
 
 // Only state eligible for a new DM-only branch belongs in a checkpoint.
-export function capture(db:DatabaseSync,game:string,now:number):Snapshot{
- const source=db.prepare('SELECT campaign_id,scene_id FROM games WHERE id=?').get(game)!
+export async function capture(db:Db|DatabaseSync,game:string,now:number):Promise<Snapshot>{
+ db=asDb(db)
+ const source=(await db.prepare('SELECT campaign_id,scene_id FROM games WHERE id=?').get(game))!
  const rows:Record<string,Row[]>={}
- const hidden=db.prepare("SELECT 1 FROM sqlite_master WHERE name='note_bin'").get()?
-   new Set(db.prepare('SELECT note FROM note_bin WHERE game_id=?').all(game).map(r=>r.note)):new Set()
+ const hidden=await db.prepare("SELECT 1 FROM sqlite_master WHERE name='note_bin'").get()?
+   new Set((await db.prepare('SELECT note FROM note_bin WHERE game_id=?').all(game)).map(r=>r.note)):new Set()
  for(const table of tables){
-   rows[table]=db.prepare('SELECT * FROM '+table+' WHERE game_id=?'+(filters[table]??'')).all(game) as Row[]
+   rows[table]=await db.prepare('SELECT * FROM '+table+' WHERE game_id=?'+(filters[table]??'')).all(game) as Row[]
    for(const r of rows[table])delete r.game_id
  }
  rows.journal=rows.journal.filter(r=>!hidden.has(r.id))
@@ -58,10 +61,10 @@ export function capture(db:DatabaseSync,game:string,now:number):Snapshot{
  rows.combat_state[0].state=JSON.stringify(fight)
  return {format:1,game,campaign:String(source.campaign_id),scene:String(source.scene_id),rows}
 }
-function describe(db:DatabaseSync,s:Snapshot,session:string|null){
+async function describe(db:Db,s:Snapshot,session:string|null){
  const r=s.rows
  const participants=session?r.attendance.filter(a=>a.session_id===session&&a.present).map(a=>a.participant):[]
- const camera=db.prepare("SELECT map_id FROM map_views WHERE game_id=? AND viewer='all'").get(s.game)
+ const camera=await db.prepare("SELECT map_id FROM map_views WHERE game_id=? AND viewer='all'").get(s.game)
  const map=r.maps.find(m=>m.id===camera?.map_id)
  return {scene:r.story_state[0].current_node,participants,
    map:map?{id:map.id,title:map.title,asset:map.asset}:null,
@@ -70,35 +73,31 @@ function describe(db:DatabaseSync,s:Snapshot,session:string|null){
    versions:{story:r.story_state[0].version,combat:r.combat_state[0].version,inventory:r.economy[0].version}}
 }
 
-function save(db:DatabaseSync,game:string,author:string|null,kind:string,title:string,description:string,now:number,session?:string){
- const snap=capture(db,game,now),id=randomUUID()
+async function save(db:Db,game:string,author:string|null,kind:string,title:string,description:string,now:number,session?:string){
+ const snap=await capture(db,game,now),id=randomUUID()
  const selected=snap.rows.sessions.find(r=>session?r.id===session:r.status==='paused')
  const sid=selected?String(selected.id):null
- const preview=describe(db,snap,sid),bytes=gzipSync(JSON.stringify(snap))
- db.prepare('INSERT INTO checkpoints VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')
+ const preview=await describe(db,snap,sid),bytes=gzipSync(JSON.stringify(snap))
+ await db.prepare('INSERT INTO checkpoints VALUES(?,?,?,?,?,?,?,?,?,?,?,?)')
    .run(game,id,author,kind,title,description,now,sid,Number(selected?.elapsed??0),JSON.stringify(preview),digest(bytes),bytes)
- if(kind==='temporary')db.prepare(`DELETE FROM checkpoints WHERE rowid IN
+ if(kind==='temporary')await db.prepare(`DELETE FROM checkpoints WHERE rowid IN
    (SELECT rowid FROM checkpoints WHERE game_id=? AND kind='temporary' ORDER BY created DESC,rowid DESC LIMIT -1 OFFSET 10)`).run(game)
  return {id,preview}
 }
 
 // Use accumulated play time, including earlier stretches of a resumed session.
-export function saveDue(db:DatabaseSync,now=Date.now(),onlyGame?:string){
- const owns=!db.isTransaction
- if(owns)db.exec('BEGIN IMMEDIATE')
- try{
-   const active=db.prepare(`SELECT s.game_id,s.id,s.elapsed,s.running_since,
+export async function saveDue(db:Db|DatabaseSync,now=Date.now(),onlyGame?:string){
+ db=asDb(db)
+ // Joins the caller's transaction when there is one.
+ await transaction(db,async()=>{
+   const active=await db.prepare(`SELECT s.game_id,s.id,s.elapsed,s.running_since,
      (SELECT max(c.elapsed) FROM checkpoints c WHERE c.game_id=s.game_id AND c.session_id=s.id AND c.kind='temporary') AS last
      FROM sessions s WHERE s.status='active' AND (? IS NULL OR s.game_id=?)`).all(onlyGame??null,onlyGame??null)
    for(const r of active){
      const elapsed=Number(r.elapsed)+Math.max(0,now-Number(r.running_since??now))
-     if(elapsed-Number(r.last??0)>=interval)save(db,String(r.game_id),null,'temporary','Automatska točka','',now,String(r.id))
+     if(elapsed-Number(r.last??0)>=interval)await save(db,String(r.game_id),null,'temporary','Automatska točka','',now,String(r.id))
    }
-   if(owns)db.exec('COMMIT')
- }catch(error){
-   if(owns&&db.isTransaction)db.exec('ROLLBACK')
-   throw error
- }
+ })
 }
 
 // Select one unit of recovery without overwriting unrelated progress.
@@ -157,65 +156,66 @@ function selectState(current:Snapshot,saved:Snapshot,scope:string,target:string,
  return out
 }
 
-export function insertBranch(db:DatabaseSync,s:Snapshot,id:string,title:string,parent:string|null){
+export async function insertBranch(db:Db|DatabaseSync,s:Snapshot,id:string,title:string,parent:string|null){
+   db=asDb(db)
    const run=(sql:string,...args:SQLInputValue[])=>db.prepare(sql).run(...args)
    const next=randomUUID()
-   run('INSERT INTO games VALUES(?,?,?,0)',next,s.campaign,s.scene)
-   run('INSERT INTO game_settings(game_id,title,parent) VALUES(?,?,?)',next,title,parent)
-   run("INSERT INTO memberships(game_id,identity_id,role) VALUES(?,?,'dm')",next,id)
-   for(const t of ['story_state','story_nodes','economy','combat_state'])run('DELETE FROM '+t+' WHERE game_id=?',next)
+   await run('INSERT INTO games VALUES(?,?,?,0)',next,s.campaign,s.scene)
+   await run('INSERT INTO game_settings(game_id,title,parent) VALUES(?,?,?)',next,title,parent)
+   await run("INSERT INTO memberships(game_id,identity_id,role) VALUES(?,?,'dm')",next,id)
+   for(const t of ['story_state','story_nodes','economy','combat_state'])await run('DELETE FROM '+t+' WHERE game_id=?',next)
    for(const t of tables){
-     if(t==='sheet_history')run('DELETE FROM sheet_history WHERE game_id=?',next)
+     if(t==='sheet_history')await run('DELETE FROM sheet_history WHERE game_id=?',next)
      if(!s.rows[t].length)continue
      // Column identifiers come exclusively from the installed schema.
-     const cols=db.prepare('PRAGMA table_info('+t+')').all().map(c=>String(c.name))
+     const cols=(await db.prepare('PRAGMA table_info('+t+')').all()).map(c=>String(c.name))
        .filter(k=>k!=='game_id'&&!(t==='events'&&k==='seq'))
      const stmt=db.prepare('INSERT INTO '+t+'(game_id,'+cols.join(',')+') VALUES(?'+',?'.repeat(cols.length)+')')
-     for(const r of s.rows[t])stmt.run(next,...cols.map(k=>r[k]))
+     for(const r of s.rows[t])await stmt.run(next,...cols.map(k=>r[k]))
    }
    return {game:next}
  }
-export function checkpointRoutes(api:FastifyInstance,db:DatabaseSync,ctx:GameContext){
+export function checkpointRoutes(api:FastifyInstance,db:Db,ctx:GameContext){
  const {member,body,atomic,audit,name,fail}=ctx
  const base='/games/:game/checkpoints'
  const one=(sql:string,...args:SQLInputValue[])=>db.prepare(sql).get(...args)
  const run=(sql:string,...args:SQLInputValue[])=>db.prepare(sql).run(...args)
- function branch(s:Snapshot,id:string,title:string,point?:string){
-   const result=insertBranch(db,s,id,title,s.game)
-   audit(id,id,'game.branch',{parent:s.game,point},result.game)
+ async function branch(s:Snapshot,id:string,title:string,point?:string){
+   const result=await insertBranch(db,s,id,title,s.game)
+   await audit(id,id,'game.branch',{parent:s.game,point},result.game)
    return result
  }
- api.post('/games/:game/branch',async req=>atomic(db,()=>{
-   const {game,id}=member(req,true)
-   return branch(capture(db,game,Date.now()),id,name(body(req).title))
+ api.post('/games/:game/branch',async req=>atomic(db,async()=>{
+   const {game,id}=await member(req,true)
+   return branch(await capture(db,game,Date.now()),id,name(body(req).title))
  }))
- api.post(base,async req=>atomic(db,()=>{
-   const {game,id}=member(req,true),b=body(req),description=b.description??''
+ api.post(base,async req=>atomic(db,async()=>{
+   const {game,id}=await member(req,true),b=body(req),description=b.description??''
    if(typeof description!=='string'||description.length>2000)return fail(400)
-   const result=save(db,game,id,'named',name(b.title),description,Date.now())
-   audit(id,id,'checkpoint.create',{point:result.id},game)
+   const result=await save(db,game,id,'named',name(b.title),description,Date.now())
+   await audit(id,id,'checkpoint.create',{point:result.id},game)
    return result
  }))
  api.get(base,async req=>{
-   const {game}=member(req,true)
-   return db.prepare(`SELECT id,kind,title,description,author,created,session_id,elapsed,preview,length(payload) AS bytes
-     FROM checkpoints WHERE game_id=? ORDER BY created DESC,rowid DESC`).all(game)
+   const {game}=await member(req,true)
+   return (await db.prepare(`SELECT id,kind,title,description,author,created,session_id,elapsed,preview,length(payload) AS bytes
+     FROM checkpoints WHERE game_id=? ORDER BY created DESC,rowid DESC`).all(game))
      .map(r=>({...r,preview:JSON.parse(String(r.preview))}))
  })
- function inspect(game:string,point:string,input:Record<string,unknown>){
+ async function inspect(game:string,point:string,input:Record<string,unknown>){
    const scope=input.scope===undefined?'game':name(input.scope)
    const target=input.target===undefined?'':name(input.target)
-   const row=one('SELECT digest,payload,preview FROM checkpoints WHERE game_id=? AND id=?',game,point)
+   const row=await one('SELECT digest,payload,preview FROM checkpoints WHERE game_id=? AND id=?',game,point)
    if(!row)return fail(404)
    const bytes=row.payload as Uint8Array
    if(digest(bytes)!==row.digest)return fail(409)
    const original:Snapshot=JSON.parse(gunzipSync(bytes).toString())
    if(original.format!==1||original.game!==game)return fail(409)
-   const current=capture(db,game,Date.now())
+   const current=await capture(db,game,Date.now())
    const saved=selectState(current,original,scope,target,fail)
    const unavailable=[]
    for(const a of saved.rows.game_assets){
-     const ref=one(`SELECT hash FROM asset_versions v JOIN assets a ON a.id=v.asset
+     const ref=await one(`SELECT hash FROM asset_versions v JOIN assets a ON a.id=v.asset
        WHERE v.asset=? AND v.revision=? AND a.trashed IS NULL`,a.asset,a.revision)
      const path=ref&&ctx.assetDir?filePath(ctx.assetDir,String(ref.hash)):null
      if(!path||!lstatSync(path,{throwIfNoEntry:false})?.isFile()||digest(readFileSync(path))!==ref?.hash)unavailable.push(a.asset)
@@ -223,48 +223,48 @@ export function checkpointRoutes(api:FastifyInstance,db:DatabaseSync,ctx:GameCon
    const changed=tables.filter(t=>JSON.stringify(current.rows[t])!==JSON.stringify(saved.rows[t]))
    const stable=structuredClone(current)
    for(const r of stable.rows.sessions)if(r.status==='paused')r.elapsed=0
-   const live=one("SELECT id,running_since FROM sessions WHERE game_id=? AND status='active'",game)
+   const live=await one("SELECT id,running_since FROM sessions WHERE game_id=? AND status='active'",game)
    const token=createHash('sha256').update(String(row.digest)).update(JSON.stringify([stable,live,scope,target])).digest('hex')
-   return {saved,report:{token,scope,target,changed,unavailable,preview:scope==='game'?JSON.parse(String(row.preview)):describe(db,saved,null),current:describe(db,current,null)}}
+   return {saved,report:{token,scope,target,changed,unavailable,preview:scope==='game'?JSON.parse(String(row.preview)):await describe(db,saved,null),current:await describe(db,current,null)}}
  }
  api.get(base+'/:point',async req=>{
-   const {game}=member(req,true)
-   return inspect(game,(req.params as {point:string}).point,req.query as Record<string,unknown>).report
+   const {game}=await member(req,true)
+   return (await inspect(game,(req.params as {point:string}).point,req.query as Record<string,unknown>)).report
  })
- api.post(base+'/:point/branch',async req=>atomic(db,()=>{
-   const {game,id}=member(req,true),b=body(req),point=(req.params as {point:string}).point
-   const {saved,report}=inspect(game,point,b)
+ api.post(base+'/:point/branch',async req=>atomic(db,async()=>{
+   const {game,id}=await member(req,true),b=body(req),point=(req.params as {point:string}).point
+   const {saved,report}=await inspect(game,point,b)
    if(report.unavailable.length||b.token!==report.token)return fail(409)
    const title=name(b.title)
-   ctx.beforeRestore?.()
-   const safety=save(db,game,id,'safety','Prije povrata','',Date.now())
-   return {...branch(saved,id,title,point),safety:safety.id}
+   await ctx.beforeRestore?.()
+   const safety=await save(db,game,id,'safety','Prije povrata','',Date.now())
+   return {...await branch(saved,id,title,point),safety:safety.id}
  }))
  const drafts='/games/:game/drafts'
  api.get(drafts,async req=>{
-   const {game,id}=member(req)
+   const {game,id}=await member(req)
    return db.prepare(`SELECT document,max(version) AS version,created FROM draft_versions
      WHERE game_id=? AND owner=? GROUP BY document ORDER BY created DESC`).all(game,id)
  })
  api.get(drafts+'/:document',async req=>{
-   const {game,id}=member(req),doc=name((req.params as {document:string}).document)
+   const {game,id}=await member(req),doc=name((req.params as {document:string}).document)
    return db.prepare(`SELECT version,content,created,restored_from FROM draft_versions
      WHERE game_id=? AND owner=? AND document=? ORDER BY version DESC`).all(game,id,doc)
  })
- api.put(drafts+'/:document',async req=>atomic(db,()=>{
-   const {game,id}=member(req),doc=name((req.params as {document:string}).document),b=body(req)
-   const version=Number(one('SELECT max(version) AS v FROM draft_versions WHERE game_id=? AND owner=? AND document=?',game,id,doc)?.v??0)
+ api.put(drafts+'/:document',async req=>atomic(db,async()=>{
+   const {game,id}=await member(req),doc=name((req.params as {document:string}).document),b=body(req)
+   const version=Number((await one('SELECT max(version) AS v FROM draft_versions WHERE game_id=? AND owner=? AND document=?',game,id,doc))?.v??0)
    if(b.version!==version)return fail(409)
    let content=b.content,source:number|null=null
    if(b.restore!==undefined){
      if(typeof b.restore!=='number'||!Number.isSafeInteger(b.restore)||content!==undefined)return fail(400)
      source=b.restore
-     content=one('SELECT content FROM draft_versions WHERE game_id=? AND owner=? AND document=? AND version=?',game,id,doc,source)?.content
+     content=(await one('SELECT content FROM draft_versions WHERE game_id=? AND owner=? AND document=? AND version=?',game,id,doc,source))?.content
      if(content===undefined)return fail(404)
    }
    if(typeof content!=='string'||content.length>64000)return fail(400)
    const created=Date.now()
-   run('INSERT INTO draft_versions VALUES(?,?,?,?,?,?,?)',game,id,doc,version+1,content,created,source)
+   await run('INSERT INTO draft_versions VALUES(?,?,?,?,?,?,?)',game,id,doc,version+1,content,created,source)
    return {version:version+1,created}
  }))
  return {save:(game:string,id:string,session:string,kind:'before'|'after',now:number)=>

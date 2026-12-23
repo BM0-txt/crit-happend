@@ -1,4 +1,4 @@
-import type {DatabaseSync} from 'node:sqlite'
+import type {Db} from '../storage/db.ts'
 
 export type Data=Record<string,unknown>
 export type Dict<T>=Record<string,T>
@@ -55,8 +55,8 @@ export function bundle(v:unknown,s:State){
  const b=object(v)
  return {items:amounts(b.items??{},s.items),money:amounts(b.money??{},s.currencies)}
 }
-export function load(db:DatabaseSync,game:string){
- const row=db.prepare('SELECT * FROM economy WHERE game_id=?').get(game)
+export async function load(db:Db,game:string){
+ const row=await db.prepare('SELECT * FROM economy WHERE game_id=?').get(game)
  if(!row)fail(404)
  const s:State={boxes:{},items:{},currencies:{},offers:{},approval:false,crafting:false,
    prices:{},recipes:{},votes:{},requests:{},...JSON.parse(String(row.state))}

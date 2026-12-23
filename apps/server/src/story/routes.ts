@@ -1,32 +1,33 @@
 import {load as inventory} from '../inventory/model.ts'
 import type {FastifyInstance,FastifyRequest} from 'fastify'
 import {createHash} from 'node:crypto'
-import type {DatabaseSync,SQLInputValue} from 'node:sqlite'
+import type {SQLInputValue} from 'node:sqlite'
+import type {Db} from '../storage/db.ts'
 import {calendar,changeClock,definition,effects,engine,init,isScene,key,reject,type Entry,type World} from './engine.ts'
 
 interface Context{
- project?:(req:FastifyRequest,map:string)=>{asset:string|null}
- member:(req:FastifyRequest,dm?:boolean)=>{id:string,game:string,role:string}
- atomic:<T>(db:DatabaseSync,fn:()=>T)=>T
+ project?:(req:FastifyRequest,map:string)=>Promise<{asset:string|null}>
+ member:(req:FastifyRequest,dm?:boolean)=>Promise<{id:string,game:string,role:string}>
+ atomic:<T>(db:Db,fn:()=>T|Promise<T>)=>Promise<T>
  body:(req:FastifyRequest)=>Record<string,unknown>
  fail:(status:number)=>never
 }
 const base='/games/:game/story'
-export function storyRoutes(api:FastifyInstance,db:DatabaseSync,ctx:Context){
+export function storyRoutes(api:FastifyInstance,db:Db,ctx:Context){
  const one=(sql:string,...args:SQLInputValue[])=>db.prepare(sql).get(...args)
  const run=(sql:string,...args:SQLInputValue[])=>db.prepare(sql).run(...args)
- function load(game:string){
-   const state=one('SELECT * FROM story_state WHERE game_id=?',game)
+ async function load(game:string){
+   const state=await one('SELECT * FROM story_state WHERE game_id=?',game)
    if(!state)reject(404)
    const start=String(state.current_node),version=Number(state.version)
    const world:World={...init(),visits:{[start]:1},...JSON.parse(String(state.world))}
    const nodes=new Map<string,Entry>()
-   for(const row of db.prepare('SELECT * FROM story_nodes WHERE game_id=? ORDER BY id').all(game)){
+   for(const row of await db.prepare('SELECT * FROM story_nodes WHERE game_id=? ORDER BY id').all(game)){
      const id=String(row.id)
      nodes.set(id,{id,kind:String(row.kind),def:JSON.parse(String(row.definition))})
    }
    const life=new Map<string,string>()
-   for(const row of db.prepare('SELECT id,sheet FROM cast_members WHERE game_id=?').all(game)){
+   for(const row of await db.prepare('SELECT id,sheet FROM cast_members WHERE game_id=?').all(game)){
      life.set(String(row.id),JSON.parse(String(row.sheet)).life??'alive')
    }
    const logic=engine(world,start,nodes,life)
@@ -42,23 +43,23 @@ export function storyRoutes(api:FastifyInstance,db:DatabaseSync,ctx:Context){
      }
    }
    // Only committed changes call this helper. Previews never change a viewer's map.
-   function syncMap(force=false){
+   async function syncMap(force=false){
      const current=logic.current()
      if(!world.followSceneMap||(!force&&current===start))return
      const def=nodes.get(current)?.def
      const map=def?.public&&def.mapId
-     if(!map||!one('SELECT 1 FROM maps WHERE game_id=? AND id=?',game,map)){
-       run("DELETE FROM map_views WHERE game_id=? AND viewer='all'",game)
+     if(!map||!await one('SELECT 1 FROM maps WHERE game_id=? AND id=?',game,map)){
+       await run("DELETE FROM map_views WHERE game_id=? AND viewer='all'",game)
        return
      }
-     run(`INSERT INTO map_views(game_id,viewer,map_id,camera) VALUES(?,'all',?,?)
+     await run(`INSERT INTO map_views(game_id,viewer,map_id,camera) VALUES(?,'all',?,?)
        ON CONFLICT(game_id,viewer) DO UPDATE SET map_id=excluded.map_id,camera=excluded.camera
        WHERE map_views.map_id<>excluded.map_id`,game,map,JSON.stringify({x:0,y:0,zoom:1,locked:false}))
    }
    return {world,version,nodes,blockedRoute,logic,life,syncMap}
  }
- function view(game:string,dm:boolean){
-   const {world,version,nodes,logic,blockedRoute}=load(game)
+ async function view(game:string,dm:boolean){
+   const {world,version,nodes,logic,blockedRoute}=await load(game)
    const date=calendar(world.clock)
    const current=logic.current()
    const available=[...nodes.values()].filter(logic.ready)
@@ -77,25 +78,25 @@ export function storyRoutes(api:FastifyInstance,db:DatabaseSync,ctx:Context){
  }
  // A projection belongs to one uninterrupted run of a session.
  type Card={title:string,text:string,source?:string,visual?:unknown}
- function visual(req:FastifyRequest,game:string,source:string){
+ async function visual(req:FastifyRequest,game:string,source:string){
    const [kind,id,...rest]=source.split(':')
    if(!id||rest.length||!['image','map'].includes(kind))return ctx.fail(400)
-   const map=kind==='map'?ctx.project!(req,id):null
+   const map=kind==='map'?await ctx.project!(req,id):null
    const asset=map?map.asset:id
    if(!asset)return {map}
-   const image=one(`SELECT g.asset,g.revision FROM game_assets g JOIN assets a ON a.id=g.asset
+   const image=await one(`SELECT g.asset,g.revision FROM game_assets g JOIN assets a ON a.id=g.asset
      WHERE g.game_id=? AND g.asset=? AND g.audience='all' AND a.kind='image' AND a.trashed IS NULL
      AND NOT EXISTS(SELECT 1 FROM maps m WHERE m.game_id=g.game_id AND m.asset=g.asset AND json_extract(m.state,'$.fog')=1)`,game,asset)
    if(!image)return ctx.fail(403)
    return {map,image}
  }
  api.post(base+'/screen/preview',async req=>{
-   const {game}=ctx.member(req,true)
+   const {game}=await ctx.member(req,true)
    return visual(req,game,String(ctx.body(req).source))
  })
  const screens=new Map<string,{run:string,version:number,card:Card|null}>()
- function screen(game:string){
-   const session=one("SELECT id,running_since FROM sessions WHERE game_id=? AND status='active'",game)
+ async function screen(game:string){
+   const session=await one("SELECT id,running_since FROM sessions WHERE game_id=? AND status='active'",game)
    const run=session?JSON.stringify([session.id,session.running_since]):''
    const old=screens.get(game)
    if(old?.run===run)return old
@@ -104,22 +105,23 @@ export function storyRoutes(api:FastifyInstance,db:DatabaseSync,ctx:Context){
    return state
  }
  api.get(base+'/screen',async(req,reply)=>{
-   const {game,role}=ctx.member(req)
+   const {game,role}=await ctx.member(req)
    reply.header('Cache-Control','no-store')
-   const state=screen(game)
+   const state=await screen(game)
    const card=state.card
    if(card?.source){
      let valid=false
-     try{valid=JSON.stringify(visual(req,game,card.source))===JSON.stringify(card.visual)}
+     try{valid=JSON.stringify(await visual(req,game,card.source))===JSON.stringify(card.visual)}
      catch(err){
        if(role!=='dm')return {card:null}
      }
-     if(!valid){state.card=null;state.version++}
+     // The check awaits. A card published meanwhile is not the one that failed it.
+     if(!valid&&state.card===card){state.card=null;state.version++}
    }
    return role==='dm'?state:{card:state.card&&{...state.card,source:undefined}}
  })
  api.post(base+'/screen',async req=>{
-   const {game}=ctx.member(req,true),b=ctx.body(req),state=screen(game)
+   const {game}=await ctx.member(req,true),b=ctx.body(req),state=await screen(game)
    if(!state.run||b.run!==state.run||b.version!==state.version)ctx.fail(409)
    if(b.hide===true)state.card=null
    else{
@@ -129,8 +131,10 @@ export function storyRoutes(api:FastifyInstance,db:DatabaseSync,ctx:Context){
      const card:Card={title:title.trim(),text:text.trim()}
      if(b.source){
        card.source=String(b.source)
-       card.visual=visual(req,game,card.source)
+       card.visual=await visual(req,game,card.source)
        if(JSON.stringify(card.visual)!==JSON.stringify(b.visual))return ctx.fail(409)
+       // The check awaits. Another request may have changed the screen meanwhile.
+       if(screens.get(game)!==state||b.version!==state.version)ctx.fail(409)
      }
      state.card=card
    }
@@ -138,23 +142,23 @@ export function storyRoutes(api:FastifyInstance,db:DatabaseSync,ctx:Context){
    return state
  })
  api.get(base,async req=>{
-   const {game,role}=ctx.member(req)
+   const {game,role}=await ctx.member(req)
    return view(game,role==='dm')
  })
  api.get(base+'/rehearsal',async(req,reply)=>{
-   const {game}=ctx.member(req,true)
-   const {world,version,nodes,logic,life}=load(game)
+   const {game}=await ctx.member(req,true)
+   const {world,version,nodes,logic,life}=await load(game)
    reply.header('Cache-Control','no-store')
    return {world,version,current:logic.current(),nodes:[...nodes.values()],life:[...life]}
  })
  api.get(base+'/history',async req=>{
-   const {game}=ctx.member(req,true)
-   return db.prepare('SELECT * FROM story_log WHERE game_id=? ORDER BY version').all(game)
+   const {game}=await ctx.member(req,true)
+   return (await db.prepare('SELECT * FROM story_log WHERE game_id=? ORDER BY version').all(game))
      .map(r=>({...r,entry:JSON.parse(String(r.entry))}))
  })
  api.post(base+'/preview',async req=>{
-   const {game}=ctx.member(req,true),b=ctx.body(req)
-   const {version,world,nodes,logic,blockedRoute}=load(game)
+   const {game}=await ctx.member(req,true),b=ctx.body(req)
+   const {version,world,nodes,logic,blockedRoute}=await load(game)
    if(b.version!==version)reject(409)
    const node=nodes.get(key(b.id))
    if(!node)reject(404)
@@ -169,51 +173,51 @@ export function storyRoutes(api:FastifyInstance,db:DatabaseSync,ctx:Context){
  function scriptFields(def:Entry['def']){
    return {title:def.title,text:def.text??'',notes:def.notes??'',public:!!def.public}
  }
- function draft(game:string,id:string,node?:Entry){
+ async function draft(game:string,id:string,node?:Entry){
    if(!node||!isScene(node))reject(404)
    const doc='scene:'+createHash('sha256').update(node.id).digest('hex')
-   const row=one('SELECT version,content FROM draft_versions WHERE game_id=? AND owner=? AND document=? ORDER BY version DESC LIMIT 1',game,id,doc)
+   const row=await one('SELECT version,content FROM draft_versions WHERE game_id=? AND owner=? AND document=? ORDER BY version DESC LIMIT 1',game,id,doc)
    const saved=row?JSON.parse(String(row.content)):null
    const current=scriptFields(node.def)
    if(saved?.applied)return {doc,current,revision:Number(row?.version),original:current,proposal:current}
    return {doc,current,revision:Number(row?.version??0),original:saved?.original??current,proposal:saved?.proposal??current}
  }
  const draftPath=base+'/drafts/:scene'
- function inspect(req:FastifyRequest){
-   const {game,id}=ctx.member(req,true)
-   const {nodes,version,logic}=load(game)
+ async function inspect(req:FastifyRequest){
+   const {game,id}=await ctx.member(req,true)
+   const {nodes,version,logic}=await load(game)
    const scene=key((req.params as {scene:string}).scene)
-   const {doc,...data}=draft(game,id,nodes.get(scene))
+   const {doc,...data}=await draft(game,id,nodes.get(scene))
    return {game,id,doc,data:{...data,version,scene,active:logic.current()===scene}}
  }
- api.get(draftPath,async req=>inspect(req).data)
- api.put(draftPath,{bodyLimit:256*1024},async req=>ctx.atomic(db,()=>{
-   const {game,id,doc,data}=inspect(req),b=ctx.body(req)
+ api.get(draftPath,async req=>(await inspect(req)).data)
+ api.put(draftPath,{bodyLimit:256*1024},async req=>ctx.atomic(db,async()=>{
+   const {game,id,doc,data}=await inspect(req),b=ctx.body(req)
    if(b.revision!==data.revision||b.version!==data.version)reject(409)
    if(JSON.stringify(data.current)!==JSON.stringify(data.original)&&b.rebase!==true)reject(409)
    const proposal=scriptFields(definition(b.proposal))
    const original=data.current,revision=data.revision+1
-   run('INSERT INTO draft_versions VALUES(?,?,?,?,?,?,NULL)',game,id,doc,revision,JSON.stringify({original,proposal}),Date.now())
+   await run('INSERT INTO draft_versions VALUES(?,?,?,?,?,?,NULL)',game,id,doc,revision,JSON.stringify({original,proposal}),Date.now())
    return {...data,revision,original,proposal}
  }))
- api.post(base,{bodyLimit:128*1024},async req=>ctx.atomic(db,()=>{
-   const {id,game}=ctx.member(req,true)
+ api.post(base,{bodyLimit:128*1024},async req=>ctx.atomic(db,async()=>{
+   const {id,game}=await ctx.member(req,true)
    let b=ctx.body(req)
    const actionId=key(b.actionId),action=key(b.action)
-   const {version,world,nodes,logic,syncMap}=load(game)
-   if(b.version!==version||one('SELECT 1 FROM story_log WHERE game_id=? AND action_id=?',game,actionId))reject(409)
-   const session=one("SELECT id FROM sessions WHERE game_id=? AND status='active'",game)
+   const {version,world,nodes,logic,syncMap}=await load(game)
+   if(b.version!==version||await one('SELECT 1 FROM story_log WHERE game_id=? AND action_id=?',game,actionId))reject(409)
+   const session=await one("SELECT id FROM sessions WHERE game_id=? AND status='active'",game)
    const sessionId=session?String(session.id):null
    const before=logic.current()
    if(action==='applyDraft'){
      const node=nodes.get(key(b.id))
      if(!node||!isScene(node))reject(404)
-     const d=draft(game,id,node)
+     const d=await draft(game,id,node)
      if(!d.revision||b.revision!==d.revision||b.confirm!==true||
        JSON.stringify(d.current)!==JSON.stringify(d.original)||
        JSON.stringify(d.current)===JSON.stringify(d.proposal))reject(409)
      b={action:'define',id:node.id,kind:node.kind,definition:{...node.def,...d.proposal},actionId,version}
-     run('INSERT INTO draft_versions VALUES(?,?,?,?,?,?,NULL)',game,id,d.doc,d.revision+1,
+     await run('INSERT INTO draft_versions VALUES(?,?,?,?,?,?,NULL)',game,id,d.doc,d.revision+1,
        JSON.stringify({applied:true}),Date.now())
    }
    if(action==='followSceneMap'){
@@ -222,15 +226,15 @@ export function storyRoutes(api:FastifyInstance,db:DatabaseSync,ctx:Context){
    }else if(action==='define'||action==='applyDraft'){
      const nodeId=key(b.id),kind=key(b.kind),def=definition(b.definition)
      if(!['scene','ending','event','decision','quest','dialogue'].includes(kind))reject()
-     if(def.speaker&&(kind!=='dialogue'||!one("SELECT id FROM cast_members WHERE game_id=? AND id=? AND kind='npc'",game,def.speaker)))reject()
+     if(def.speaker&&(kind!=='dialogue'||!await one("SELECT id FROM cast_members WHERE game_id=? AND id=? AND kind='npc'",game,def.speaker)))reject()
      const entry={id:nodeId,kind,def}
      if(def.surprise&&kind!=='scene')reject()
      if(world.returnScene&&(nodeId===logic.current()||nodeId===world.returnScene)&&
        !!def.surprise!==!!nodes.get(nodeId)?.def.surprise)reject(409)
      if((def.mapId||def.itemIds)&&!isScene(entry))reject()
-     if(def.mapId&&!one('SELECT id FROM maps WHERE game_id=? AND id=?',game,def.mapId))reject()
+     if(def.mapId&&!await one('SELECT id FROM maps WHERE game_id=? AND id=?',game,def.mapId))reject()
      if(def.itemIds?.length){
-       const catalog=inventory(db,game).s.items
+       const catalog=(await inventory(db,game)).s.items
        if(def.itemIds.some(id=>!Object.hasOwn(catalog,id)))reject()
      }
      if(nodes.has(nodeId)&&nodes.get(nodeId)?.kind!==kind)reject(409)
@@ -243,12 +247,12 @@ export function storyRoutes(api:FastifyInstance,db:DatabaseSync,ctx:Context){
        if(parent===nodeId)reject()
        parent=nodes.get(parent)?.def.parent
      }
-     run(`INSERT INTO story_nodes VALUES(?,?,?,?) ON CONFLICT(game_id,id)
+     await run(`INSERT INTO story_nodes VALUES(?,?,?,?) ON CONFLICT(game_id,id)
        DO UPDATE SET definition=excluded.definition`,game,nodeId,kind,JSON.stringify(def))
      const prior=nodes.get(nodeId)?.def
      if(nodeId===before&&(prior?.mapId!==def.mapId||prior?.public!==def.public)){
        nodes.set(nodeId,entry)
-       syncMap(true)
+       await syncMap(true)
      }
    }else{
      if(!sessionId)reject(409)
@@ -267,25 +271,25 @@ export function storyRoutes(api:FastifyInstance,db:DatabaseSync,ctx:Context){
      else if(action!=='evaluate')reject()
      logic.automatic()
    }
-   syncMap(action==='followSceneMap')
+   await syncMap(action==='followSceneMap')
    const entry=JSON.stringify({command:b,before,after:logic.current(),fired:logic.fired.map(k=>nodes.get(k)),
      minute:world.clock.enabled?world.clock.minute:null})
-   if(!run('UPDATE story_state SET current_node=?,world=?,version=version+1 WHERE game_id=? AND version=?',
-     logic.current(),JSON.stringify(world),game,version).changes)reject(409)
-   run('INSERT INTO story_log(game_id,version,action_id,actor,session_id,entry) VALUES(?,?,?,?,?,?)',
+   if(!(await run('UPDATE story_state SET current_node=?,world=?,version=version+1 WHERE game_id=? AND version=?',
+     logic.current(),JSON.stringify(world),game,version)).changes)reject(409)
+   await run('INSERT INTO story_log(game_id,version,action_id,actor,session_id,entry) VALUES(?,?,?,?,?,?)',
      game,version+1,actionId,id,sessionId,entry)
-   if(sessionId)run('INSERT INTO events(game_id,session_id,action_id,kind,payload) VALUES(?,?,?,?,?)',
+   if(sessionId)await run('INSERT INTO events(game_id,session_id,action_id,kind,payload) VALUES(?,?,?,?,?)',
       game,sessionId,'story:'+actionId,'story.'+action,JSON.stringify({actor:id,version:version+1}))
    return view(game,true)
  }))
 
  // Runs inside the inventory transaction. A failed consequence rolls back both modules.
- function syncItems(game:string,actor:string,version:number,before:Record<string,boolean>,after:Record<string,boolean>,minutes:number){
+ async function syncItems(game:string,actor:string,version:number,before:Record<string,boolean>,after:Record<string,boolean>,minutes:number){
    const keys=[...new Set([...Object.keys(before),...Object.keys(after)])]
    const changed=keys.filter(k=>!!before[k]!==!!after[k])
    if(!changed.length&&!minutes)return
-   const state=load(game),{world,logic}=state
-   const active=one("SELECT id FROM sessions WHERE game_id=? AND status='active'",game)
+   const state=await load(game),{world,logic}=state
+   const active=await one("SELECT id FROM sessions WHERE game_id=? AND status='active'",game)
    const session=active?String(active.id):null
    if(minutes){
      if(!session||!world.clock.enabled||world.clock.paused||world.clock.minute+minutes>1e9)reject(409)
@@ -294,64 +298,64 @@ export function storyRoutes(api:FastifyInstance,db:DatabaseSync,ctx:Context){
    for(const k of changed)world.facts[k]=!!after[k]
    if(session)logic.automatic()
    const actionId='inventory/'+version
-   state.syncMap()
+   await state.syncMap()
    const entry={inventoryVersion:version,minutes,changes:changed.map(k=>[k,!!after[k]]),fired:logic.fired.map(k=>state.nodes.get(k))}
-   run('UPDATE story_state SET world=?,current_node=?,version=version+1 WHERE game_id=?',JSON.stringify(world),logic.current(),game)
-   run('INSERT INTO story_log(game_id,version,action_id,actor,session_id,entry) VALUES(?,?,?,?,?,?)',
+   await run('UPDATE story_state SET world=?,current_node=?,version=version+1 WHERE game_id=?',JSON.stringify(world),logic.current(),game)
+   await run('INSERT INTO story_log(game_id,version,action_id,actor,session_id,entry) VALUES(?,?,?,?,?,?)',
      game,state.version+1,actionId,actor,session,JSON.stringify(entry))
-   if(session&&logic.fired.length)run('INSERT INTO events(game_id,session_id,action_id,kind,payload) VALUES(?,?,?,?,?)',
+   if(session&&logic.fired.length)await run('INSERT INTO events(game_id,session_id,action_id,kind,payload) VALUES(?,?,?,?,?)',
      game,session,actionId,'story.inventory',JSON.stringify({version:state.version+1}))
  }
 
- function syncCombat(game:string,actor:string,version:number,session:string,changes:unknown){
-   const state=load(game),{world,logic}=state
+ async function syncCombat(game:string,actor:string,version:number,session:string,changes:unknown){
+   const state=await load(game),{world,logic}=state
    logic.apply(effects(changes))
    logic.automatic()
    const actionId='combat/'+version
-   state.syncMap()
+   await state.syncMap()
    const entry={combatVersion:version,changes,fired:logic.fired.map(k=>state.nodes.get(k))}
-   run('UPDATE story_state SET world=?,current_node=?,version=version+1 WHERE game_id=?',JSON.stringify(world),logic.current(),game)
-   run('INSERT INTO story_log(game_id,version,action_id,actor,session_id,entry) VALUES(?,?,?,?,?,?)',
+   await run('UPDATE story_state SET world=?,current_node=?,version=version+1 WHERE game_id=?',JSON.stringify(world),logic.current(),game)
+   await run('INSERT INTO story_log(game_id,version,action_id,actor,session_id,entry) VALUES(?,?,?,?,?,?)',
      game,state.version+1,actionId,actor,session,JSON.stringify(entry))
-   if(logic.fired.length)run('INSERT INTO events(game_id,session_id,action_id,kind,payload) VALUES(?,?,?,?,?)',
+   if(logic.fired.length)await run('INSERT INTO events(game_id,session_id,action_id,kind,payload) VALUES(?,?,?,?,?)',
      game,session,actionId,'story.combat',JSON.stringify({version:state.version+1}))
  }
- function fireMap(game:string,actor:string,event:string,action:string,override:boolean){
-   const active=one("SELECT id FROM sessions WHERE game_id=? AND status='active'",game)
+ async function fireMap(game:string,actor:string,event:string,action:string,override:boolean){
+   const active=await one("SELECT id FROM sessions WHERE game_id=? AND status='active'",game)
    if(!active)reject(409)
-   const state=load(game),{world,logic}=state,node=state.nodes.get(event)
+   const state=await load(game),{world,logic}=state,node=state.nodes.get(event)
    if(!node||node.kind!=='event')reject(404)
    logic.fire(node,override)
    logic.automatic()
    const actionId='map/'+action
-   state.syncMap()
+   await state.syncMap()
    const entry={mapAction:action,override,fired:logic.fired.map(k=>state.nodes.get(k))}
-   run('UPDATE story_state SET world=?,current_node=?,version=version+1 WHERE game_id=?',JSON.stringify(world),logic.current(),game)
-   run('INSERT INTO story_log(game_id,version,action_id,actor,session_id,entry) VALUES(?,?,?,?,?,?)',
+   await run('UPDATE story_state SET world=?,current_node=?,version=version+1 WHERE game_id=?',JSON.stringify(world),logic.current(),game)
+   await run('INSERT INTO story_log(game_id,version,action_id,actor,session_id,entry) VALUES(?,?,?,?,?,?)',
      game,state.version+1,actionId,actor,String(active.id),JSON.stringify(entry))
-   run('INSERT INTO events(game_id,session_id,action_id,kind,payload) VALUES(?,?,?,?,?)',
+   await run('INSERT INTO events(game_id,session_id,action_id,kind,payload) VALUES(?,?,?,?,?)',
      game,String(active.id),actionId,'story.map',JSON.stringify({version:state.version+1}))
  }
- function settleQuest(game:string,actor:string,quest:string,outcome:string,changes:unknown){
-   const active=one("SELECT id FROM sessions WHERE game_id=? AND status='active'",game)
+ async function settleQuest(game:string,actor:string,quest:string,outcome:string,changes:unknown){
+   const active=await one("SELECT id FROM sessions WHERE game_id=? AND status='active'",game)
    if(!active)reject(409)
-   const {world,logic,version,nodes,syncMap}=load(game)
+   const {world,logic,version,nodes,syncMap}=await load(game)
    const before=logic.current()
    logic.apply(effects(changes))
    logic.apply(effects([{key:'quest.'+quest,set:outcome}]))
    logic.automatic()
    const actionId='quest/'+quest+'/'+(version+1)
-   syncMap()
+   await syncMap()
    const entry={quest,outcome,changes,before,after:logic.current(),fired:logic.fired.map(k=>nodes.get(k))}
-   run('UPDATE story_state SET world=?,current_node=?,version=version+1 WHERE game_id=?',JSON.stringify(world),logic.current(),game)
-   run('INSERT INTO story_log(game_id,version,action_id,actor,session_id,entry) VALUES(?,?,?,?,?,?)',
+   await run('UPDATE story_state SET world=?,current_node=?,version=version+1 WHERE game_id=?',JSON.stringify(world),logic.current(),game)
+   await run('INSERT INTO story_log(game_id,version,action_id,actor,session_id,entry) VALUES(?,?,?,?,?,?)',
      game,version+1,actionId,actor,String(active.id),JSON.stringify(entry))
-   run('INSERT INTO events(game_id,session_id,action_id,kind,payload) VALUES(?,?,?,?,?)',
+   await run('INSERT INTO events(game_id,session_id,action_id,kind,payload) VALUES(?,?,?,?,?)',
      game,String(active.id),actionId,'story.quest',JSON.stringify({version:version+1}))
  }
- function publishedMap(req:FastifyRequest,game:string,id:string){
-   const card=screen(game).card
-   return card?.source==='map:'+id&&JSON.stringify(card.visual)===JSON.stringify(visual(req,game,card.source))
+ async function publishedMap(req:FastifyRequest,game:string,id:string){
+   const card=(await screen(game)).card
+   return card?.source==='map:'+id&&JSON.stringify(card.visual)===JSON.stringify(await visual(req,game,card.source))
  }
  return {syncItems,syncCombat,fireMap,load,settleQuest,publishedMap}
 }

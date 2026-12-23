@@ -26,7 +26,7 @@ export function rehearsal(app,host){
     }
     if(!seat||!seat.room&&req.ip!==host)return reply.code(404).send()
     if(req.method==='HEAD')return reply.code(200).send()
-    const token=renew(seat.id,seat.token)
+    const token=await renew(seat.id,seat.token)
     if(token!==seat.token){
       tokens.delete('Bearer '+seat.token)
       seat.token=token
