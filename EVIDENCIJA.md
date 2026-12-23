@@ -1571,3 +1571,6 @@ Pri povratku na fizicke uredaje nastaviti 09-F.41 Inventory: DOC 5 vrsta predmet
 
 ### 10-013 · Pokretanje traži Node 24
 2026-12-23 · Napredak · `scripts\start.bat` je na ovom računalu birao Node 16 iz Program Files, koji ne može pokrenuti projekt. Novi `scripts\find-node.bat` uzima prvi Node 24 ili noviji s PATH-a, iz Program Files, iz nvm-a ili iz Codex okruženja.
+
+### 10-014 · Upravljač za udaljenu bazu
+2026-12-23 · Napredak · `storage/turso.ts` daje isto asinkrono sučelje nad libSQL klijentom i u jednoj instanci propušta jedno pisanje odjednom. `npm run test:hosted` vrti postojeće Node testove kroz taj upravljač nad lokalnom libSQL datotekom, bez mreže: 146 od 148 uz 2 preskočena, isto kao lokalno. Ponašanje na pravom Tursu još treba potvrditi probnim projektom iz 10-008.
