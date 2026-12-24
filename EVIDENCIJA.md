@@ -1583,3 +1583,6 @@ Pri povratku na fizicke uredaje nastaviti 09-F.41 Inventory: DOC 5 vrsta predmet
 
 ### 10-017 · Prvi nalazi probnog projekta
 2026-12-24 · Napredak · Na preview deployu grane `spike` (10-008) funkcije rade na Nodeu 24.24.0 u regiji `fra1`, izvezeni `http.Server` odgovara i sa i bez Fastifyja. Prva verzija rušila se pri pokretanju (`FUNCTION_INVOCATION_FAILED`), a uzrok još nije utvrđen jer se nakon zasebnog učitavanja ovisnosti više ne ruši. Provjere baze, Bloba i WebSocketa još nisu pokrenute jer ključ probe nije bio upisan.
+
+### 10-018 · Uzrok pada probe: .mjs ne može uvesti .ts
+2026-12-24 · Prepreka · Na Vercelu `.mjs` modul ne nalazi `.ts` modul koji uvozi (`ERR_MODULE_NOT_FOUND`), a statičan uvoz takvog modula ruši cijelu funkciju. U projektu to rade `journal/{export,routes,tracks}.mjs`, `maps/routes.mjs` i `storage/backup.mjs`. Proba sada ispituje tri načina učitavanja (TS koji uvozi TS, sirovi TS uz `includeFiles`, paket iz build koraka), a način za M2.4 bira se prema njezinu izvještaju.
