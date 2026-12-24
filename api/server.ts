@@ -21,7 +21,13 @@ const blobClient:any=await load('@vercel/blob/client',()=>import('@vercel/blob/c
 const functions:any=await load('@vercel/functions',()=>import('@vercel/functions'))
 const helper:any=await load('helper.mjs importing lib.ts',()=>import('../server/helper.mjs'))
 const createClient=(process.env.TURSO_DATABASE_URL?.startsWith('file:')?libsqlNative:libsqlWeb??libsqlNative)?.createClient
-const describe=helper?.describe??((req:any)=>({url:req.url,host:req.headers.host,note:'helper not loaded'}))
+// Same picture of the request as server/lib.ts gives, for when that module cannot be loaded.
+const describe=helper?.describe??((req:any)=>{
+  const headers:Record<string,string>={}
+  for(const name of ['host','origin','upgrade','x-forwarded-host','x-forwarded-proto','x-matched-path','x-vercel-id','x-vercel-deployment-url','x-invoke-path','x-original-url','x-vercel-original-url'])
+    if(req.headers[name]!==undefined)headers[name]=String(req.headers[name])
+  return {url:String(req.url).replace(/([?&]key=)[^&]*/g,'$1…'),headers,cwd:process.cwd(),dirname:import.meta.dirname,note:'helper not loaded'}
+})
 type Client=any
 let fatal=''
 
@@ -75,6 +81,8 @@ const checks:Record<string,(req:any)=>unknown>={
     env:process.env.VERCEL_ENV,loaded,database:libsqlWeb?'web':libsqlNative?'native':'none',seen:describe(req.raw),routed:route(req)}),
   '/files':()=>steps([
     ['cwd listing',()=>readdirSync(process.cwd())],
+    ['server folder',()=>readdirSync(join(process.cwd(),'server'))],
+    ['api folder',()=>readdirSync(join(process.cwd(),'api'))],
     ['campaign file',()=>JSON.parse(readFileSync(join(process.cwd(),'campaigns/sample/seed.json'),'utf8'))],
     ['migrations',()=>readdirSync(join(process.cwd(),'database/migrations'))],
     ['node:sqlite',async()=>Object.keys(await import('node:sqlite'))],

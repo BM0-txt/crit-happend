@@ -3,8 +3,12 @@
   "private": true,
   "type": "module",
   "version": "0.0.0",
-  "engines": {"node": "24.x"},
-  "scripts": {"build": "vite build web --outDir ../dist --emptyOutDir"},
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "vite build web --outDir ../dist --emptyOutDir && node scripts/bundle.mjs"
+  },
   "dependencies": {
     "@libsql/client": "^0.18.0",
     "@vercel/blob": "^3.0.1",
@@ -15,6 +19,7 @@
   "devDependencies": {
     "@types/node": "^24",
     "@types/ws": "^8",
+    "esbuild": "^0.28.2",
     "vite": "^7.0.0"
   }
 }

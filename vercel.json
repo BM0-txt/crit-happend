@@ -3,16 +3,30 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "functions": {
     "api/server.ts": {
       "maxDuration": 300,
       "includeFiles": "{campaigns,database}/**"
+    },
+    "api/jsentry.mjs": {
+      "includeFiles": "{server,build}/**"
     }
   },
   "rewrites": [
-    {"source": "/api/(.*)", "destination": "/api/server"},
-    {"source": "/alt/(.*)", "destination": "/api/server?__path=$1"},
-    {"source": "/game-sync", "destination": "/api/server"}
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/server"
+    },
+    {
+      "source": "/alt/(.*)",
+      "destination": "/api/server?__path=$1"
+    },
+    {
+      "source": "/game-sync",
+      "destination": "/api/server"
+    }
   ]
 }
