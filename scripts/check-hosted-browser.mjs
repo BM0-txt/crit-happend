@@ -21,13 +21,14 @@ const browser=await chromium.launch({channel:'chrome'})
 try{
   const page=await browser.newPage()
   page.setDefaultTimeout(20000)
-  const errors=[],stored=[],live=[]
+  const errors=[],stored=[],live=[],refused=[]
   page.on('pageerror',error=>errors.push(error.message))
   page.on('console',message=>{if(message.type()==='error')errors.push(message.text())})
   // Requests that leave the site: only the object store may be among them.
   page.on('response',response=>{
     const url=new URL(response.url())
     if(url.origin!==BASE&&url.protocol.startsWith('http'))stored.push(response.request().method()+' '+url.host+' '+response.status())
+    else if(response.status()>=400)refused.push(response.request().method()+' '+url.pathname+' '+response.status())
   })
   page.on('websocket',socket=>{
     const entry={url:socket.url(),ready:false,closed:false}
@@ -83,6 +84,7 @@ try{
     await page.getByText('Uvezeno u igru: 1',{exact:true}).waitFor()
   })
   report(stored.some(line=>/^PUT .* 200$/.test(line)),'the browser sent the file straight to the store',[...new Set(stored)].join(', '))
+  report(!refused.length,'no refused requests',[...new Set(refused)].join(', ').slice(0,200))
   report(!errors.length,'no page errors',errors.slice(0,3).join(' | ').slice(0,200))
 }catch{}
 finally{

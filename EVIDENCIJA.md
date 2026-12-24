@@ -1604,3 +1604,9 @@ Pri povratku na fizicke uredaje nastaviti 09-F.41 Inventory: DOC 5 vrsta predmet
 
 ### 10-024 · Datoteke kampanje preko manifesta
 2026-12-24 · Napredak · `campaigns/neon-saints/seed.json` (piše ga `scripts/seed-manifest.mjs`) popisuje hash, vrstu i veličinu 21 datoteke koje nova igra Neon Saints povezuje (51,2 MiB). Hostani build ih kroz `scripts/seed-blob.mjs` jednom učita u Blob, pa funkcija ne nosi mape `Music/` i `Sounds/`. Na previewu nova igra ima 4 karte i 17 zvukova, a FLAC od 12,7 MB čita se kroz poslužitelj za 3,4 s. Popis autora i licenci glazbe iz 00-044 i dalje nedostaje, a sedam pjesama sada je i u Blobu.
+
+### 10-025 · Izravan upload iz preglednika u Blob
+2026-12-24 · Napredak · Na hostanoj stranici uvoz zvukova više ne šalje bajtove kroz funkciju (ograničenje 4,5 MB): preglednik izračuna SHA-256, `POST /assets/uploads` izda dozvolu za jednu putanju i veličinu na 15 minuta, datoteka ide ravno u Blob, a potvrda uvoza pročita spremljeno i prihvati samo najavljeni hash i podržanu vrstu. Krivi upload se briše, datoteka koja je već u uporabi nikad. Na previewu 6 MiB stiže u Blob za 2,4 s, dozvola ne može zamijeniti postojeću datoteku ni pisati na drugu putanju, a pravi Chrome prolazi registraciju ključem, novu igru, `/game-sync` i uvoz mape zvukova (`scripts/check-hosted-browser.mjs`). Lokalni način i dalje šalje JSON. Najveća datoteka je 48 MiB.
+
+### 10-026 · Isporuka datoteka ostaje kroz funkciju
+2026-12-24 · Odgoda · Datoteke se čitaju strujanjem kroz funkciju iza postojeće provjere ovlasti (FLAC od 12,7 MB za 3,4 do 8,9 s s ovog računala), a potpisani URL iz plana 2.2 nije uveden. Vratiti se u M5.3 zajedno s predmemorijom zvuka u pregledniku i mjerenjem prijenosa. Preuzimanje datoteke u klijentu sada čeka 120 s umjesto 30 s.
