@@ -2,10 +2,20 @@ import {upload} from '@vercel/blob/client'
 
 const out=document.querySelector('#out')
 const report=[]
-const key=()=>document.querySelector('#key').value.trim()
+const field=document.querySelector('#key'),state=document.querySelector('#keystate')
+field.value=sessionStorage.getItem('spike-key')??''
+const key=()=>field.value.trim()
+function showKey(){
+  sessionStorage.setItem('spike-key',key())
+  state.textContent=!key()?'Polje je prazno. Provjere koje traže ključ vratit će 403.':key().length<16?'Upisano '+key().length+' znakova. Ključ ima barem 16.':'Upisano '+key().length+' znakova.'
+}
+field.oninput=showKey
+showKey()
+// The key must never end up in the copied report, whatever a response echoes.
+const scrub=text=>{let clean=text;for(const secret of new Set([key(),encodeURIComponent(key())]))if(secret)clean=clean.split(secret).join('<ključ>');return clean}
 function log(title,data){
   report.push({title,at:new Date().toISOString(),data})
-  out.textContent=report.map(entry=>'## '+entry.title+' ('+entry.at+')\n'+JSON.stringify(entry.data,null,1)).join('\n\n')
+  out.textContent=scrub(report.map(entry=>'## '+entry.title+' ('+entry.at+')\n'+JSON.stringify(entry.data,null,1)).join('\n\n'))
   out.scrollIntoView({block:'end'})
 }
 async function call(path){

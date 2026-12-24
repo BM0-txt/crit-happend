@@ -13,8 +13,9 @@ h2{font-size:16px;margin:24px 0 4px}
 </head>
 <body>
 <h1>Proba hostinga</h1>
-<p>Upiši ključ (SPIKE_KEY), pokreni provjere redom, pa na kraju pritisni „Kopiraj izvještaj”.</p>
-<input id="key" type="password" placeholder="SPIKE_KEY" size="32">
+<p>U polje zalijepi <b>vrijednost</b> varijable SPIKE_KEY (niz koji si upisao u Vercelu, ne njezin naziv). Pokreni provjere redom, pa na kraju pritisni „Kopiraj izvještaj”. Ključ se u izvještaju zamjenjuje oznakom.</p>
+<input id="key" type="text" autocomplete="off" spellcheck="false" placeholder="ovdje zalijepi vrijednost ključa" size="44">
+<p id="keystate"></p>
 <h2>1. Poslužitelj i datoteke</h2>
 <button data-get="/api/hello">Najjednostavnija funkcija</button>
 <button data-get="/api/plain">Goli poslužitelj</button>

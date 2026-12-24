@@ -60,7 +60,14 @@ app.addHook('onRequest',async(req:any,reply:any)=>{
   reply.header('Cache-Control','no-store')
   const url=new URL(req.url,'http://x')
   if(route(req)==='/blob/upload')return
-  if(!key||key.length<16||url.searchParams.get('key')!==key)return reply.code(403).send({error:'key',instance})
+  const sent=url.searchParams.get('key')??''
+  if(key.length>=16&&sent===key)return
+  const reason=!key?'Na poslužitelju nema varijable SPIKE_KEY za ovo okruženje (Preview). Dodaj je i pokreni Redeploy.'
+    :key.length<16?'SPIKE_KEY na poslužitelju je kraći od 16 znakova. Upiši dulju vrijednost i pokreni Redeploy.'
+    :!sent?'Polje za ključ na stranici je prazno. Upiši vrijednost varijable SPIKE_KEY.'
+    :'Upisani ključ nije jednak vrijednosti varijable SPIKE_KEY.'
+  // Module load results are not secret and are what the first run needs to show.
+  return reply.code(403).send({error:'key',reason,sentLength:sent.length,instance,...(route(req)==='/ping'?{node:process.version,loaded}:{})})
 })
 
 const checks:Record<string,(req:any)=>unknown>={
@@ -197,5 +204,5 @@ await app.ready()
 // If the real server could not be built, answer every request with the reason.
 export default app?app.server:createServer((req,res)=>{
   res.writeHead(500,{'Content-Type':'application/json','Cache-Control':'no-store'})
-  res.end(JSON.stringify({instance,node:process.version,loaded,fatal,url:req.url}))
+  res.end(JSON.stringify({instance,node:process.version,loaded,fatal,url:String(req.url).replace(/([?&]key=)[^&]*/g,'$1…')}))
 })
