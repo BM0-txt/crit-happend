@@ -128,6 +128,30 @@ try{
     if(event!=='refresh'||done.status!==200)report(false,'change '+round,at-sent,event+' status '+done.status)
   }
   report(median(delays)<500,'DM change reaches the player (median of 5)',median(delays),delays.map(Math.round).join(' '))
+  // A running session and a scene change: the player hears about it and sees the new scene.
+  const session=(await call('session scheduled','POST',root+'/sessions',dm,{title:'Scena'})).body?.session
+  await call('session starts (saves a checkpoint)','PATCH',root+'/sessions/'+session,dm,{action:'start'})
+  const story=(await call('story for the DM','GET',root+'/story',dm)).body
+  const next=story?.nodes?.find(node=>node.kind==='scene'&&node.id!==story.current&&node.def?.public&&story.available?.includes(node.id))
+    ??story?.nodes?.find(node=>node.kind==='scene'&&node.id!==story.current&&node.def?.public)
+  if(next){
+    const heard=new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('no scene event in 5 s')),5000)
+      const listen=data=>{if(data.toString()==='scene-refresh'){clearTimeout(timer);playerLive.socket.off('message',listen);resolve(performance.now())}}
+      playerLive.socket.on('message',listen)
+    })
+    const sent=performance.now()
+    const moved=call('DM changes the scene','POST',root+'/story',dm,{action:'fire',id:next.id,override:true,actionId:'check-'+tag,version:story.version})
+    const at=await heard
+    report(true,'scene change reaches the player',at-sent)
+    report((await moved).body?.current===next.id,'story moved to the chosen scene',0,next.id)
+    const seen=(await call('story for the player','GET',root+'/story',player)).body
+    report(seen?.scene?.id===next.id,'player sees the new scene',0,String(seen?.scene?.title??''))
+    const sound=(await call('sound for the DM','GET',root+'/audio',dm)).body
+    report(Array.isArray(sound?.mixes)&&sound.mixes.length>=10,'scene mixes are there',0,(sound?.mixes?.length??0)+' mixes')
+    const maps=(await call('maps for the DM','GET',root+'/maps',dm)).body
+    report(Array.isArray(maps)&&maps.length===4,'four maps',0)
+  }else report(false,'a public scene to move to',0)
   dmLive.socket.close();playerLive.socket.close()
 }catch(error){report(false,'live channel',0,String(error.message))}
 const reads=[]

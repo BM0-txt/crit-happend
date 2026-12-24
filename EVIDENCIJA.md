@@ -1610,3 +1610,9 @@ Pri povratku na fizicke uredaje nastaviti 09-F.41 Inventory: DOC 5 vrsta predmet
 
 ### 10-026 · Isporuka datoteka ostaje kroz funkciju
 2026-12-24 · Odgoda · Datoteke se čitaju strujanjem kroz funkciju iza postojeće provjere ovlasti (FLAC od 12,7 MB za 3,4 do 8,9 s s ovog računala), a potpisani URL iz plana 2.2 nije uveden. Vratiti se u M5.3 zajedno s predmemorijom zvuka u pregledniku i mjerenjem prijenosa. Preuzimanje datoteke u klijentu sada čeka 120 s umjesto 30 s.
+
+### 10-027 · Vrata prekretnice M2: automatske provjere prolaze
+2026-12-24 · Napredak · Na previewu grane `vercel` (commit `908f9ec`) prolaze `scripts/check-hosted.mjs` i `scripts/check-hosted-browser.mjs`: registracija ključem i pozivnicom, odbijena registracija bez njih, nova igra Neon Saints s kartama i zvukom, izravan upload, pokretanje sesije s kontrolnom točkom, a promjena scene stiže igraču za 260 ms. Lokalno prolazi 156 od 158 Node testova na oba upravljača baze (2 preskočena), Vitest 2/2 i Playwright 17/17. Zapisi funkcije nemaju grešaka. Od vrata M2 preostaje proba s dva mobitela, koja traži javnu adresu jer je preview iza Vercelove zaštite.
+
+### 10-028 · Odluke koje čekaju korisnika prije produkcije
+2026-12-24 · Prepreka · Prije spajanja grane `vercel` u `main` i prve probe s mobitelima treba odlučiti: ostaje li baza u `iad1` ili se prije pravih podataka stvara nova u Irskoj (10-021), i dodati produkcijski `DND_SETUP_KEY` od najmanje 24 znaka. Preview i produkcija dijele istu Turso bazu, u kojoj su sada probne igre i računi iz dimnih testova. Vratiti se čim korisnik odgovori.
