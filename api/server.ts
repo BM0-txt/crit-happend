@@ -137,7 +137,7 @@ const checks:Record<string,(req:any)=>unknown>={
     }],
     ['10 sequential reads',async()=>{for(let i=0;i<10;i++)await rows('SELECT 1');return 'see ms'}],
     ['10 reads in one batch',async()=>(await db().batch(Array.from({length:10},()=>'SELECT 1'),'read')).length],
-    ['cleanup after',()=>db().executeMultiple('DROP TRIGGER IF EXISTS spike_count;DROP TABLE IF EXISTS spike_child;DROP TABLE IF EXISTS spike_parent;DROP TABLE IF EXISTS spike_log;PRAGMA user_version=0;')]
+    ['cleanup after',()=>db().executeMultiple('DROP TRIGGER IF EXISTS spike_count;DROP TABLE IF EXISTS spike_child;DROP TABLE IF EXISTS spike_parent;DROP TABLE IF EXISTS spike_log;')]
   ]),
   '/blob':()=>{
     const pathname='spike/hello.txt'
@@ -160,7 +160,17 @@ const checks:Record<string,(req:any)=>unknown>={
       }]
     ])
   },
-  '/blob/clean':()=>steps([['del',()=>blob.del('spike/hello.txt')]]),
+  // Removes everything the spike left behind: its blobs and its tables.
+  '/blob/clean':()=>steps([
+    ['delete spike blobs',async()=>{
+      const found=(await blob.list({prefix:'spike/'})).blobs.map((entry:any)=>entry.pathname)
+      if(found.length)await blob.del(found)
+      return found
+    }],
+    ['blobs left',async()=>(await blob.list({prefix:'spike/'})).blobs.length],
+    ['drop spike tables',()=>db().executeMultiple('DROP TRIGGER IF EXISTS spike_count;DROP TABLE IF EXISTS spike_child;DROP TABLE IF EXISTS spike_parent;DROP TABLE IF EXISTS spike_log;DROP TABLE IF EXISTS spike_wait;')],
+    ['tables left',()=>rows("SELECT name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'")]
+  ]),
   '/wait':()=>{
     functions.waitUntil((async()=>{
       await new Promise(done=>setTimeout(done,3000))
