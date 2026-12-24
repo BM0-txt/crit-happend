@@ -21,7 +21,8 @@ export type Options={
   localOrigin?:()=>string
 }
 
-export const createApp=():FastifyInstance=>Fastify()
+// Behind a platform proxy the client address comes from the forwarding header.
+export const createApp=(options:{trustProxy?:boolean}={}):FastifyInstance=>Fastify(options)
 
 // The part of the server shared by the local launcher and the hosted function:
 // the API and the live channel that tells clients which area changed.

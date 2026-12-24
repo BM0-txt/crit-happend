@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs'
+import {root} from '../root.ts'
 import {randomUUID} from 'node:crypto'
 import type {Db} from '../storage/db.ts'
 import {initial} from '../maps/geometry.mjs'
@@ -35,7 +36,7 @@ export async function seedMaps(db:Db,game:string,actor:string,files:Files|undefi
     }]))
     let asset=null
     if(files){
-      const source=new URL('../../../../campaigns/neon-saints/maps/'+id+'.png',import.meta.url)
+      const source=new URL('campaigns/neon-saints/maps/'+id+'.png',root)
       const file=decode(readFileSync(source).toString('base64'))
       await files.put(file,created)
       asset=randomUUID()

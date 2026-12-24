@@ -24,4 +24,6 @@ function App(){
 const join=location.hash.startsWith('#join=')
 // The first Wi-Fi launcher on port 4175 predates the trial marker.
 const trial=document.documentElement.dataset.trial==='1'||(location.port==='4175'&&location.hostname!=='127.0.0.1')
-createRoot(document.getElementById('root')!).render(location.search==='?dm'||join||trial?<LanguageProvider><Dashboard trial={trial}/></LanguageProvider>:<App/>)
+// The hosted build has no local prototype page, so every address opens the dashboard.
+const hosted=import.meta.env.VITE_HOSTED==='1'
+createRoot(document.getElementById('root')!).render(location.search==='?dm'||join||trial||hosted?<LanguageProvider><Dashboard trial={trial}/></LanguageProvider>:<App/>)

@@ -1,0 +1,11 @@
+# Not needed to build or run the hosted app.
+Music
+Sounds
+tests
+docs
+test-results
+playwright-report
+*.bat
+EVIDENCIJA.md
+CHANGELOG.md
+playwright.config.ts

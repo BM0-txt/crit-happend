@@ -1,4 +1,5 @@
 import {existsSync,readFileSync} from 'node:fs'
+import {root} from '../root.ts'
 import {randomUUID} from 'node:crypto'
 import type {Db} from '../storage/db.ts'
 import {decode,track} from '../assets/media.ts'
@@ -31,7 +32,7 @@ export async function seedAudio(db:Db,game:string,actor:string,files:Files,creat
   const cache=new Map<string,string>()
   async function attach(path:string,name:string,cue?:string){
     if(cache.has(path))return cache.get(path)
-    const url=new URL('../../../../'+path,import.meta.url)
+    const url=new URL(path,root)
     // The local sound collection is optional on another installation.
     if(!existsSync(url))return
     const file=decode(readFileSync(url).toString('base64'))

@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs'
+import {root} from '../root.ts'
 import {seedMaps} from './neonMaps.ts'
 import {seedAudio} from './neonAudio.ts'
 import type {Db} from '../storage/db.ts'
@@ -8,19 +9,19 @@ import {inventory} from '../inventory/routes.ts'
 import {definition,key,type Entry} from '../story/engine.ts'
 
 const story:Entry[]=JSON.parse(readFileSync(
-  new URL('../../../../campaigns/neon-saints/story/nodes.json',import.meta.url),'utf8'
+  new URL('campaigns/neon-saints/story/nodes.json',root),'utf8'
 ))
 
 const roster:Record<string,{sheet:Sheet,gear:string[]}>=JSON.parse(readFileSync(
-  new URL('../../../../campaigns/neon-saints/characters.json',import.meta.url),'utf8'
+  new URL('campaigns/neon-saints/characters.json',root),'utf8'
 ))
 
 type Talk={from:string,title:string,lines:string[]}
 const fighters:Record<string,Sheet & {hp:number}>=JSON.parse(readFileSync(
-  new URL('../../../../campaigns/neon-saints/encounters/combat.json',import.meta.url),'utf8'
+  new URL('campaigns/neon-saints/encounters/combat.json',root),'utf8'
 ))
 const cast:Record<string,{sheet:Sheet,attitude:string,talks:Talk[]}>=JSON.parse(readFileSync(
-  new URL('../../../../campaigns/neon-saints/npcs/cast.json',import.meta.url),'utf8'
+  new URL('campaigns/neon-saints/npcs/cast.json',root),'utf8'
 ))
 
 // Called inside the game creation transaction. The insert trigger snapshots version zero.

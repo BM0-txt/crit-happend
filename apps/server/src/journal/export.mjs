@@ -8,7 +8,8 @@ async function pdf(html,fail){
  printing=true
  let browser
  try{
-   const {chromium}=await import('playwright')
+   // The hosted server has no browser to print with.
+   const {chromium}=await import('playwright').catch(()=>fail(503))
    for(const channel of ['chrome',undefined,'msedge']){
      try{browser=await chromium.launch({channel,headless:true,timeout:12000});break}catch{}
    }

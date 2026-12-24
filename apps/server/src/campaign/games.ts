@@ -8,10 +8,10 @@ import type {FastifyInstance,FastifyRequest} from 'fastify'
 import type {SQLInputValue} from 'node:sqlite'
 import type {Db} from '../storage/db.ts'
 import {randomUUID,randomBytes,createHash} from 'node:crypto'
-import {createRequire} from 'node:module'
-
-// Local QRCode encoder from qrcode-terminal 0.12.0, licenses in qr/.
-const QR=createRequire(import.meta.url)('./qr/index.js')
+// Local QRCode encoder from qrcode-terminal 0.12.0, licenses in qr/. Imported, not
+// required by path, so the hosted bundle carries it.
+// @ts-ignore the encoder ships without types
+import QR from './qr/index.js'
 function qrSvg(value:string){
   const qr=new QR(-1,0)
   qr.addData(value)

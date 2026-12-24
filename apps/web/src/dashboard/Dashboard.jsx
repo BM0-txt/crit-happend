@@ -65,6 +65,9 @@ export default function Dashboard({trial=false}){
   const [room,setRoom]=useState(null)
   const [user,setUser]=useState(null), [games,setGames]=useState([]), [board,setBoard]=useState(null)
   const [busy,setBusy]=useState(false), [error,setError]=useState(''), [hidden,setHidden]=useState(false)
+  // Whether the server only registers people with an invite or the setup key.
+  const [closed,setClosed]=useState(false)
+  React.useEffect(()=>{api('/config').then(config=>setClosed(config.registration==='invite'),()=>{})},[])
   const sync=useGameSync(room?room.game:board?.game.details.id,!room,setBoard)
   function clear(){
     delete sessionStorage.waitingRoom
@@ -134,14 +137,18 @@ export default function Dashboard({trial=false}){
     {busy&&<p role="status">{t('Provjeravam stanje…')}</p>}
     <fieldset disabled={busy}>
     {!user?<form className="login" onSubmit={submit(async(data,mode)=>{
-      const auth=await api('/'+mode,'POST',data)
+      // A closed site admits a new account by the invite code from the link or by the setup key.
+      const {key,...account}=data
+      const auth=await api('/'+mode,'POST',mode==='register'?{...account,invite:code||undefined,key:key||undefined}:account)
       sessionStorage.dmToken=auth.token
       await load()
     })}>
       <small>{t('Privatni prostor')}</small><h2>{t(code?'Prijava za igrača':'Prijava za DM-a')}</h2>
       <label>{t('Korisničko ime')}<input required name="username" minLength={2} maxLength={40} autoComplete="username"/></label>
       <label>{t('Lozinka · najmanje 12 znakova')}<input type="password" name="password" required minLength={12} maxLength={256} autoComplete="current-password"/></label>
+      {closed&&!code&&<label>{t('Ključ za postavljanje · samo za registraciju DM-a')}<input type="password" name="key" maxLength={256} autoComplete="off"/></label>}
       <button value="login">{t('Prijavi se')}</button> <button className="alt" value="register">{t('Registriraj se')}</button>
+      {closed&&<p>{t('Registracija je moguća samo s pozivnicom ili ključem za postavljanje.')}</p>}
     </form>:<>
       <nav>{user.profile?.displayName}
         {!!games.length&&<select aria-label={t('Igra')} value={board?.game.details.id||''} onChange={e=>run(()=>load(e.target.value))}>

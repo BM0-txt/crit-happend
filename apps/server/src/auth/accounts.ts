@@ -33,7 +33,8 @@ function language(value:unknown){
 }
 // Public addresses the hosted app answers on, e.g. https://example.org. Without
 // it the server keeps the local rule: 127.0.0.1 or the rehearsal Wi-Fi address.
-export type Site={origins:string[]}
+// `closed` limits registration to people holding an invite or the setup key.
+export type Site={origins:string[],closed?:boolean}
 
 export function registerAccounts(app:FastifyInstance,source:Db|DatabaseSync,setupKey?:string,assets?:string|Files,beforeRestore?:()=>void|Promise<void>,trialHost?:string,site?:Site){
   const db=asDb(source)
@@ -89,6 +90,8 @@ export function registerAccounts(app:FastifyInstance,source:Db|DatabaseSync,setu
       const status=(err as {statusCode?:number}).statusCode??500
       reply.code(status).send({status})
     })
+    // What the client cannot know by itself about the server it talks to.
+    api.get('/config',async()=>({hosted:!!site,registration:site?.closed?'invite':'open',pdf:!site}))
     const layoutPath='/games/:game/dm-layout'
     api.get(layoutPath,async req=>{
       const {id,game}=await member(req,true)
@@ -116,6 +119,13 @@ export function registerAccounts(app:FastifyInstance,source:Db|DatabaseSync,setu
         started=CASE WHEN ?-started>=60000 THEN ? ELSE started END RETURNING count`).get(key,now,now,now,now)
       return Number(row?.count)>limit
     }
+    const same=(a:string,b:string)=>timingSafeEqual(createHash('sha256').update(a).digest(),createHash('sha256').update(b).digest())
+    // On a closed site a new account needs a usable invite code or the setup key.
+    async function admitted(b:Record<string,unknown>){
+      if(typeof b.key==='string'&&setupKey&&setupKey.length>=24&&same(b.key,setupKey))return true
+      return typeof b.invite==='string'&&b.invite.length<=64&&!!await db.prepare(
+        'SELECT 1 FROM invites WHERE digest=? AND NOT revoked AND expires>? AND uses<max_uses').get(digest(b.invite),Date.now())
+    }
     for(const mode of ['register','login']){
       api.post('/'+mode,{bodyLimit:4096},async req=>{
         const b=body(req),username=name(b.username),key=username.toLowerCase()
@@ -123,6 +133,7 @@ export function registerAccounts(app:FastifyInstance,source:Db|DatabaseSync,setu
             b.password.length<12||b.password.length>256)fail(400)
         const crowded=await attempt('address:'+req.ip,30),hammered=await attempt('account:'+key,10)
         if(crowded||hammered||busy>=2)fail(429)
+        if(mode==='register'&&site?.closed&&!await admitted(b))fail(403)
         const user=await read('SELECT * FROM accounts WHERE login_key=?',key)
         const salt=user?user.salt as Uint8Array:randomBytes(16)
         busy++

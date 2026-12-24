@@ -29,6 +29,8 @@ export const english={
   "Privatni prostor": "Private area",
   "Prijava za igrača": "Player sign-in",
   "Prijava za DM-a": "DM sign-in",
+  "Ključ za postavljanje · samo za registraciju DM-a": "Setup key · only to register the DM",
+  "Registracija je moguća samo s pozivnicom ili ključem za postavljanje.": "Registration needs an invite or the setup key.",
   "Korisničko ime": "Username",
   "Lozinka · najmanje 12 znakova": "Password · at least 12 characters",
   "Prijavi se": "Sign in",
