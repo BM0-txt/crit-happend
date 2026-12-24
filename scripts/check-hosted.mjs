@@ -45,6 +45,14 @@ await call('game details','GET',root,dm)
 const assets=(await call('asset list','GET',root+'/assets',dm)).body
 const images=Array.isArray(assets)?assets.filter(a=>a.kind==='image'):[]
 report(images.length>=4,'maps stored as assets',0,images.length+' images, '+(Array.isArray(assets)?assets.length:0)+' assets')
+const sounds=Array.isArray(assets)?assets.filter(a=>a.kind==='audio'):[]
+report(sounds.length>=17,'campaign sounds stored as assets',0,sounds.length+' sounds')
+if(sounds.length){
+  const sound=sounds.reduce((largest,next)=>next.bytes>largest.bytes?next:largest),at=performance.now()
+  const response=await fetch(BASE+'/api'+root+'/assets/'+sound.asset+'/file?revision='+sound.revision,{headers:{...base,Authorization:'Bearer '+dm.token}})
+  const bytes=Buffer.from(await response.arrayBuffer())
+  report(response.status===200&&bytes.length===sound.bytes,'largest sound through the server',performance.now()-at,bytes.length+' bytes '+sound.mime)
+}
 if(images.length){
   const image=images[0],at=performance.now()
   const response=await fetch(BASE+'/api'+root+'/assets/'+image.asset+'/file?revision='+image.revision,{headers:{...base,Authorization:'Bearer '+dm.token}})

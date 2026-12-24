@@ -1,6 +1,5 @@
-# Not needed to build or run the hosted app.
-Music
-Sounds
+# Not needed to build or run the hosted app. Music and Sounds stay: the build
+# uploads the campaign sounds from them to the store.
 tests
 docs
 test-results

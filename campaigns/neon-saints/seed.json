@@ -1,0 +1,128 @@
+{
+ "Music/Ambiance/Dark_Rainy_Night(ambience).ogg": {
+  "hash": "115c233f9f8bc793f12723030aaae6cfda923e565c32a8e54bb274b2a8199ee1",
+  "mime": "audio/ogg",
+  "bytes": 6770906,
+  "kind": "audio"
+ },
+ "Music/Ambiance/Factory.ogg": {
+  "hash": "c8c1b2b5bad66d2951cc366ad3337a67882a769b1c3057b2791fa2085ae4d09e",
+  "mime": "audio/ogg",
+  "bytes": 2485366,
+  "kind": "audio"
+ },
+ "Music/Cyberpunk/Cyberpunk Moonlight Sonata v2.mp3": {
+  "hash": "c195845dab8b18c1086dafd1d70e5efd5350db3762d58a4abdaaee36bc82bff8",
+  "mime": "audio/mpeg",
+  "bytes": 2338920,
+  "kind": "audio"
+ },
+ "Music/Cyberpunk/Lines of Code.mp3": {
+  "hash": "958afa1a9052967ace261298f0ce6fc60129fc36348899214bd25f96e741fd17",
+  "mime": "audio/mpeg",
+  "bytes": 7807825,
+  "kind": "audio"
+ },
+ "Music/Cyberpunk/high tech lab.flac": {
+  "hash": "8bd2a871d3dba93323f25232a9e0fbe28c5a00ba71e86965c60a3637028ae0ba",
+  "mime": "audio/flac",
+  "bytes": 12759979,
+  "kind": "audio"
+ },
+ "Music/Fight/Orbital Colossus.mp3": {
+  "hash": "2d910b1175ffba6aaa64d11abb09e37ebc239af03192131beb35aa41c54d9074",
+  "mime": "audio/mpeg",
+  "bytes": 6066975,
+  "kind": "audio"
+ },
+ "Music/Forest/GameMusic_ForestTheme_24.mp3": {
+  "hash": "c9e83d01741e97a462c44963aff81645a9c2aa3a7a33e5849114a1399d1b0914",
+  "mime": "audio/mpeg",
+  "bytes": 1942315,
+  "kind": "audio"
+ },
+ "Sounds/Sci-Fi sounds/computerNoise_000.ogg": {
+  "hash": "1527944e16eb14b48ee03fe3e7ce6aae94262833a4e1f83928d451a7414fe4e1",
+  "mime": "audio/ogg",
+  "bytes": 119024,
+  "kind": "audio"
+ },
+ "Sounds/Sci-Fi sounds/computerNoise_001.ogg": {
+  "hash": "29b4842f6d8c0ba2b0cb00bfaff3b852b492bb43197a82e697917aacbe106757",
+  "mime": "audio/ogg",
+  "bytes": 120178,
+  "kind": "audio"
+ },
+ "Sounds/Sci-Fi sounds/doorClose_000.ogg": {
+  "hash": "c9134651ebbd7c016f90393aee495ff8120bd343bb7569b689a7506987ebd6c2",
+  "mime": "audio/ogg",
+  "bytes": 20369,
+  "kind": "audio"
+ },
+ "Sounds/Sci-Fi sounds/doorOpen_000.ogg": {
+  "hash": "5b7e07eccd4413ad9ef3720c2d14f9cc699f4c50111e9b2f48bd60e6f1a164c3",
+  "mime": "audio/ogg",
+  "bytes": 19616,
+  "kind": "audio"
+ },
+ "Sounds/Sci-Fi sounds/engineCircular_000.ogg": {
+  "hash": "8ab85f9fa85e9e692287f98acb36b9ac3ba15313b007c039055e286b736f4e3a",
+  "mime": "audio/ogg",
+  "bytes": 177470,
+  "kind": "audio"
+ },
+ "Sounds/Sci-Fi sounds/explosionCrunch_000.ogg": {
+  "hash": "4b597d658d0ae101f0a030fbeea5fc3a4292ab85f017470a8254a8e7959cbd69",
+  "mime": "audio/ogg",
+  "bytes": 28274,
+  "kind": "audio"
+ },
+ "Sounds/Sci-Fi sounds/forceField_000.ogg": {
+  "hash": "c2916f2a062c8ddd1aca2826d134fe90847037db31342726ffb0f9097afe339c",
+  "mime": "audio/ogg",
+  "bytes": 25672,
+  "kind": "audio"
+ },
+ "Sounds/Sci-Fi sounds/forceField_001.ogg": {
+  "hash": "5574e69dd04e5f59322c5ddffde5978f077b09170ae5e29cec0bd9901828cd90",
+  "mime": "audio/ogg",
+  "bytes": 28947,
+  "kind": "audio"
+ },
+ "Sounds/Sci-Fi sounds/impactMetal_000.ogg": {
+  "hash": "956c6612a256aa1a67a2327fffe2454f6b1d82e4c1c2be28fd66916335d5b1d6",
+  "mime": "audio/ogg",
+  "bytes": 15491,
+  "kind": "audio"
+ },
+ "Sounds/Sci-Fi sounds/spaceEngineLow_000.ogg": {
+  "hash": "d7deee8d7217ce63aab802ad7365a59cacfd243392dc1bd03b0a9d454aa494df",
+  "mime": "audio/ogg",
+  "bytes": 99760,
+  "kind": "audio"
+ },
+ "campaigns/neon-saints/maps/bar.png": {
+  "hash": "ec6629f86394b30d22f6a58949c5bd5cd364b0916685f3006d18df38c29b9e43",
+  "mime": "image/png",
+  "bytes": 3227658,
+  "kind": "image"
+ },
+ "campaigns/neon-saints/maps/club.png": {
+  "hash": "f7d008a2b445768e94e93976484f3e818b9a78769e832fbfb6d2261da34bb760",
+  "mime": "image/png",
+  "bytes": 3209758,
+  "kind": "image"
+ },
+ "campaigns/neon-saints/maps/station.png": {
+  "hash": "6408ea8fd970b43e3c62e42388afffd095b50029ef5f707616e09ca63898ee82",
+  "mime": "image/png",
+  "bytes": 3324292,
+  "kind": "image"
+ },
+ "campaigns/neon-saints/maps/street.png": {
+  "hash": "3155a6737ac6bd9db66cb7e6f909067897a8a0d62a77ed9b2fc41fe295a88560",
+  "mime": "image/png",
+  "bytes": 3048578,
+  "kind": "image"
+ }
+}

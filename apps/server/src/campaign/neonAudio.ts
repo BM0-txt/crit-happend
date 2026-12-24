@@ -1,8 +1,7 @@
-import {existsSync,readFileSync} from 'node:fs'
-import {root} from '../root.ts'
 import {randomUUID} from 'node:crypto'
 import type {Db} from '../storage/db.ts'
-import {decode,track} from '../assets/media.ts'
+import {track} from '../assets/media.ts'
+import {seedFile} from './seedFiles.ts'
 import type {Files} from '../assets/store.ts'
 
 const sources:Record<string,string>={
@@ -28,19 +27,21 @@ const scenes:string[][]=[
   ['deal','Helixov potpis','code','lab','computerNoise','Potvrda ugovora']
 ]
 
+const effectPath=(scene:string,effect:string)=>'Sounds/Sci-Fi sounds/'+effect+'_'+(['free','deal'].includes(scene)?'001':'000')+'.ogg'
+// Every sound file a new game can attach, for the manifest and the hosted upload.
+export const audioFiles=[...new Set([...Object.values(sources),...scenes.map(([scene,,,,effect])=>effectPath(scene,effect))])]
+
 export async function seedAudio(db:Db,game:string,actor:string,files:Files,created:string[]){
   const cache=new Map<string,string>()
   async function attach(path:string,name:string,cue?:string){
     if(cache.has(path))return cache.get(path)
-    const url=new URL(path,root)
-    // The local sound collection is optional on another installation.
-    if(!existsSync(url))return
-    const file=decode(readFileSync(url).toString('base64'))
+    // The sound collection is optional: without the file the scene simply has no such sound.
+    const file=await seedFile(files,path,created)
+    if(!file)return
     const folder=cue?'Neon Saints/Efekti':'Neon Saints/Glazba'
     const old=await db.prepare(`SELECT a.id FROM assets a JOIN asset_versions v ON v.asset=a.id AND v.revision=1
       WHERE a.owner=? AND a.folder=? AND a.name=? AND a.trashed IS NULL AND v.hash=?`).get(actor,folder,name,file.hash)
     const id=old?String(old.id):randomUUID()
-    await files.put(file,created)
     if(!old){
       await db.prepare('INSERT OR IGNORE INTO media_files VALUES(?,?,?)').run(file.hash,file.mime,file.bytes)
       await db.prepare(`INSERT INTO assets(id,owner,kind,name,folder,tags,categories,touched)
@@ -64,8 +65,7 @@ export async function seedAudio(db:Db,game:string,actor:string,files:Files,creat
         loop:true,fadeIn:1200,fadeOut:1200,crossfade:2000})
       await db.prepare('INSERT INTO sound_tracks VALUES(?,?,?,?,?)').run(game,mix,index++,asset,JSON.stringify(settings))
     }
-    const variant=['free','deal'].includes(scene)?'001':'000'
-    await attach('Sounds/Sci-Fi sounds/'+effect+'_'+variant+'.ogg',label,scene)
+    await attach(effectPath(scene,effect),label,scene)
   }
   await db.prepare("INSERT OR IGNORE INTO playback VALUES(?,NULL,'tabletop',NULL,1)").run(game)
 }
