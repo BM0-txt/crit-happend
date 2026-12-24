@@ -2,7 +2,7 @@
 // file, an invited player and the live channel, with timings.
 // Usage: BASE=https://address SETUP_KEY=key [SHARE=token of a Vercel share link] node scripts/check-hosted.mjs
 // It leaves one test game and two test accounts with discarded passwords behind.
-import {randomBytes} from 'node:crypto'
+import {createHash,randomBytes} from 'node:crypto'
 import WebSocket from 'ws'
 
 const {BASE,SETUP_KEY,SHARE}=process.env
@@ -62,6 +62,36 @@ if(images.length){
   const part=await fetch(BASE+'/api'+root+'/assets/'+image.asset+'/file',{headers:{...base,Authorization:'Bearer '+dm.token,Range:'bytes=0-7'}})
   const head=Buffer.from(await part.arrayBuffer())
   report(part.status===206&&head.length===8,'file range',performance.now()-at2,part.headers.get('content-range')??'')
+}
+// Direct upload: a 6 MiB sound goes from here straight to the store, then the server checks it.
+if(config.body?.upload==='direct'){
+  const {put}=await import('@vercel/blob/client')
+  const sound=Buffer.concat([Buffer.from('RIFF'),Buffer.alloc(4),Buffer.from('WAVE'),randomBytes(6*1024*1024)])
+  const entry={name:'dimni-test-'+tag+'.wav',folder:'Dimni test',categories:['sfx'],hash:createHash('sha256').update(sound).digest('hex'),bytes:sound.length}
+  const grants=(await call('upload permit','POST',root+'/assets/uploads',dm,{files:[{hash:entry.hash,bytes:entry.bytes}]})).body
+  const grant=Array.isArray(grants)?grants[0]:null
+  report(grant?.present===false&&!!grant.token,'permit for a new file',0)
+  await call('import before the upload refused','POST',root+'/assets/import',dm,{files:[entry],commit:true},409)
+  if(grant?.token){
+    const at=performance.now()
+    let sent=''
+    try{await put(grant.pathname,sound,{access:'private',token:grant.token,contentType:'audio/wav'})}catch(error){sent=String(error.message)}
+    report(!sent,'6 MiB straight to the store',performance.now()-at,sent)
+    let second=''
+    try{await put(grant.pathname,Buffer.from('other bytes'),{access:'private',token:grant.token,contentType:'audio/wav'})}catch(error){second=String(error.message).slice(0,80)}
+    report(!!second,'the permit cannot replace the stored file',0,second)
+    let elsewhere=''
+    try{await put('assets/'+'0'.repeat(64),Buffer.from('other bytes'),{access:'private',token:grant.token,contentType:'audio/wav'})}catch(error){elsewhere=String(error.message).slice(0,80)}
+    report(!!elsewhere,'the permit covers no other path',0,elsewhere)
+    const done=(await call('server accepts the uploaded file','POST',root+'/assets/import',dm,{files:[entry],commit:true})).body
+    report(done?.[0]?.mime==='audio/wav'&&done[0].bytes===sound.length,'server saw the right type and size',0,JSON.stringify(done?.[0]??null).slice(0,120))
+    if(done?.[0]?.asset){
+      const at2=performance.now()
+      const back=await fetch(BASE+'/api'+root+'/assets/'+done[0].asset+'/file',{headers:{...base,Authorization:'Bearer '+dm.token}})
+      const bytes=Buffer.from(await back.arrayBuffer())
+      report(back.status===200&&bytes.equals(sound),'uploaded file reads back identical',performance.now()-at2,bytes.length+' bytes')
+    }
+  }
 }
 const invite=(await call('invite','POST',root+'/invites',dm,{expires:Date.now()+3600000,maxUses:1,approval:false})).body
 report(String(invite?.link).startsWith(BASE+'/#join='),'invite link uses this address',0,String(invite?.link).split('#')[0])

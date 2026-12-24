@@ -19,6 +19,10 @@ export interface Files{
   stream(hash:string,start:number,end:number):Promise<Readable>
   // Whether the stored bytes still match the hash.
   intact(hash:string):Promise<boolean>
+  // Object storage only: a permit for a browser to send these bytes straight to
+  // the store, and a way to drop an upload that was not what it claimed to be.
+  grant?(hash:string,bytes:number):Promise<{pathname:string,token:string}>
+  discard?(hash:string):Promise<void>
 }
 
 export function diskFiles(dir:string):Files{

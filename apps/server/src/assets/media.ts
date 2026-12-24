@@ -45,6 +45,10 @@ export function decode(v:unknown){
  if(typeof v!=='string'||!v.length||v.length>48*1024*1024)fail()
  const buf=Buffer.from(v,'base64')
  if(buf.toString('base64')!==v)fail()
+ return inspect(buf)
+}
+// What a file is, judged by its bytes alone.
+export function inspect(buf:Buffer){
  const mime=detect(buf)
  return {buf,mime,hash:digest(buf),bytes:buf.length,kind:mime.split('/')[0]}
 }

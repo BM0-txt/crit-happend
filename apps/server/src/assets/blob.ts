@@ -1,5 +1,6 @@
 import {Readable} from 'node:stream'
 import * as service from '@vercel/blob'
+import {generateClientTokenFromReadWriteToken} from '@vercel/blob/client'
 import {fail} from './media.ts'
 import type {Files} from './store.ts'
 
@@ -7,7 +8,9 @@ import type {Files} from './store.ts'
 export type BlobApi=Pick<typeof service,'put'|'head'|'del'|'get'>
 
 // Asset bytes in a private Vercel Blob store, one object per SHA-256.
-export function blobFiles(api:BlobApi=service,prefix='assets/'):Files{
+export type Issue=(options:{pathname:string,maximumSizeInBytes:number,allowedContentTypes:string[],validUntil:number,addRandomSuffix:boolean,allowOverwrite:boolean})=>Promise<string>
+
+export function blobFiles(api:BlobApi=service,prefix='assets/',issue:Issue=generateClientTokenFromReadWriteToken):Files{
   const path=(hash:string)=>{
     if(!/^[a-f0-9]{64}$/.test(hash))fail(500)
     return prefix+hash
@@ -54,6 +57,17 @@ export function blobFiles(api:BlobApi=service,prefix='assets/'):Files{
     async read(hash){return Buffer.from(await new Response(await open(hash)).arrayBuffer())},
     async stream(hash,start,end){return Readable.fromWeb(await open(hash,'bytes='+start+'-'+end) as never)},
     // Re-hashing would download the file; the service keeps what it was given, so being there is enough.
-    async intact(hash){return await size(hash)!==null}
+    async intact(hash){return await size(hash)!==null},
+    // The permit covers one path and size for a short time and cannot replace an
+    // object that is already there, so it cannot be used to swap known bytes.
+    async grant(hash,bytes){
+      const pathname=path(hash)
+      return {pathname,token:await issue({pathname,maximumSizeInBytes:bytes,allowedContentTypes:['audio/*','image/*','application/octet-stream'],
+        validUntil:Date.now()+15*60_000,addRandomSuffix:false,allowOverwrite:false})}
+    },
+    async discard(hash){
+      sizes.delete(hash)
+      await api.del([path(hash)])
+    }
   }
 }

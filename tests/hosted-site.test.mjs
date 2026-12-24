@@ -20,7 +20,7 @@ const account=(username,extra={})=>({username,password:'long-enough-password',..
 
 test('a hosted site answers only on its own addresses and says how it registers',async t=>{
   const call=hostedSite(t)
-  assert.deepEqual(await call('GET','/config'),{hosted:true,registration:'invite',pdf:false})
+  assert.deepEqual(await call('GET','/config'),{hosted:true,registration:'invite',pdf:false,upload:'json'})
   await call('GET','/config',null,undefined,200,{host:'preview.example',origin:'https://preview.example'})
   await call('GET','/config',null,undefined,403,{host:'127.0.0.1:4174'})
   await call('GET','/config',null,undefined,403,{host:'evil.example'})

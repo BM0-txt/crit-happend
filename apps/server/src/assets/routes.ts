@@ -2,7 +2,7 @@ import type {FastifyInstance,FastifyRequest} from 'fastify'
 import type {SQLInputValue} from 'node:sqlite'
 import type {Db} from '../storage/db.ts'
 import {randomUUID} from 'node:crypto'
-import {channels,decode,fail,folder,imageSettings,integer,label,labels,obj,track,type Data} from './media.ts'
+import {channels,decode,fail,folder,imageSettings,inspect,integer,label,labels,obj,track,type Data} from './media.ts'
 import type {Files} from './store.ts'
 
 interface Context{
@@ -57,15 +57,54 @@ export function assetRoutes(api:FastifyInstance,db:Db,store:Files,ctx:Context){
    await run('INSERT OR IGNORE INTO game_assets(game_id,asset,revision) VALUES(?,?,?)',game,asset,rev)
  }
  const upload={bodyLimit:50*1024*1024,preParsing:async(req:FastifyRequest)=>{await ctx.member(req,true)}}
+ // A file named by hash and size instead of carried in the request: its bytes
+ // went, or will go, straight from the browser to object storage.
+ const maxUpload=48*1024*1024
+ function reference(x:Data){
+   if(typeof x.hash!=='string'||!/^[a-f0-9]{64}$/.test(x.hash))fail()
+   return {hash:x.hash,bytes:integer(x.bytes,12,maxUpload)}
+ }
+ type Reference=ReturnType<typeof reference>
+ // Reads back what the browser stored and accepts it only if the bytes are the
+ // announced ones and a supported type. A wrong upload is removed again, unless
+ // the hash already belongs to a checked file: that one is in use and stays.
+ async function received({hash,bytes}:Reference){
+   if(!store.grant||await store.size(hash)!==bytes)fail(409)
+   const buf=await store.read(hash)
+   let file
+   try{
+     file=inspect(buf)
+     if(file.hash!==hash)fail(409)
+   }catch(error){
+     if(!await one('SELECT 1 FROM media_files WHERE hash=?',hash))await store.discard?.(hash)
+     throw error
+   }
+   return file
+ }
+ api.post(base+'/uploads',async req=>{
+   await ctx.member(req,true)
+   const grant=store.grant??fail(404),b=ctx.body(req)
+   if(!Array.isArray(b.files)||!b.files.length||b.files.length>100)fail()
+   const answers=[]
+   for(const raw of b.files){
+     const {hash,bytes}=reference(obj(raw)),size=await store.size(hash)
+     if(size!==null&&size!==bytes)fail(409)
+     answers.push(size===null?{hash,present:false,...await grant(hash,bytes)}:{hash,present:true})
+   }
+   return answers
+ })
  api.post(base+'/import',upload,async req=>{
    const {game,id}=await ctx.member(req,true),b=ctx.body(req)
    if(!Array.isArray(b.files)||!b.files.length||b.files.length>100)fail()
    const files=b.files.map(raw=>{
      const x=obj(raw),name=label(x.name)
      if(/[\\/]/.test(name)||name==='.'||name==='..')fail()
-     return {name,folder:folder(x.folder??''),tags:labels(x.tags??[]),categories:labels(x.categories??[]),file:decode(x.data)}
+     return {name,folder:folder(x.folder??''),tags:labels(x.tags??[]),categories:labels(x.categories??[]),
+       file:(x.data===undefined?{...reference(x),kind:null,mime:null}:decode(x.data)) as ReturnType<typeof decode>}
    })
    const commit=b.commit===true
+   // A preview needs only hashes. A commit checks each referenced file first, outside the transaction.
+   if(commit)for(const entry of files)if(!entry.file.buf)entry.file=await received(entry.file)
    return transaction(async created=>{
      const seen=new Set<string>(),report=[]
      for(const {file,name,folder,tags,categories} of files){

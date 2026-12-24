@@ -12,8 +12,25 @@ function encode(file){
  })
 }
 
+const sha256=async file=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),byte=>byte.toString(16).padStart(2,'0')).join('')
+// Hosted: the server names a file by hash and size, and the bytes go straight to object storage.
+const describe=async file=>({...metadata(file),hash:await sha256(file),bytes:file.size})
+async function send(base,group,payload){
+  const grants=await api(base+'/assets/uploads','POST',{files:payload.map(({hash,bytes})=>({hash,bytes}))})
+  if(grants.every(grant=>grant.present))return
+  const {put}=await import('@vercel/blob/client')
+  for(const [index,grant] of grants.entries()){
+    if(grant.present)continue
+    // The store refuses a second copy of the same bytes; the server checks what is there either way.
+    await put(grant.pathname,group[index],{access:'private',token:grant.token,contentType:group[index].type||'application/octet-stream',
+      multipart:group[index].size>16*1024*1024}).catch(()=>{})
+  }
+}
+
 export default function AudioImport({base,refresh}){
   const {t:tr}=useLanguage()
+  const [direct,setDirect]=useState(false)
+  React.useEffect(()=>{api('/config').then(config=>setDirect(config.upload==='direct'),()=>{})},[])
  const [rows,setRows]=useState([]),[busy,setBusy]=useState(false),[message,status]=useMessage()
  const [folder,choose]=useState('')
  const selected=rows.filter(r=>!folder||r.folder===folder||r.folder.startsWith(folder+'/'))
@@ -33,7 +50,8 @@ export default function AudioImport({base,refresh}){
      for(const group of batches(files)){
        const progress=done+' / '+files.length
        status(tr=>tr(commit?'Uvoz':'Pregled')+' · '+progress)
-       const payload=await Promise.all(group.map(encode))
+       const payload=await Promise.all(group.map(direct?describe:encode))
+       if(direct&&commit)await send(base,group,payload)
        const response=await api(base+'/assets/import','POST',{files:payload,commit})
        if(!commit)response.forEach((row,i)=>results.push({...row,file:group[i]}))
        done+=group.length

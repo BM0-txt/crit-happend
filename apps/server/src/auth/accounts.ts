@@ -91,7 +91,7 @@ export function registerAccounts(app:FastifyInstance,source:Db|DatabaseSync,setu
       reply.code(status).send({status})
     })
     // What the client cannot know by itself about the server it talks to.
-    api.get('/config',async()=>({hosted:!!site,registration:site?.closed?'invite':'open',pdf:!site}))
+    api.get('/config',async()=>({hosted:!!site,registration:site?.closed?'invite':'open',pdf:!site,upload:files?.grant?'direct':'json'}))
     const layoutPath='/games/:game/dm-layout'
     api.get(layoutPath,async req=>{
       const {id,game}=await member(req,true)
