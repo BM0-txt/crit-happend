@@ -1,6 +1,6 @@
 import {useLanguage} from '../language.jsx'
 import React from 'react'
-import {api} from './api.js'
+import {api,useSiteConfig} from './api.js'
 import {person} from './Note.jsx'
 const targetLabel=(ctx,id,tr)=>id==='self'?tr('Samo DM'):id==='group'?tr('Cijela grupa'):person(ctx,id,tr)
 function Targets({ctx}){
@@ -46,6 +46,8 @@ export function Recaps({ctx,rows,run,path}){
 }
 export function Export({ctx,path,filters,run}){
   const {t:tr}=useLanguage()
+  // PDF needs a browser on the server, which a hosted site does not have.
+  const config=useSiteConfig(),formats=['pdf','html','md','txt','json'].filter(k=>k!=='pdf'||config?.pdf!==false)
   return <details><summary>{tr("Izvoz kronike")}</summary>
     <p>{tr("Primjenjuju se filtri vremenske linije i ovlasti odabrane publike. Datoteka se preuzima na ovaj uređaj.")}</p>
     <form onSubmit={e=>{
@@ -61,7 +63,7 @@ export function Export({ctx,path,filters,run}){
       },tr("Izvoz je pripremljen."))
     }}>
       <Targets ctx={ctx}/>
-      <label>Format<select name="format">{['pdf','html','md','txt','json'].map(k=><option key={k} value={k}>{k.toUpperCase()}</option>)}</select></label>
+      <label>Format<select name="format">{formats.map(k=><option key={k} value={k}>{k.toUpperCase()}</option>)}</select></label>
       <label><input name="stats" type="checkbox"/> {tr("Statistika")}</label>
       <label><input name="images" type="checkbox"/> {tr("Slike")}</label>
       <button>{tr("Preuzmi kroniku")}</button>

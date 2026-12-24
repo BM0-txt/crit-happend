@@ -18,7 +18,7 @@ import Journal from './Journal.jsx'
 import './dashboard.css'
 import {Party,WaitingRoom} from './Party.jsx'
 
-import {api} from './api.js'
+import {api,useSiteConfig} from './api.js'
 const labels={scheduled:'Planirana',active:'U tijeku',paused:'Pauzirana',ended:'Završena'}
 const errors={400:'Provjeri unesene podatke.',401:'Provjeri prijavu i lozinku.',403:'Nemaš pristup ovoj radnji.',409:'Sukob podataka. Provjeri stanje igre ili odaberi drugo ime.',429:'Pričekaj prije novog pokušaja.'}
 
@@ -66,8 +66,7 @@ export default function Dashboard({trial=false}){
   const [user,setUser]=useState(null), [games,setGames]=useState([]), [board,setBoard]=useState(null)
   const [busy,setBusy]=useState(false), [error,setError]=useState(''), [hidden,setHidden]=useState(false)
   // Whether the server only registers people with an invite or the setup key.
-  const [closed,setClosed]=useState(false)
-  React.useEffect(()=>{api('/config').then(config=>setClosed(config.registration==='invite'),()=>{})},[])
+  const closed=useSiteConfig()?.registration==='invite'
   const sync=useGameSync(room?room.game:board?.game.details.id,!room,setBoard)
   function clear(){
     delete sessionStorage.waitingRoom

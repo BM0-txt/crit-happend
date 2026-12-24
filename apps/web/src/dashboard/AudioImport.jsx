@@ -1,6 +1,6 @@
 import {useLanguage,useMessage} from '../language.jsx'
 import React,{useState} from 'react'
-import {api} from './api.js'
+import {api,useSiteConfig} from './api.js'
 import {batches,metadata} from './audioImport.mjs'
 
 function encode(file){
@@ -29,8 +29,7 @@ async function send(base,group,payload){
 
 export default function AudioImport({base,refresh}){
   const {t:tr}=useLanguage()
-  const [direct,setDirect]=useState(false)
-  React.useEffect(()=>{api('/config').then(config=>setDirect(config.upload==='direct'),()=>{})},[])
+  const direct=useSiteConfig()?.upload==='direct'
  const [rows,setRows]=useState([]),[busy,setBusy]=useState(false),[message,status]=useMessage()
  const [folder,choose]=useState('')
  const selected=rows.filter(r=>!folder||r.folder===folder||r.folder.startsWith(folder+'/'))
