@@ -1580,3 +1580,6 @@ Pri povratku na fizicke uredaje nastaviti 09-F.41 Inventory: DOC 5 vrsta predmet
 
 ### 10-016 · Računi otvoreni, probna grana poslana
 2026-12-23 · Napredak · Korisnik je otvorio Vercel projekt, spojio Turso i privatni Blob store s read-write tokenom. Grana `spike` iz 10-008 poslana je na GitHub radi preview deploya. Čeka se izvještaj provjera sa stranice probnog projekta.
+
+### 10-017 · Prvi nalazi probnog projekta
+2026-12-24 · Napredak · Na preview deployu grane `spike` (10-008) funkcije rade na Nodeu 24.24.0 u regiji `fra1`, izvezeni `http.Server` odgovara i sa i bez Fastifyja. Prva verzija rušila se pri pokretanju (`FUNCTION_INVOCATION_FAILED`), a uzrok još nije utvrđen jer se nakon zasebnog učitavanja ovisnosti više ne ruši. Provjere baze, Bloba i WebSocketa još nisu pokrenute jer ključ probe nije bio upisan.
