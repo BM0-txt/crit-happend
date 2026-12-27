@@ -1,0 +1,595 @@
+.dm .dmMode{display:flex;gap:10px;flex-wrap:wrap;margin:0}
+.dm .dmLive{display:grid;grid-template-areas:"menu main rail";grid-template-columns:clamp(150px,14vw,200px) minmax(0,1fr) clamp(300px,27vw,410px);gap:14px;align-items:start}
+.dmLive>[data-work],.dm .dmSections{min-width:0;max-height:calc(100dvh - 90px);overflow:auto;scrollbar-width:thin}
+.dm .dmSections,.dm .dmFind[open]{display:grid;gap:5px;padding:10px;background:#0b1521;border:1px solid #22424b;border-radius:14px}
+.dm .dmSections{grid-area:menu;position:sticky;top:10px}
+.dm .dmSections button,.dm .dmFind button{text-align:left;overflow-wrap:normal;white-space:normal}
+.dm .dmSections button[aria-pressed=true]{color:#72ffe2;background:#133437;box-shadow:inset 3px 0 #46edcd}
+.dm .dmFind{width:min(420px,90vw);max-height:75dvh;color:white}
+.dm .dmFind::backdrop{background:#010710bb}
+@media(max-width:1050px){
+.dm .dmLive{grid-template-areas:"menu menu" "main rail";grid-template-columns:minmax(0,1fr) 300px}
+.dm .dmSections{display:flex;flex-wrap:nowrap;position:static}
+.dm .dmSections button{flex:none}
+}
+@media(max-width:760px){
+.dm .dmLive{grid-template-areas:"menu" "main" "rail";grid-template-columns:minmax(0,1fr)}
+.dmLive>[data-work]{max-height:none}
+}
+
+.dm>fieldset:has(>.dmLive){display:flex;flex-direction:column;min-width:0}
+.dm>fieldset:has(>.dmLive)>nav:first-child{order:-2;margin:0;gap:8px}
+.dm>fieldset>.dmLive{order:-1;margin:10px 0 24px}
+.dm:has(.dmLive)>header{margin:0 0 10px;padding:12px;border-bottom:1px solid #285052;background:#0b1521}
+.dm:has(.dmLive)>header button{margin-left:0}
+.dm:has(.dmLive) #dm-layout-controls{margin-left:auto}
+.dm .dmLive .dmSections{margin:0;align-items:stretch}
+.dm .dmLive .dmSections button{width:100%;margin:0;padding:9px 11px}
+.dm .dmLive>[data-work]{border:1px solid #22424b;border-radius:14px;background:#0b1521;max-height:calc(100dvh - 170px)}
+.dm .dmLive>[data-work][hidden]{display:none}
+.dm .dmLive article{margin-top:0;word-break:normal;overflow-wrap:normal}
+@media(max-width:1050px){.dm .dmLive .dmSections button{width:auto}}
+@media(max-width:760px){.dm .dmLive>[data-work]{max-height:none}}
+
+/* Keep the DM workspace anchored regardless of the active panel height. */
+body:has(main.dm .dmLive){align-items:start}
+.dm:has(.dmLive){width:96vw;padding:0 0 10px}
+.dm:has(.dmLive)>header{position:sticky;top:0;z-index:10}
+
+.dm .dmLive .dmSections button{display:flex;align-items:center;gap:10px;font-weight:600;line-height:1.35}
+.dmSections button span{font:20px/1 system-ui;width:22px;text-align:center;color:#66dfce}
+.dm .dmLive .sceneOverview{padding:16px;background:linear-gradient(120deg,#102b36,#0c1729);border-bottom:1px solid #284353}
+.sceneOverview>div:first-child,.partyReadout>div,.partyReadout>section>div{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.dm .sceneOverview h2{margin:4px 0;font-size:clamp(20px,2vw,30px)}
+.dm .sceneOverview small{letter-spacing:.16em;color:#69e6cb}
+.dm .sceneMini{background:#050a11;margin-top:12px;border-radius:10px;overflow:hidden}
+.dm .sceneMini [style*="aspect-ratio"]{max-height:clamp(180px,32vh,360px)!important;max-width:100%}
+.sceneMini ol,.dm .dmLive .script>h2,.dm .dmLive .script>small:first-child,.dm .liveSummary>:not(.partyReadout){display:none}
+.dm .dmLive .liveSummary{padding:14px;border:0;background:transparent}
+.dm .partyReadout>section{border-top:1px solid #243b45;margin-top:13px;padding:13px 0 0}
+.dm .partyReadout>section>div{margin-bottom:6px;font-size:14px;color:#bed3e0}
+.dm .partyReadout strong{font-size:17px;color:#f0f8ff;overflow-wrap:anywhere}
+.dm .partyReadout progress{display:block;width:100%;height:9px;margin:6px 0}
+.dm .dmLive .monitorBar{margin:0;padding:4px 10px}
+.dm .dmLive .monitorBar button{font-size:12px;padding:5px 8px}
+
+.dmLocation{align-self:center;color:#8aeedb;font-size:14px;max-width:38ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.dm .dmTurns{padding:14px;background:linear-gradient(150deg,#12343d,#0c1726 65%);border-bottom:1px solid #285052}
+.dm .dmTurns .dmRound,.dm .dmTurns fieldset,.dm .dmSlots{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0;padding:0;border:0;background:transparent;flex-wrap:wrap}
+.dm .dmRound strong,.dm .dmTurns li b{color:#75ecd8}
+.dm .dmTurns h3{margin:8px 0 12px;font-size:21px}
+.dm .dmSlots span{flex:1;background:#0a1a26;border-radius:8px;padding:7px;font-size:12px;white-space:nowrap}
+.dm .dmSlots b{display:block;color:#78edc6;margin-top:3px}
+.dm .dmSlots [data-used=true] b{color:#ffb677}
+.dm .dmTurns fieldset{margin:12px 0}
+.dm .dmTurns button{margin:0;padding:8px;font-size:14px;flex:auto}
+.dm .dmTurns ol{list-style:none;padding:0;margin:8px 0 0}
+.dm .dmTurns li button{display:grid;grid-template-columns:24px 1fr auto;align-items:center;text-align:left;width:100%;margin-top:3px;gap:7px}
+.dm .dmTurns [aria-current=step]{background:#164442;box-shadow:inset 3px 0 #53edcf}
+
+.dm .dmTool[popover]:not(:popover-open){display:none}
+.dm .dmTool[popover]:popover-open{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(760px,94vw);height:fit-content;max-height:86dvh;overflow:auto;background:#0b1521;color:#e4effa;border:1px solid #34716e;border-radius:16px;padding:16px;box-shadow:0 20px 70px #000b}
+.dm .dmTool::backdrop{background:#010710ab}
+.dm .dmTool .dmDismiss{position:sticky;top:0;float:right;z-index:3;order:-1;background:#183642;margin:0 0 8px 8px}
+.dm .soundboard.dmTool:popover-open{display:flex;flex-direction:column;gap:12px}
+.dm .soundboard.dmTool .dmDismiss{align-self:flex-end}
+.dm .dmShortcuts{padding:14px;border-bottom:1px solid #284353}
+.dm .dmShortcuts>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.dm .dmShortcuts button{margin:0;padding:9px 5px;font-size:13px}
+.dm .dmLastRoll{display:flex;width:calc(100% - 24px);margin:12px;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.dm .dmLastRoll strong{color:#77f1cf}
+
+.dm .dmLive .script{padding:12px 16px}
+.dm .dmLive .script [hidden]{display:none}
+.dm .dmLive .sceneTabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px;border-bottom:1px solid #26404b}
+.dm .dmLive .sceneTabs button{flex:1;margin:0;padding:10px 6px;border:0;border-radius:6px 6px 0 0;background:transparent;color:#a6bccb}
+.dm .dmLive .sceneTabs button[aria-pressed=true]{color:#86ffe5;background:#12363c;box-shadow:inset 0 -2px #52e4c4}
+.dm .dmLive .reader{max-height:clamp(110px,22vh,300px);margin:0;padding:12px;line-height:1.45}
+.dm .dmLive .sceneText nav,.dm .sceneTasks form,.dm .sceneTasks>div{display:flex;align-items:center;gap:8px;margin:8px 0}
+.dm .dmLive .sceneText nav label,.dm .sceneTasks label,.dm .sceneTasks form input{flex:1;min-width:100px;margin:0}
+.dm .sceneTasks label{overflow-wrap:anywhere}
+.dm .sceneTasks label:has(:checked){text-decoration:line-through;color:#85a39f}
+.dm .sceneNotes textarea{width:100%;resize:vertical;line-height:1.5}
+
+/* Keep the landing page's section layout out of the live workspace. */
+.dm .dmLive :is(.dmTurns,.dmShortcuts,.partyReadout,.partyReadout>section,.sceneNotes,.sceneTasks,.sceneOverview){
+  margin:0;min-width:0;width:auto
+}
+.dm .dmLive :is(.dmTurns,.dmShortcuts,.partyReadout,.partyReadout>section,.sceneNotes,.sceneTasks){display:block}
+.dm .dmLive .script [hidden]{display:none}
+.dm .dmLive .partyReadout>section{padding:9px 0 3px;margin-top:6px}
+.dm .dmLive .partyReadout>section>div{margin-bottom:3px}
+.dm .dmLive .partyReadout button{padding:7px 10px}
+.dm .dmLive .sceneOverview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:center;padding:12px}
+.dm .dmLive .sceneOverview>div:first-child{display:grid;justify-content:stretch;gap:6px}
+.dm .dmLive .sceneOverview h2{overflow-wrap:break-word}
+.dm .dmLive .sceneOverview button{justify-self:start;padding:8px 12px}
+.dm .dmLive .sceneMini{margin:0;min-width:0}
+.dm .dmLive .sceneMini img{display:block}
+.dm .dmLive .sceneMini [style*="aspect-ratio"]{max-height:clamp(134px,calc(45dvh - 163px),335px)!important}
+.dm .dmLive .sceneText nav label input{margin:3px 0;padding:0}
+.dm .dmLive .sceneText nav button{padding:8px 10px}
+.dm .dmLive .sceneText nav{margin:10px 0 0}
+.dm .dmLive .dmShortcuts{padding:10px 14px}
+.dm .dmLive .dmShortcuts>strong{display:block;font:600 16px/1.3 system-ui;margin:0}
+.dm .dmLive .partyReadout strong{line-height:1.3}
+.dm .dmLive .dmTurns h3{line-height:1.3}
+.dm .dmLive .dmTurns .dmRound{margin:0}
+.dm .dmLive .sceneOverview:not(:has(.sceneMini)){grid-template-columns:1fr}
+.dm .dmLive .sceneOverview:not(:has(.sceneMini))>div:first-child{display:flex}
+.dm .dmLive .dmShortcuts>div{margin-top:7px}
+.dm .dmLive .dmSections{gap:4px;padding:8px}
+.dm .dmLive .dmSections button{padding:clamp(5px,calc(2dvh - 9px),10px) 7px;gap:6px}
+
+.dm:has(.dmLive)>header{gap:8px;padding:8px;margin-bottom:6px}
+.dm:has(.dmLive)>header button,.dm>fieldset:has(>.dmLive)>nav:first-child :is(select,button){padding:8px 10px}
+.dm:has(.dmLive) .dmMode{gap:6px;align-items:center}
+.dm:has(.dmLive) .dmLocation{max-width:clamp(130px,calc(96vw - 1060px),460px);white-space:normal;line-height:1.25}
+.dm>fieldset>.dmLive{margin-top:6px}
+@media(min-width:1051px){
+ .dm .dmLive{grid-template-columns:clamp(192px,14vw,208px) minmax(0,1fr) clamp(300px,27vw,410px);gap:12px}
+ .dm .dmLive>[data-work]:not(.dmTool),.dm .dmLive .dmSections{max-height:calc(100dvh - 145px)}
+}
+@media(max-width:1199px){
+ .dm:has(.dmLive)>header{gap:6px}
+ .dm:has(.dmLive) .dmLocation{display:none}
+ .dm .dmLive .sceneText nav{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+ .dm .dmLive .sceneOverview{grid-template-columns:1fr}
+ .dm .dmLive .sceneOverview>div:first-child{display:flex}
+ .dm .dmLive .sceneMini [style*="aspect-ratio"]{max-height:28dvh!important}
+ .dm:has(.dmLive) #dm-layout-controls{margin-left:0}
+ .dm .dmLive .sceneText nav button{padding:8px 4px}
+}
+@media(min-width:761px) and (max-width:1050px){
+ .dm .dmLive>[data-work]:not(.dmTool){max-height:calc(100dvh - 235px)}
+ .dm .dmLive .sceneMini [style*="aspect-ratio"]{max-height:19dvh!important}
+ .dm .dmLive .reader{max-height:17dvh}
+ .dm .dmLive .sceneText nav{display:flex}
+ .dm .dmLive .sceneText nav label{min-width:64px}
+ .dm .dmLive .dmSections{padding:5px}
+ .dm .dmLive{gap:8px}
+}
+@media(min-width:761px) and (max-width:1050px){
+ .dm .dmLive .partyReadout>section{padding:6px 0 0;margin-top:3px}
+ .dm .dmLive .liveSummary{padding:8px 12px}
+ .dm .dmLive .dmShortcuts{padding:8px 12px}
+}
+@media(min-width:1200px){
+ .dm .dmLive .reader{max-height:clamp(115px,calc(46dvh - 135px),390px)}
+}
+
+/* Scene typography stays independent of the map and party panel. */
+.dm .dmLive .script{font-size:14px;line-height:1.45}
+.dm .dmLive .script :is(p,label,summary,button,select,input,textarea,li){font-size:14px;line-height:1.4}
+.dm .dmLive .script :is(h2,h3,h4){font-size:16px;line-height:1.3;margin:12px 0 8px}
+.dm .dmLive .script :is(small,.sceneText nav label,.sceneText nav button,.sceneTabs button){font-size:13px}
+.dm .dmLive .script .sceneTabs{margin-bottom:9px}
+.dm .dmLive .script .sceneTabs button{padding:8px 5px;font-weight:600;white-space:nowrap}
+.dm .dmLive .script .reader{padding:10px 12px;line-height:1.5}
+.dm .dmLive .script :is(button,select,input:not([type=range],[type=checkbox]),textarea){padding:8px 10px}
+.dm .dmLive .script summary{margin:10px 0}
+.dm .dmLive .script .sceneNotes textarea{line-height:1.5;margin:6px 0 10px}
+@media(max-width:480px){
+ .dm .dmLive .script{padding:10px}
+ .dm .dmLive .script .sceneTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dm .dmLive .script .sceneTabs button{padding:9px 3px}
+}
+
+.dm .dmStatusBar{display:none}
+.dm:has(.dmLive) .dmStatusBar,.dm .dmMusic{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dm:has(.dmLive) .dmStatusBar{margin-left:auto;font-size:14px}
+.dmStatusBar .dmOnline{order:-1}
+.dmStatusBar .dmMusic{order:1}
+.dm .dmStatusBar [data-state=ok]{color:#79e7ca}
+.dm .dmStatusBar [data-state=draft]{color:#ffd385}
+.dm .dmStatusBar [data-state=error]{color:#ff8493}
+.dm .dmStatusBar .dmMusic input{padding:0;margin:0;width:86px;accent-color:#58d4bd}
+.dm .dmStatusBar .dmMusic button{min-width:78px;font-variant-numeric:tabular-nums}
+@media(max-width:1050px){
+ .dm .dmStatusBar .dmMusic input{width:62px}
+ .dm:has(.dmLive) .dmStatusBar{gap:5px;font-size:13px}
+}
+@media(max-width:760px){
+ .dm:has(.dmLive) .dmStatusBar{order:2;width:100%;justify-content:space-between}
+}
+
+/* Navigation and controls in the new workspace only. */
+.dm .dmIcon{display:block;flex:none;color:#80d9cb}
+.dm .dmLive .dmSections button,.dm .dmFind button.alt,.dm .dmShortcuts button{
+  display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.35;
+  border:1px solid #253b4c;background:#0d1927;color:#cddce8;border-radius:8px
+}
+.dm .dmLive .dmSections button{font-weight:550;padding-inline:9px}
+.dm .dmFind button.alt{padding:9px 12px}
+.dm .dmLive .dmShortcuts button{font-size:13px;justify-content:center;gap:5px}
+.dm .dmShortcuts .dmIcon{width:16px;height:16px}
+.dm .dmLive .dmSections button[aria-pressed=true]{color:#99ffea;background:#123d40;border-color:#296561;box-shadow:inset 3px 0 #53e5c4}
+.dm .dmLive .dmSections button[aria-pressed=true] .dmIcon{color:#71fbdc}
+.dm .dmLive [data-work]:not([data-work=script],[data-work=map]) article:not(.liveSummary){
+  background:#101c2a;border-color:#284052;border-radius:12px;padding:14px;font-size:14px;line-height:1.45
+}
+.dm .dmLive article:not(.script,.liveSummary) :is(h2,h3,h4){line-height:1.3;margin:10px 0}
+.dm .dmLive article:not(.script,.liveSummary) h2{font-size:20px}
+.dm .dmLive article:not(.script,.liveSummary) :is(h3,h4){font-size:16px}
+.dm .dmLive article:not(.script,.liveSummary) :is(nav,form){gap:8px;margin-block:10px}
+.dm .dmLive article:not(.script,.liveSummary) :is(label,summary,p){font-size:14px;line-height:1.45;margin-block:8px}
+.dm:has(.dmLive) :is(.dmLive article:not(.script,.liveSummary),.soundboard.dmTool) :is(button,input:not([type=checkbox],[type=range],[type=radio],[type=color]),select,textarea){
+  max-width:100%;font-size:14px;line-height:1.4;padding:8px 10px;border-radius:8px
+}
+.dm .dmLive article:not(.script,.liveSummary) label input{margin-block:5px}
+.dm .dmLive article:not(.script,.liveSummary) :is(input,textarea,select){border-color:#365166}
+.dm .dmLive article:not(.script,.liveSummary) summary{color:#9cebdc}
+.dm .dmLive article:not(.script,.liveSummary) :is(input[type=checkbox],input[type=radio]){accent-color:#63e7ca}
+.dm :is(.dmLive,.dmFind,.dmTool) button.alt:not(:disabled):hover{background-color:#183744;border-color:#52a799}
+.dm :is(.dmLive,.dmFind,.dmTool) :is(button,input,textarea,summary,select):focus-visible{outline:2px solid #7df6d8;outline-offset:2px}
+.dm .dmLive .battle{container-type:inline-size}
+@container (max-width:620px){
+ .dm .dmLive .battleGrid{grid-template-columns:minmax(0,1fr);gap:12px}
+}
+@media(pointer:coarse){
+ .dm .dmLive :is(.dmSections,.dmShortcuts,article:not(.script,.liveSummary)) button{min-height:42px}
+}
+
+.dm .dmSettings:not([popover]){display:contents}
+.dm .dmSettingsTitle{display:none}
+.dm .dmSettings:popover-open .dmSettingsTitle{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-16px;background:#0b1521;padding:12px 0;z-index:2;border-bottom:1px solid #284353}
+.dm .dmSettingsTitle h2{margin:0;font-size:20px}
+.dm .dmSettings:popover-open summary{color:#8cebd9;font-size:15px}
+.dm .dmSettings:popover-open>details{border-bottom:1px solid #284353;margin-bottom:12px}
+.dm .dmSettings:popover-open :is(button,input,select){font-size:14px;padding:8px 12px}
+.dm .dmLive .dmSections button:last-child{border-color:#386161}
+.dm>fieldset>.dmLive{margin-bottom:0}
+@media(min-width:1051px) and (max-height:820px){
+ .dm .dmLive .dmSections{gap:3px}
+ .dm .dmLive .dmSections button{padding-block:5px}
+}
+
+/* The landing page uses large counters. Combat values stay inline. */
+.dm .dmLive .dmTurns b{background:none;border:0;padding:0;border-radius:0;min-width:0;flex:none;text-align:inherit;font-variant-numeric:tabular-nums}
+.dm .dmLive .dmRound strong{font:700 16px/1.3 system-ui;min-width:0;letter-spacing:normal;text-align:left;text-transform:none}
+.dm .dmLive .dmRound span,.dm .dmLive .dmTurns small{font:600 12px/1.4 system-ui;letter-spacing:.02em;text-transform:none}
+.dm .dmLive .dmSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.dm .dmLive .dmSlots span{white-space:normal;line-height:1.35;padding:6px;min-width:0}
+.dm .dmLive .dmSlots b{white-space:nowrap}
+.dm .dmLive .dmTurns li button{grid-template-columns:28px minmax(0,1fr) auto;padding:7px;line-height:1.4}
+.dm .dmLive .dmTurns li b{text-align:center;white-space:nowrap}
+.dm .dmLive .dmTurns li small{white-space:nowrap}
+.dm .dmLive .dmTurns li span{overflow-wrap:anywhere}
+.dm .dmLive .dmTurns{padding:12px}
+.dm .dmLive .dmTurns h3{margin:4px 0 8px;font-size:19px}
+.dm .dmLive .dmTurns fieldset{margin:8px 0}
+.dm .dmLive .dmTurns fieldset button{font-size:13px;padding:8px 6px}
+.dm .dmLive .dmLastRoll strong{font:700 16px/1.3 system-ui;min-width:0}
+.dm .dmLive .partyReadout small{font:500 13px/1.4 system-ui;letter-spacing:normal}
+
+/* Keep the party visible below initiative during an encounter. */
+.dm .dmLive [data-work=group]:has(.dmTurns){display:flex;flex-direction:column}
+.dm .dmLive [data-work=group]:has(.dmTurns)>*{flex:none}
+.dm .dmLive [data-work=group]:has(.dmTurns) .dmShortcuts{order:5}
+.dm .dmLive [data-work=group]:has(.dmTurns) .liveSummary{padding:6px 12px}
+.dm .dmLive [data-work=group]:has(.dmTurns) .monitorBar{margin:0;padding:2px 10px}
+.dm .dmLive [data-work=group]:has(.dmTurns) .partyReadout>section{
+ display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:5px 0 1px;margin-top:2px
+}
+.dm .dmLive [data-work=group]:has(.dmTurns) .partyReadout>section>div{margin:0;gap:6px}
+.dm .dmLive [data-work=group]:has(.dmTurns) .partyReadout>section>div:nth-child(n+3),
+.dm .dmLive [data-work=group]:has(.dmTurns) progress{grid-column:1/-1}
+.dm .dmLive [data-work=group]:has(.dmTurns) progress{margin:3px 0;height:6px}
+.dm .dmLive [data-work=group]:has(.dmTurns) .partyReadout strong{min-width:0;text-align:left;font-size:15px}
+.dm .dmLive [data-work=group]:has(.dmTurns) .partyReadout>section>div:nth-child(2) small{display:none}
+.dm .dmLive .dmTurns ol{max-height:clamp(160px,18vh,260px);overflow:auto;scrollbar-width:thin}
+@media(max-width:760px){
+ .dm .dmLive:has(.dmTurns){grid-template-areas:"menu" "turn" "main" "detach" "rail" "tools"}
+ .dm .dmLive [data-work]:has(>.dmTurnHost .dmTurns){display:contents}
+ .dm .dmLive .dmTurnHost:has(.dmTurns){grid-area:turn;border-radius:12px;overflow:hidden}
+ .dm .dmLive [data-work]:has(.dmTurns)>.dmShortcuts{grid-area:tools}
+ .dm .dmLive [data-work]:has(.dmTurns)>.monitorBar{grid-area:detach}
+ .dm .dmLive [data-work]:has(.dmTurns)>.monitorBar+div{grid-area:rail}
+}
+
+
+@media(min-width:761px){
+ .dm .dmLive [data-work=group]:has(.dmTurns) .monitorBar{order:6}
+ .dm .dmLive section.dmTurns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);gap:0 6px}
+ .dm .dmLive .dmTurns>*{grid-column:1/-1}
+ .dm .dmLive .dmTurns .dmRound{grid-area:1/1;align-self:center;gap:4px}
+ .dm .dmLive .dmTurns h3{grid-area:1/2;margin:0;font-size:17px;overflow-wrap:anywhere;max-width:14ch}
+ .dm .dmLive .dmSlots{margin-top:8px}
+ .dm .dmLive .dmTurns li button{padding:5px 7px}
+ .dm .dmLive .dmTurns ol{max-height:clamp(138px,18vh,260px)}
+ .dm .dmLive [data-work=group]:has(.dmTurns) .dmShortcuts>strong{display:none}
+ .dm .dmLive [data-work=group]:has(.dmTurns) .dmShortcuts>div{margin:0}
+}
+
+@media(min-width:761px) and (max-height:900px){
+ .dm .dmLive [data-work=group]:has(.dmTurns) .dmShortcuts>div{grid-template-columns:repeat(4,1fr)}
+ .dm .dmLive [data-work=group]:has(.dmTurns) .dmShortcuts button{font-size:0;gap:0;min-height:34px}
+ .dm .dmLive [data-work=group]:has(.dmTurns) .dmShortcuts{padding:5px 12px}
+ .dm .dmLive section.dmTurns{padding:8px 12px}
+}
+
+/* Map controls stay separate from the artwork and token coordinates. */
+.dm .dmLive [data-work=map]{container-type:inline-size}
+.dm .dmLive [data-work=map] .mapPicker{padding:0 12px 12px;font-size:14px}
+.dm .dmLive .mapPicker>summary{margin:-32px 0 8px;width:fit-content;padding:6px 0}
+.dm .dmLive .mapPicker>strong{display:block;text-align:left;font:600 17px/1.35 system-ui;margin:6px 0;letter-spacing:normal}
+.dm .dmLive .mapPicker>p,.dm .dmLive .mapPicker>label{margin:5px 0;line-height:1.4}
+.dm .dmLive .mapPicker>button,.dm .dmLive .mapPicker>label select,.dm .dmLive .mapZoom button{font-size:14px;padding:7px 10px}
+.dm .dmLive .mapPicker>label select{max-width:65%}
+.dm .dmLive .mapPicker>.mapAdd{float:right}
+.dm .dmLive .mapPicker>.mapZoom{display:inline-flex!important;margin:4px 8px;vertical-align:middle}
+.dm .dmLive .mapPicker>.mapZoom+small{display:block;font:12px/1.4 system-ui;letter-spacing:normal;text-transform:none;margin-bottom:6px}
+.dm .dmLive .mapPicker>.mapFrame{max-height:clamp(245px,calc(100dvh - 422px),650px)!important;max-width:100%;background:#070d17}
+.dm .dmLive .mapPicker>ol{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:6px}
+.dm .dmLive .mapPicker>ol button{padding:6px 9px}
+@container (min-width:560px){
+ .dm .dmLive .mapPicker>p:first-of-type{display:inline-block;margin-right:12px}
+ .dm .dmLive .mapPicker>label{display:inline-block;width:auto;margin-right:10px}
+ .dm .dmLive .mapPicker>label select{max-width:195px}
+ .dm .dmLive .mapPicker>p:nth-of-type(2){display:inline-block}
+}
+.dm .dmLive .group:not(.liveSummary) .players{grid-template-columns:repeat(auto-fit,minmax(min(284px,100%),1fr));align-items:start;gap:10px;margin-top:8px}
+.dm .dmLive .group .pc{padding:12px;border:1px solid #264153;background:#0b1521}
+.dm .dmLive .group .pc>small{float:right;font:12px/1.5 system-ui;letter-spacing:normal;text-transform:none;max-width:48%;overflow-wrap:anywhere}
+.dm .dmLive .group .pc>h3,.dm .dmLive .group .pc>p{margin:0 0 5px}
+.dm .dmLive .group .pc>details>summary{margin:4px 0;font-size:13px}
+.dm .dmLive .group .pc>details[open]{border-top:1px solid #2c4b57;margin-top:8px}
+.dm .dmLive .group .pc .attributes{font-size:13px;gap:4px}
+.dm .dmLive .group .pc .health{margin:4px 0 6px}
+.dm .dmLive .group .pc .health span:last-child{font-size:14px}
+.dm .dmLive .party .person{overflow-wrap:anywhere}
+.dm .dmLive .party .person select{max-width:100%}
+.dm .dmLive .dicePanel .rollComposer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px}
+.dm .dmLive .dicePanel .rollComposer>label{display:grid;gap:5px;min-width:0;margin:0}
+.dm .dmLive .dicePanel .rollComposer>label:has([type=checkbox]){display:flex;align-self:center;gap:6px;flex-wrap:nowrap}
+.dm .dmLive .dicePanel .rollComposer>label :is(select,input:not([type=checkbox])){width:100%;margin:0;min-width:0}
+.dm .dmLive .dicePanel .rollComposer>:is(p,button){grid-column:1/-1}
+.dm .dmLive .dicePanel .rollComposer>button{margin:0}
+.dm .dmLive .dicePanel .rollComposer+p{color:#abc3cd;font-size:13px}
+@media(max-width:720px){
+ .dm .dmLive .dicePanel .rollComposer{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .dm .dmLive .mapPicker>.mapAdd{float:none}
+ .dm .dmLive .mapPicker>.mapZoom{margin-inline:0}
+}
+@media(max-width:360px){.dm .dmLive .dicePanel .rollComposer{grid-template-columns:1fr}}
+
+.dm .dmLive .mapPicker>label:has(input[type=checkbox]){display:inline-flex;gap:6px;align-items:center;width:auto;margin-right:12px}
+.dm .dmLive .mapPicker>label>input[type=checkbox]{margin:0}
+.dm .dmLive .mapPicker>p{margin-right:10px}
+.dm .dmLive .mapPicker>label select{margin-left:6px}
+.dm .dmLive .mapPicker>.mapZoom{display:flex!important;margin:6px 0}
+.dm .dmLive .mapPicker>.mapFrame{max-height:clamp(210px,calc(100dvh - 425px),650px)!important}
+@media(min-width:761px) and (max-width:1050px){
+ .dm .dmLive .mapPicker>.mapFrame{max-height:clamp(195px,calc(100dvh - 510px),510px)!important}
+}
+.dm .dmLive .group .pc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:5px;padding:10px}
+.dm .dmLive .group .pc>*{grid-column:1/-1;min-width:0}
+.dm .dmLive .group .pc>small{float:none;grid-area:1/2;max-width:100%;text-align:right}
+.dm .dmLive .group .pc>h3{grid-area:1/1}
+.dm .dmLive .group .pc>details:not([open]){grid-column:auto}
+.dm .dmLive .group .pc>details>summary{margin:0;padding:4px 0}
+.dm .dmLive .group .pc .attributes{margin-bottom:4px}
+.dm .dmLive .group .pc .health{width:100%}
+.dm .dmLive .group .pc:has(details[open],.health[aria-expanded=true]) {grid-column:1/-1}
+.dm .dmLive .group .pc:has(details[open])>details{grid-column:1/-1}
+.dm .dmLive .group .pc>details:not([open]){align-self:start}
+
+.dm .dmLive .group .pc>details>summary{padding-block:3px}
+.dm .dmLive .group:not(.liveSummary) .players{margin-top:5px}
+.dm .dmLive .mapPicker>ol:empty{display:none}
+.dm .dmLive .mapPicker>.mapFrame{margin-bottom:0}
+.dm .dmLive .mapPicker>ol{margin:6px 0 0}
+.dm .dmLive .group .pc>form label{width:auto;flex:1 1 190px}
+
+.dm .dmLive .mapTools{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.dm .dmLive .mapTools button,.dm .dmLive .mapOptions :is(button,input:not([type=checkbox]),select,textarea){
+ font:14px/1.35 system-ui;padding:7px 10px;max-width:100%;border-radius:8px
+}
+.dm .dmLive .mapTools button[aria-pressed=true]{color:#99ffea;background:#123d40;border-color:#51c6b3}
+.dm .dmLive .mapOptions{max-height:clamp(125px,22dvh,240px);overflow:auto;padding:10px;background:#101f2c;border:1px solid #2b535e;border-radius:10px;scrollbar-width:thin}
+.dm .dmLive .mapOptions strong{font:600 15px/1.4 system-ui;min-width:0;text-align:left;overflow-wrap:anywhere}
+.dm .dmLive .mapOptions small{font:13px/1.4 system-ui;text-transform:none;letter-spacing:normal}
+.dm .dmLive .mapOptions legend{font-weight:600;color:#81edda;padding:0 0 6px}
+.dm .dmLive .mapOptions label{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;width:auto;margin:4px 8px 4px 0}
+.dm .dmLive .mapOptions label input{margin:0;width:auto}
+.dm .dmLive .mapOptions button{margin:2px 5px 2px 0}
+.dm .dmLive .mapOptions [data-token-row]{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:6px 0;border-top:1px solid #274452}
+.dm .dmLive .mapOptions [data-token-row] strong{margin-right:auto}
+.dm .dmLive .mapOptions [data-token-row] label{font-size:13px}
+.dm .dmLive .mapPicker:has(.mapTools)>.mapFrame{max-height:clamp(190px,calc(100dvh - 483px),610px)!important}
+.dm .dmLive .mapPicker:has(.mapTools)>.mapZoom+small{display:none}
+.dm .dmLive .mapPicker:has(.mapTools)>p.warn{color:#ffcb81;font-size:13px}
+.dm .dmLive .mapPicker>.mapTools:has(+.mapOptions){margin-bottom:4px}
+@media(min-width:761px) and (max-width:1050px){
+ .dm .dmLive .mapPicker:has(.mapTools)>.mapFrame{max-height:clamp(180px,calc(100dvh - 585px),500px)!important}
+}
+
+/* DM tools: keep the current scene and frequent actions near the top. */
+.dm .soundboard.dmTool:popover-open{align-items:stretch;justify-content:flex-start;gap:8px;margin:auto;font:14px/1.45 system-ui}
+.dm .soundboard.dmTool strong,.dm .dmLive .journalPanel strong,.dm .dmLive .cast strong{font:600 16px/1.35 system-ui;color:#89edda;text-align:left;min-width:0;overflow-wrap:anywhere}
+.dm .soundboard.dmTool .filters{gap:7px;margin:0;justify-content:flex-start}
+.dm .soundboard.dmTool .filters strong{margin-right:auto}
+.dm .soundboard.dmTool .filters>select{flex:1;min-width:130px}
+.dm .soundboard.dmTool :is(label,summary,p){margin-block:5px;font-size:14px}
+.dm .soundboard.dmTool .filters>label{flex:1 1 124px;width:auto}
+.dm .soundboard.dmTool label input{margin:4px 0}
+.dm .soundboard.dmTool .mix-panel{padding-top:10px;border-top:1px solid #33565f;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px}
+.dm .soundboard.dmTool .mix-panel>:not(label){grid-column:1/-1}
+.dm .soundboard.dmTool .mix-panel select{margin-top:5px}
+.dm .soundboard.dmTool .dmDismiss{margin:0;align-self:flex-end}
+.dm .dmLive .cast{container-type:inline-size}
+.dm .dmLive .cast>fieldset>form{display:grid;grid-template-columns:1fr 1.6fr 1fr auto;align-items:center;gap:8px}
+.dm .dmLive .cast>fieldset>form>*{min-width:0;margin:0}
+.dm .dmLive .cast>fieldset>form label{display:flex;align-items:center;gap:6px}
+.dm .dmLive .cast>fieldset>form input{min-width:0;width:100%;margin:0}
+.dm .dmLive .castLayout{grid-template-columns:minmax(178px,32%) minmax(0,1fr);gap:14px}
+.dm .dmLive .castLayout>div:first-child{max-height:clamp(210px,calc(100dvh - 335px),700px);overflow:auto;scrollbar-width:thin;padding:3px}
+.dm .dmLive .castLayout>div:first-child>*{margin-bottom:6px}
+.dm .dmLive .castLayout:not(:has(h2)){grid-template-columns:1fr;gap:3px}
+.dm .dmLive .castLayout:not(:has(h2))>div:first-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+.dm .dmLive .castLayout>div:first-child button[aria-pressed=true]{color:#87ffea;background:#123d40;border:1px solid #51c6b3}
+.dm .dmLive .castLayout form :is(input,textarea,select){min-width:0;max-width:100%}
+.dm .dmLive .journalPanel .logFilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:center}
+.dm .dmLive .journalPanel .logFilters>*{margin:0;min-width:0}
+.dm .dmLive .journalPanel .logFilters details[open]{grid-column:1/-1}
+.dm .dmLive .journalPanel .logEntry{overflow-wrap:anywhere}
+.dm .dmLive .journalPanel .logEntry pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@container(max-width:540px){
+ .dm .dmLive .cast>fieldset>form{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dm .dmLive .castLayout{grid-template-columns:minmax(0,1fr)}
+ .dm .dmLive .castLayout:has(h2)>div:first-child{max-height:180px}
+}
+@media(max-width:600px){
+ .dm .soundboard.dmTool .mix-panel{grid-template-columns:minmax(0,1fr)}
+ .dm .dmLive .journalPanel .logFilters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dm .dmLive .journalPanel .logFilters>input[type=search]{grid-column:1/-1}
+}
+
+/* Session checks and decisions in the live DM workspace */
+.dm .dmLive :is(.readiness,.decisions) strong{font-weight:600;font-family:inherit;font-size:14px;line-height:1.35;letter-spacing:normal}
+.dm .dmLive .sessionChecks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:8px;margin:10px 0}
+.dm .dmLive .sessionChecks .checkRow{margin:0;min-width:0;padding:8px 10px;overflow-wrap:anywhere}
+.dm .dmLive .sessionChecks p{margin:3px 0}
+.dm .dmLive .readiness>button{margin:4px 6px 4px 0}
+.dm .dmLive .readiness>details:not([open]){margin:4px 0}
+.dm .dmLive .decisions fieldset{min-width:0;padding:0}
+.dm .dmLive .decisions .question{margin:8px 0;padding:10px;overflow-wrap:anywhere}
+.dm .dmLive .decisions :is(p,h3,h4,label){margin:6px 0}
+.dm .dmLive .decisions summary{padding:8px 0;cursor:pointer}
+.dm .dmLive .decisions button{margin:3px 6px 3px 0;padding:7px 10px}
+.dm .dmLive .decisions label:has(input[name=voter]){display:inline-flex;align-items:center;gap:6px;margin-right:12px}
+.dm .dmLive .decisions .voteLine{gap:8px;padding:6px 0}
+
+/* Sessions and game settings */
+.dm .dmLive [data-work="sessions"] article>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;padding:10px;background:#0b1521;border-radius:8px}
+.dm .dmLive [data-work="sessions"] article>.currentSession{border-left:3px solid #67f7df}
+.dm .dmLive [data-work="sessions"] h3{margin:0;flex:1 1 200px;overflow-wrap:anywhere}
+.dm .dmLive [data-work="sessions"] article>form,.dm .dmSettings:popover-open>details>form{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:12px 0}
+.dm .dmLive [data-work="sessions"] article>form>:is(input,label),.dm .dmSettings:popover-open>details>form>:is(input,label){flex:1 1 205px;min-width:0;margin:0}
+.dm .dmLive [data-work="sessions"] input,.dm .dmSettings:popover-open :is(input,select,textarea){min-width:0;max-width:100%;box-sizing:border-box}
+.dm .dmLive [data-work="sessions"] input[type=datetime-local]{color-scheme:dark;display:block;width:100%;margin:4px 0 0}
+.dm .dmSettings:popover-open{width:min(700px,94vw);box-sizing:border-box}
+.dm .dmSettings:popover-open details.collection{padding:0;margin:0;border:0;border-bottom:1px solid #284353;border-radius:0}
+.dm .dmSettings:popover-open>details,.dm .dmSettings:popover-open details.collection{margin:0;padding:0}
+.dm .dmSettings:popover-open>details>summary,.dm .dmSettings:popover-open .collection>summary{padding:13px 0;cursor:pointer}
+.dm .dmSettings:popover-open .collection .filters>*{min-width:0}
+
+.dm .gameSync[data-sync="offline"]{color:#ffca85;border:1px solid #bc7946;padding:3px 6px;border-radius:5px;white-space:nowrap}
+
+.dm .dmLive .dmTurns li button{grid-template-columns:24px minmax(0,1fr) auto auto;gap:4px 6px}
+.dm .dmLive .turnResources{display:flex;gap:3px}
+.dm .dmLive .turnResources [data-slot]{font:700 12px/18px system-ui;text-align:center;width:17px;border-radius:4px;background:#133c3b;color:#8ef4d9}
+.dm .dmLive .turnResources [data-used=true]{background:#442331;color:#ffadba;text-decoration:line-through 2px}
+.dm .dmLive .turnEffect{grid-column:1/-1;font:500 12px/1.4 system-ui;color:#d4def2;white-space:normal;text-align:left}
+
+.dm .dmLive [data-work=group]:has(.dmTurns) .partyReadout .partyEffect{display:none}
+@media(min-width:761px) and (max-height:900px){
+ .dm .dmLive .dmTurns li button{margin-top:2px;padding:3px 7px;row-gap:2px}
+}
+
+.dm .dmLive .dmTurns li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+.dm .dmLive .dmTurns li button:first-child{grid-template-columns:24px minmax(0,1fr) auto}
+.dm .dmLive .dmTurns li .quickHealth{display:block;color:#86f7df;text-align:center;border-color:#337970;min-width:52px}
+.dm .dmLive .dmTurns li .quickHealth:disabled{opacity:.8}
+.dm .dmLive .healthDialog{width:min(360px,92vw);box-sizing:border-box;margin:auto;padding:16px;border:1px solid #34716e;border-radius:12px;background:#0b1521;color:#e4effa}
+.dm .healthDialog::backdrop{background:#02060a99}
+.dm .dmLive .dmTurns .healthDialog h3{max-width:none;margin-bottom:12px}
+.dm .dmLive .healthDialog form{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.dm .dmLive .healthDialog label{flex:1 1 50%;min-width:0}
+.dm .dmLive .healthDialog input{display:block;width:100%;margin-top:5px;box-sizing:border-box}
+.dm .dmLive .healthDialog button[value=damage]{background:#ff9eaa;color:#22121a}
+
+.dm .combatPractice nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dm .combatPractice nav b{font:600 15px system-ui;color:#80f3da}
+.dm .practiceGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:12px}
+.dm .practiceGrid>section{min-width:0;background:#0b1521;padding:12px;border-radius:10px}
+.dm .unitStats{font:14px/1.45 system-ui;overflow-wrap:anywhere;margin:10px 0}
+.dm .unitStats p{margin:5px 0}
+.dm .combatPractice .dmTurns ol{max-height:none}
+.dm .healthDialog{max-height:85dvh;overflow:auto}
+
+.dm .battle .combatPractice{display:block;width:100%;min-width:0}
+.dm .battle .combatPractice nav b{background:none;border:0;padding:0;min-width:0}
+.dm .practiceStats{padding:12px;background:#0b1521;border-radius:10px}
+.dm .practiceStats h3{margin:0}
+.dm .combatPractice .dmTurns .dmRound{display:flex}
+.dm .battle .combatPractice .dmTurns ol{max-height:none}
+.dm .battle .practiceGrid{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+
+.dm .battle .practiceStats form,.dm .practiceActions{display:flex;align-items:end;gap:6px;flex-wrap:wrap}
+.dm .battle .practiceStats label{flex:1 1 74px;min-width:0;gap:4px}
+.dm .battle .practiceStats input[type=number]{width:100%;margin:0;box-sizing:border-box}
+.dm .battle .practiceStats button{padding:9px 10px;font-size:13px;flex:auto}
+.dm .battle .practiceStats [value=damage]{background:#ff9eaa;color:#22121a}
+.dm .battle .practiceStats button:disabled{opacity:.55}
+.dm .battle .practiceStats p{line-height:1.45}
+
+/* Isolated combat practice */
+.dm .dmLive[data-panel=combat]:has(.combatPractice)>[data-work=group]{display:none}
+@media(min-width:761px){
+ .dm .dmLive[data-panel=combat]:has(.combatPractice)>[data-work=combat]{grid-column-end:-1!important}
+}
+.dm .battle .combatPractice .practiceGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,32%);grid-template-areas:"terrain turns" "stats turns";gap:10px}
+.dm .practiceField{grid-area:terrain;min-width:0}
+.dm .practiceField p{font-size:12px;line-height:1.4;margin:5px 0;color:#a8c6ce}
+.dm .practiceGrid .dmTurns{grid-area:turns;align-self:start}
+.dm .practiceGrid .practiceStats{grid-area:stats;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;align-items:center}
+.dm .practiceGrid .practiceStats :is(p,h3,.unitStats){margin:0}
+.dm .practiceGrid .practiceStats form{grid-area:1/2/3/3}
+.dm .practiceGrid .practiceStats .practiceActions{grid-column:2}
+.dm .practiceMat{container-type:size;display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;overflow:hidden;border:1px solid #29515c;border-radius:10px;height:clamp(220px,calc(100dvh - 535px),510px);background-color:#081725;background-image:linear-gradient(#193345 1px,transparent 1px),linear-gradient(90deg,#193345 1px,transparent 1px);background-size:32px 32px}
+.dm .practiceTerrain{position:relative;isolation:isolate;height:100%;max-width:100%;min-width:0;min-height:0}
+.dm .practiceTerrain:not([style*="aspect-ratio"]){width:100%}
+.dm .practiceTerrain img{position:absolute;inset:0;display:block;pointer-events:none;user-select:none}
+.dm .dmLive .battle .practiceTerrain button.practiceToken{border-radius:50%!important;padding:0!important;display:grid;place-items:center;text-align:center}
+.dm .battle .practiceTerrain button.practiceToken[data-turn=true]{box-shadow:0 0 0 3px #ffc663}
+.dm .battle .practiceTerrain button.practiceToken:focus-visible{outline:2px solid white;outline-offset:5px}
+.dm .battle .practiceTerrain .practiceToken{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;min-width:0;min-height:0;margin:0;padding:0;border-radius:50%;border:2px solid #65f8e4;color:white;background:#093f48;font:bold 14px system-ui;cursor:grab;touch-action:none;user-select:none;overflow:visible}
+.dm .battle .practiceTerrain .practiceToken[data-enemy=true]{background:#60223a;border-color:#ff8fab}
+.dm .battle .practiceTerrain .practiceToken[data-turn=true]{box-shadow:0 0 0 3px #ffc663}
+.dm .battle .practiceTerrain .practiceToken[aria-pressed=true]{z-index:2;outline:2px dashed white;outline-offset:4px}
+.dm .practiceToken span{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);font:700 11px/15px system-ui;background:#061224ed;border-radius:4px;color:white;padding:0 4px}
+@container(max-width:740px){
+ .dm .battle .combatPractice .practiceGrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"terrain" "stats" "turns"}
+ .dm .practiceGrid .practiceStats{display:block}
+ .dm .practiceGrid .practiceStats p{margin:6px 0}
+}
+
+.dm .battle .practiceAttack{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:6px 0 10px;font-size:14px}
+.dm .battle .practiceAttack button{padding:7px 12px}
+.dm .battle .practiceAttack output{flex:1 1 235px;color:#99eade;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.dm .battle .practiceAttack button:disabled{opacity:.55}
+
+.dm .practiceTerrain .practiceAim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#ffd376;filter:drop-shadow(0 1px 2px #000)}
+.dm .battle .practiceTerrain button.practiceToken[data-target=true]{outline:2px dashed #ff96ac;outline-offset:5px;box-shadow:0 0 0 5px #411324a6}
+.dm .practiceTerrain .practiceImpact{position:absolute;pointer-events:none;z-index:4;transform:translateX(-50%);white-space:nowrap;background:#130f1cf5;border:1px solid currentColor;border-radius:6px;box-shadow:0 3px 10px #000b;padding:4px 8px;font:700 13px/1.25 system-ui}
+.dm .practiceTerrain [data-tone=hit]{color:#ff99ad}
+.dm .practiceTerrain [data-tone=critical]{color:#ffdb78}
+.dm .practiceTerrain [data-tone=miss]{color:#cfdefa}
+@media(prefers-reduced-motion:no-preference){
+ .dm .practiceImpact{animation:practiceImpactRise 2.4s ease-out both}
+ @keyframes practiceImpactRise{0%{opacity:0;translate:0 5px}10%,82%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -6px}}
+}
+
+.dm .practiceTerrain .practiceReach{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:#55fbd415;stroke:#80ffe4}
+.dm .practiceReach>*{vector-effect:non-scaling-stroke;stroke-width:1.5;stroke-dasharray:4 3}
+.dm .practiceTerrain [data-tone=far],.dm .practiceDistance[data-inside=false]{color:#ffac98}
+.dm .practiceDistance[data-inside=true]{color:#76f6d8}
+.dm .battle .practiceAttack select{width:auto;margin:0;padding:6px 8px}
+
+.dm .practiceMovement{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:13px}
+.dm .dmLive .practiceMovement strong{font:600 13px system-ui;letter-spacing:normal;color:#74e9d8}
+.dm .battle .practiceMovement button{padding:5px 9px;font-size:13px}
+.dm .battle .practiceTerrain button.practiceToken[data-turn=false]{cursor:pointer}
+
+.dm .practiceTerrain .practiceReach[data-moving=true]{stroke:#ffcf74;fill:#ffcf7426}
+.dm .battle .practiceTerrain button.practiceToken[data-invalid=true]{border-color:#ff8192;background:#841e38;box-shadow:0 0 0 3px #ff8192}
+
+.dm .dmTurns .practiceTactics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px}
+.dm .dmTurns .practiceTactics button{padding:6px 2px;white-space:normal}
+.dm .dmTurns .practiceTactics button[aria-pressed=true]{opacity:1;color:#71fada;background:#12443f}
+.dm .dmLive .dmTurns .practiceTactics small{display:block;font:11px/1.3 system-ui;letter-spacing:0}
+.dm .practiceToken em{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#102337;color:#ffdd91;border-radius:4px;padding:1px 4px;font:700 11px/14px system-ui}

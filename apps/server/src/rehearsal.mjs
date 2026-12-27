@@ -2,6 +2,9 @@ import {randomBytes,randomInt} from 'node:crypto'
 
 // Registered only on a fresh rehearsal server, before it begins listening.
 export function rehearsal(app,host){
+  const preview=host==='127.0.0.1'&&process.argv.includes('--sheet-preview')
+  const docCombat=preview&&process.env.DND_DOC_COMBAT==='1'
+  const characters=preview&&!docCombat?['DOC','HEX','RIOT','REX-09']:['DOC','HEX']
   const seats=new Map(),tokens=new Set()
   const attempts=new Map()
   let preparing=true
@@ -14,6 +17,8 @@ export function rehearsal(app,host){
     if(req.url.startsWith('/api/')&&!tokens.has(req.headers.authorization))
       return reply.code(401).send()
   })
+  const links={}
+  if(preview)for(const id of characters)app.get('/sheet/'+id,async(req,reply)=>reply.header('Cache-Control','no-store').redirect(links[id]))
   app.get('/seat/:code',async(req,reply)=>{
     reply.header('Cache-Control','no-store').header('Referrer-Policy','no-referrer')
     const code=req.params.code
@@ -37,7 +42,7 @@ export function rehearsal(app,host){
       sessionStorage.removeItem('waitingRoom')
       const room=${JSON.stringify(seat.room)}
       if(room)sessionStorage.waitingRoom=JSON.stringify(room)
-      location.replace('/?dm')
+      location.replace(${JSON.stringify(preview&&code===links.DOC.slice(6)?(docCombat?'/?dm#doc-combat':'/?dm#doc-sheet'):'/?dm')})
     </script>`)
   })
   return async (renewSeat,showCodes=()=>{})=>{
@@ -50,7 +55,7 @@ export function rehearsal(app,host){
     }
     const register=username=>call('POST','/register',null,{username,password:randomBytes(18).toString('hex')})
     const dm=await register('TrialDM')
-    const {game}=await call('POST','/games',dm.token,{title:'Neon Saints · Wi-Fi proba',roster:'neon-saints'})
+    const {game}=await call('POST','/games',dm.token,{title:preview?'Neon Saints':'Neon Saints · Wi-Fi proba',roster:'neon-saints'})
     const api=(method,path,data)=>call(method,'/games/'+game+path,dm.token,data)
     function seat({id,token},room=null){
       const code=randomBytes(room?6:16).toString('hex')
@@ -58,9 +63,9 @@ export function rehearsal(app,host){
       tokens.add('Bearer '+token)
       return '/seat/'+code
     }
-    const links={DM:seat(dm)}
+    links.DM=seat(dm)
     const codes={}
-    for(const character of ['DOC','HEX']){
+    for(const character of characters){
       const player=await register(character)
       await api('PUT','/members/'+player.id,{role:'player'})
       await api('PUT','/characters/'+character+'/owner',{target:player.id})
@@ -73,18 +78,23 @@ export function rehearsal(app,host){
     const {session}=await api('POST','/sessions',{title:'Proba'})
     await api('PATCH','/sessions/'+session,{action:'start'})
     await api('POST','/story',{action:'followSceneMap',enabled:true,version:(await api('GET','/story')).version,actionId:crypto.randomUUID()})
+    if(docCombat){
+      const {map}=await call('GET','/games/'+game+'/maps?current=1',seats.get(links.DOC.slice(6)).token)
+      const token=map?.tokens.find(t=>t.character==='DOC'&&t.controlled)
+      if(token)await api('POST','/maps/'+map.id,{...token,action:'token',version:map.version,policy:'free',actionId:crypto.randomUUID()})
+    }
     const audio=await api('GET','/audio')
-    if(audio.mixes.some(m=>m.id==='mix-ns-start'))
+    if(!preview&&audio.mixes.some(m=>m.id==='mix-ns-start'))
       await api('POST','/audio',{action:'play',mode:'online',version:audio.version,mix:'mix-ns-start'})
     const recovery=process.env.DND_QA_DEATH==='recovery'
     const deadTest=process.env.DND_QA_DEATH==='dead'
     const deathTest=deadTest||recovery||process.env.DND_QA_DEATH==='1'
-    if(deathTest||process.env.DND_QA_RESISTANCE==='1'){
+    if(docCombat||deathTest||process.env.DND_QA_RESISTANCE==='1'){
       const {version}=await api('GET','/combat')
       const ready=await api('POST','/combat',{action:'prepare',version,actionId:crypto.randomUUID(),
-        title:deathTest?'QA 09-F.105':'QA 09-F.97',participants:[
+        title:docCombat?'DOC · Proba borbe':deathTest?'QA 09-F.105':'QA 09-F.97',participants:[
           {id:'HEX',initiative:18,show:['name']},
-          {id:'DOC',initiative:10,show:deadTest?['name','life']:['name'],resist:['fire']}
+          {id:'DOC',initiative:docCombat?20:10,show:deadTest?['name','life']:['name'],resist:docCombat?[]:['fire']}
         ]})
       let state=await api('POST','/combat',{action:'start',version:ready.version,confirm:true,actionId:crypto.randomUUID()})
       if(deathTest){

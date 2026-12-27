@@ -12,3 +12,14 @@ export function EffectLabel({effect:e}){
     ?(lang==='hr'?'· preostalo: ':'· time left: ')+time
     :t('· preostalo poteza:')+' '+e.turns}</>
 }
+
+export function EffectSummary({effect:e,manual}){
+  const {t:tr}=useLanguage()
+  return <>
+      <EffectLabel effect={e}/>
+      {!!e.ac&&<> · AC {e.ac>0?'+':''}{e.ac}</>}
+      {!!e.speed&&<> · {tr('Brzina')} {e.speed>0?'+':''}{e.speed}</>}
+      {e.block&&<> · {tr('Blokira akcije')}</>}
+      {manual&&<> · {tr('Ručno')}</>}
+  </>
+}

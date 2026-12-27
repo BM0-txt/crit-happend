@@ -1,3 +1,4 @@
+import {StatusItem} from './StatusBar.jsx'
 import {useLanguage} from '../language.jsx'
 import {Audience} from './Listener.jsx'
 import Mixes from './Mixes.jsx'
@@ -110,6 +111,8 @@ function SceneEffect({base,file,levels}){
 
 export default function Soundboard({sessionId,story,base,assets,closePreview,covered}){
   const {t:tr}=useLanguage()
+ const {lang}=useLanguage()
+ const previousMusic=useRef(100)
  const [editing,edit]=useState(false)
  const files=assets.filter(x=>x.kind==='audio').sort((a,b)=>a.name.localeCompare(b.name,'hr'))
  const [selected,pick]=useState(''),[tracks,set]=useState([]),[epoch,reset]=useState(0)
@@ -117,7 +120,21 @@ export default function Soundboard({sessionId,story,base,assets,closePreview,cov
  const [levels,adjust]=useState({master:80,music:100,ambience:100,effects:100,voice:100})
  const choice=files.find(x=>x.asset===selected)||files[0]
  const cues=files.filter(f=>f.links?.some(l=>l.type==='scene'&&l.target===story.current))
- return <section className="collection soundboard">
+ return <section className="collection soundboard" tabIndex={-1}>
+  <StatusItem><div className="dmMusic">
+    <button className="alt" aria-pressed={levels.music===0}
+      aria-label={lang==='en'?'Mute local music':'Utišaj lokalnu glazbu'}
+      onClick={()=>{
+        if(levels.music)previousMusic.current=levels.music
+        adjust({...levels,music:levels.music?0:previousMusic.current})
+      }}>♫ {levels.music}%</button>
+    <input type="range" min="0" max="100" aria-label={lang==='en'?'Local music volume':'Glasnoća lokalne glazbe'}
+      value={levels.music} onChange={e=>{
+        const music=Number(e.target.value)
+        if(music)previousMusic.current=music
+        adjust({...levels,music})
+      }}/>
+  </div></StatusItem>
   {!!cues.length&&<div className="filters"><strong>{tr("Efekti scene · ovaj uređaj")}</strong>
     {cues.map(f=><SceneEffect key={[base,story.current,f.asset,f.revision,epoch].join('/')} base={base} file={f} levels={levels}/>)}
   </div>}

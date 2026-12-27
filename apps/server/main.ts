@@ -40,12 +40,13 @@ const renewSeat=app&&registerAccounts(app,db,trial?undefined:process.env.DND_SET
 const server=app?.server || createServer()
 const files:Record<string,string>={'/':'apps/web/preview.html','/ui.js':'apps/web/src/ui.js','/ui.css':'apps/web/src/ui.css','/labels.js':'packages/i18n/ui.js'}
 function file(url:string){
- if(full) return url==='/'?join(built,'index.html'):/^\/assets\/[\w.-]+\.(js|css)$/.test(url)?join(built,url):null
+ if(full) return url==='/'?join(built,'index.html'):/^\/assets\/[\w.-]+\.(js|css|png)$/.test(url)?join(built,url):null
  return Object.hasOwn(files,url)?join(root,files[url]):null
 }
 function serve(url:string,res:any){
  const path=file(url==='/?dm'?'/':url)
  if(!path || !existsSync(path))return res.writeHead(404).end()
+ if(path.endsWith('.png'))return res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'private, max-age=86400'}).end(readFileSync(path))
  const mime=path.endsWith('.html')?'text/html':path.endsWith('.css')?'text/css':'text/javascript'
  const content=trial&&mime==='text/html'?readFileSync(path,'utf8').replace('<html ','<html data-trial="1" '):readFileSync(path)
  res.writeHead(200,{'Content-Type':mime+'; charset=utf-8','Cache-Control':'no-store'}).end(content)
@@ -138,6 +139,16 @@ const ready=()=>{
      db.close()
      rmSync(dir,{recursive:true,force:true})
    })
+   if(host==='127.0.0.1'&&process.argv.includes('--sheet-preview')){
+     const requested=process.env.DND_PREVIEW_CHARACTER
+     const character=process.env.DND_DOC_COMBAT!=='1'&&requested&&['HEX','RIOT','REX-09'].includes(requested)?requested:'DOC'
+     const sheetUrl=url+'/sheet/'+character
+     console.log(character+' - otvori u pregledniku: '+sheetUrl)
+     console.log('Ostavi ovaj prozor otvoren tijekom pregleda. Ctrl+C za kraj.')
+     setTimeout(()=>process.exit(0),7200000).unref()
+     if(process.argv.includes('--open'))require('node:child_process').spawn('explorer.exe',[sheetUrl],{windowsHide:true}).on('error',()=>console.error('Otvori poveznicu iznad.'))
+     return
+   }
    console.log('Privremena HTTP proba na privatnoj mrezi. Ctrl+C za kraj. Linkovi vrijede najvise dva sata.')
    console.log('DM '+url+links.DM)
    console.log('\nMOBITELI - otvori '+url+'/')

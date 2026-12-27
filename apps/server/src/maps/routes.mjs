@@ -68,7 +68,7 @@ export function mapRoutes(api,db,ctx){
      })
      const objects=Object.entries(m.objects).filter(([,o])=>dm||(!o.hidden&&o.layer!=='dm'&&layer(o.layer)&&clear(o)))
        .map(([k,o])=>({id:k,...at(o),title:o.title,description:o.description,state:o.state,layer:o.layer,
-         link:dm?o.link:undefined,canTravel:!!o.link}))
+         blocked:o.blocked||undefined,link:dm?o.link:undefined,canTravel:!!o.link}))
      const layers=Object.fromEntries(Object.entries(m.layers).filter(([k])=>dm||k!=='dm'))
      const shared=row.asset&&one(`SELECT 1 FROM game_assets g WHERE g.game_id=? AND g.asset=? AND
        (audience='all' OR (audience='selected' AND EXISTS(SELECT 1 FROM asset_readers WHERE game_id=g.game_id AND asset=g.asset AND reader=?)))`,game,row.asset,user)

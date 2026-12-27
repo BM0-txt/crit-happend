@@ -1,3 +1,4 @@
+import {createPortal} from 'react-dom'
 import {useLanguage} from '../language.jsx'
 import Soundboard from './Soundboard.jsx'
 import React,{useEffect,useState} from 'react'
@@ -22,7 +23,7 @@ function Preview({base,item,close}){
     item.kind==='audio'?<audio controls autoPlay src={url} onError={()=>fail(true)}/>:<img src={url} alt={item.name} onError={()=>fail(true)}/>}
  </div>
 }
-export default function Collection({sessionId,story,base,assets,refresh,covered}){
+export default function Collection({libraryHost,sessionId,story,base,assets,refresh,covered}){
   const {t:tr}=useLanguage()
  const [open,toggle]=useState(false),[entries,set]=useState(null),[error,warn]=useState('')
  const [query,search]=useState(''),[category,filter]=useState(''),[stars,only]=useState(false)
@@ -49,8 +50,15 @@ export default function Collection({sessionId,story,base,assets,refresh,covered}
  const matches=rows.filter(x=>(!stars||x.favorite)&&(!category||x.categories.includes(category))&&
    [x.name,x.folder,...x.tags].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
  const item=matches.find(x=>x.id===selected)
+ useEffect(()=>{
+   const settings=libraryHost?.closest('.dmSettings')
+   if(!settings)return
+   const stopPreview=e=>{if(e.target===settings&&e.newState==='closed')select(null)}
+   settings.addEventListener('beforetoggle',stopPreview)
+   return ()=>settings.removeEventListener('beforetoggle',stopPreview)
+ },[libraryHost])
  useEffect(()=>{if(covered||!item)select(null)},[covered,item])
- return <><Soundboard sessionId={sessionId} story={story} covered={covered} base={base} assets={assets} closePreview={()=>select(null)}/><details className="collection" onToggle={e=>{if(e.target===e.currentTarget){toggle(e.target.open);select(null)}}}>
+ return <><Soundboard sessionId={sessionId} story={story} covered={covered} base={base} assets={assets} closePreview={()=>select(null)}/>{libraryHost&&createPortal(<details className="collection" onToggle={e=>{if(e.target===e.currentTarget){toggle(e.target.open);select(null)}}}>
   <summary>{tr("Materijali igre ·")} {assets.length}</summary>
   <AudioImport base={base} refresh={refresh}/>
   <div className="filters">
@@ -68,5 +76,5 @@ export default function Collection({sessionId,story,base,assets,refresh,covered}
    <button disabled={saving} aria-label={(tr("Favorit")+" ")+r.name} aria-pressed={!!r.favorite} className="alt" onClick={()=>star(r)}>{r.favorite?'★':'☆'}</button>
    <button className="alt" aria-pressed={selected===r.id} onClick={()=>select(r.id)}>{r.name}<small>{r.folder} · {(r.bytes/1024).toFixed(0)} KB</small></button>
   </div>)}</div>
- </details></>
+ </details>,libraryHost)}</>
 }

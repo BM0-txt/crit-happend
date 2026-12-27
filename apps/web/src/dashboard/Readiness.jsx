@@ -39,11 +39,13 @@ export default function Readiness({board,update}){
     {error?<p role="alert">{tr("Provjera nije uspjela. Provjeri vezu i pristup igri.")}</p>:!report?<p>{tr("Provjeravam podatke…")}</p>:<>
       <p role="status">{count?(tr("Za provjeru ·")+" ")+count:tr("Nema upozorenja u provjerenim stavkama.")}</p>
       <small>{tr("Baza dostupna ·")} {report.time} {tr("· osvježavanje svake minute")}</small>
-      {report.checks.map(c=><div key={c.id} data-check={c.id} className={'checkRow '+c.status}>
+      <div className="sessionChecks">
+      {[...report.checks].sort((a,b)=>Number(b.status==='warn')-Number(a.status==='warn')).map(c=><div key={c.id} data-check={c.id} className={'checkRow '+c.status}>
         <strong>{c.label}</strong> · {({ok:'U redu',warn:tr("Provjeri"),info:tr("Napomena")})[c.status]}
         <p>{c.detail}</p>
         {c.panel&&c.status!=='ok'&&<button className="alt" onClick={()=>open(c.panel)}>{tr("Otvori panel ·")} {c.label}</button>}
       </div>)}
+      </div>
       <small>{tr("Provjera ne pokreće igru i ne blokira početak. Ne provjerava sadržaj cijele priče ni reprodukciju datoteka.")}</small>
     </>}
   </article>

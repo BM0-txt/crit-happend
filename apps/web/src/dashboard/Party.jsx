@@ -1,3 +1,4 @@
+import {StatusItem} from './StatusBar.jsx'
 import {EffectLabel} from './EffectLabel.jsx'
 import {useLanguage} from '../language.jsx'
 import {Listener} from './Listener.jsx'
@@ -29,7 +30,7 @@ function PublicCombat({fight}){
   </div>
 }
 import {PlayerMap} from './PlayerMap.jsx'
-export function WaitingRoom({room,leave,userId,audioLive}){
+export function WaitingRoom({room,leave,userId,audioLive,setDocMode,docMode}){
   const {t}=useLanguage()
   const [data,error,reloadBattle]=usePoll(async()=>{
     const result=room.state==='pending'?await api('/join/'+room.request):room
@@ -39,23 +40,28 @@ export function WaitingRoom({room,leave,userId,audioLive}){
     if(presence.status&&presence.role!=='dm')presence.fight=await api(base+'/combat')
     return presence
   },room.game,5000,true)
-  return <article>
+  const map=data?.status==='active'&&data.role!=='dm'?<PlayerMap embedded={docMode} key={'PlayerMap:'+room.game} base={'/games/'+room.game}/>:null
+  const dice=data?.status?<Dice compact={docMode} key={'Dice:'+room.game} base={'/games/'+room.game} disconnected={!!error}/>:null
+  const Session=docMode?'div':React.Fragment
+  return <article className={docMode?'docRoom':undefined}>
+    <Session {...(docMode?{className:'docSession'}:{})}>
     <small>{t('Čekaonica')}</small>
     <h2>{data?.title||'Neon Saints'}</h2>
     <p>{error?t('Provjeri vezu ili pristup igri.'):!data?t('Provjera…'):data.state==='rejected'?t('Zahtjev je odbijen.'):data.state==='pending'?t('Čeka se odobrenje DM-a.'):t(sessions[data.status])||t('Čeka se početak sesije.')}</p>
-    {data?.role&&<Listener key={room.game} base={"/games/"+room.game} audioLive={audioLive}/>}
-    {data?.role&&<Sheets userId={userId} battle={{fight:data.fight,active:data.status==='active',reload:reloadBattle}} key={room.game} base={'/games/'+room.game}/>}
+    {data?.role&&<Listener key={'Listener:'+room.game} base={"/games/"+room.game} audioLive={audioLive}/>}
+    </Session>
+    {data?.role&&<Sheets dice={dice} playerMap={map} setDocMode={setDocMode} userId={userId} battle={{fight:data.fight,active:data.status==='active',reload:reloadBattle}} key={'Sheets:'+room.game} base={'/games/'+room.game}/>}
     {data?.role&&<Polls base={'/games/'+room.game}/>}
     <PublicCombat fight={data?.fight}/>
-    {data?.status==='active'&&data.role!=='dm'&&<PlayerMap key={room.game} base={'/games/'+room.game}/>}
-    {data?.status&&<Dice key={room.game} base={'/games/'+room.game} disconnected={!!error}/> }
-    {data?.status==='active'&&<Screen key={room.game} base={'/games/'+room.game}/>}
+    {!docMode&&map}
+    {!docMode&&dice}
+    {data?.status==='active'&&<Screen key={'Screen:'+room.game} base={'/games/'+room.game}/>}
     {data?.role&&<Journal base={'/games/'+room.game}/>}
     <button onClick={leave}>{t('Natrag na igre')}</button>
   </article>
 }
-export function Party({base,live,reload,expired,revision=0}){
-  const {t:tr}=useLanguage()
+export function Party({base,live,reload,expired,revision=0,showPlayers}){
+  const {t:tr,lang}=useLanguage()
   const [invite,setInvite]=useState(null)
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
@@ -75,9 +81,19 @@ export function Party({base,live,reload,expired,revision=0}){
       else setError(e===409?"Stanje se promijenilo ili je pozivnica istekla.":"Radnja nije potvrđena. Provjeri stanje i ovlasti.")
     }finally{setBusy(false);refresh()}
   }
-  if(!data)return <article>{failure?tr("Veza s grupom prekinuta. Pokušavam ponovno…"):tr("Provjeravam grupu…")}</article>
+  if(!data)return <article>
+    {showPlayers&&<StatusItem><button className="alt dmOnline" onClick={showPlayers}>
+      <span data-state={failure?'error':'idle'}>●</span> {lang==='en'?'Players':'Igrači'} {failure?'—':'…'}
+    </button></StatusItem>}
+    {failure?tr("Veza s grupom prekinuta. Pokušavam ponovno…"):tr("Provjeravam grupu…")}</article>
   const mismatch=data.session!==(live?.id??null)||data.status!==(live?.status??null)
+  const players=data.members.filter(m=>m.role==='player'||m.role==='guest')
+  const recent=players.filter(m=>m.recent).length
   return <article className="party">
+    {showPlayers&&<StatusItem><button className="alt dmOnline" onClick={showPlayers}
+      title={lang==='en'?'Players and guests with a signal in the last 30 seconds':'Igrači i gosti sa signalom u zadnjih 30 sekundi'}>
+      <span data-state={failure?'error':recent?'ok':'idle'}>●</span> {lang==='en'?'Players':'Igrači'} {failure?'—':recent+'/'+players.length}
+    </button></StatusItem>}
     <small>{tr("Grupa ·")} {data.members.length} {tr("/ Zahtjevi ·")} {data.pending.length}</small>
     {error&&<p role="alert">{tr(error)}</p>}
     {mismatch&&<p>{tr("Sesija je promijenjena.")} <button onClick={reload}>{tr("Učitaj promjene")}</button></p>}

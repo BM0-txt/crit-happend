@@ -3,10 +3,16 @@ import {searchKey} from './inventorySearch.js'
 
 // Use only the visible name, never hidden item properties.
 const shapes=[
+  [/^glava$/, 'M4 20V15a12 12 0 0124 0v5H4z M7 20v7h5v-7m8 0v7h5v-7M16 4v9'],
+  [/^obuca$/, 'M7 4h11v12l9 5v6H5v-8l2-4z M6 23h21'],
+  [/^prsten$/, 'M11 9l-3-5h16l-3 5 M16 9a10 10 0 100 20 10 10 0 100-20'],
+  [/^amulet$/, 'M4 3l12 15L28 3M16 17l6 6-6 6-6-6z'],
+  [/^oruzje$/, 'M7 25L24 5l4-1-1 6L10 26M5 18l10 10'],
+
   [/oklop|jakna/, 'M11 5l5 5 5-5 7 4 2 9-6 2-1-5v13H9V15l-1 5-6-2 2-9z M12 14l4 3 4-3m-8 6 4 3 4-3'],
   [/stit/, 'M16 3 28 8v7q0 8-12 14Q4 23 4 15V8z M16 8v15 M10 14h12'],
   [/buzdovan/, 'M5 25 17 13l3 3L8 28z M12 10l5-1 1-5 4 3 5-2-1 5 3 4-5 1-1 5-5-4z'],
-  [/samostrel/, 'M16 3v26 M13 7l3-4 3 4 M3 17Q16 3 29 17L16 25z M12 27h8'],
+  [/samostrel|dalekometno/, 'M16 3v26 M13 7l3-4 3 4 M3 17Q16 3 29 17L16 25z M12 27h8'],
   [/ruksak/, 'M12 8V4h8v4 M6 13q0-5 5-5h10q5 0 5 5v15H6z M6 21h20 M16 11v7 M12.5 14.5h7 M10 24h4'],
   [/knjiga/, 'M3 7q7-3 13 2 6-5 13-2v18q-7-3-13 2-6-5-13-2z M16 9v18 M7 12l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1'],
   [/rukavica/, 'M10 28v-4L4 14l3-2 4 5V6h4v8-11h4v11-9h4v10-6h4v11l-4 5v3z M11 24h12'],

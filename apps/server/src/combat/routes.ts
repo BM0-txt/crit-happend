@@ -1,3 +1,4 @@
+import {docSave,isSaint} from '../../../../packages/shared/docSave.js'
 import {visibility} from '../characters/sheet.ts'
 import {spellRule} from '../../../../packages/shared/spells.js'
 import type {FastifyInstance,FastifyRequest} from 'fastify'
@@ -313,8 +314,12 @@ export function combatRoutes(api:FastifyInstance,db:DatabaseSync,ctx:Context){
      const {values,r,sheet}=data(character)
      if(!dm&&visibility(sheet,b.stat?'stats':'skills')==='dm')fail(403)
      if(b.characterVersion!==r.version)fail(409)
-     const modifier=b.stat?Math.floor((num(obj(values.stats)[key(b.stat)],0,1000)-10)/2):
+     let modifier=b.stat?Math.floor((num(obj(values.stats)[key(b.stat)],0,1000)-10)/2):
        num(obj(values.skills)[typeof b.skill==='string'&&Object.hasOwn(obj(values.skills),b.skill)?b.skill:fail()],-1000,1000)
+     if(isSaint(character)&&b.stat&&b.rollKind==='save'){
+       if(!dm&&visibility(sheet,'proficiencies')==='dm')fail(403)
+       modifier=docSave(sheet.proficiencies,key(b.stat),modifier)
+     }
      return 'd20'+(modifier<0?'':'+')+modifier
    }
    function label(){

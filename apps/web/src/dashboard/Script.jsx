@@ -1,13 +1,44 @@
+import {StatusItem} from './StatusBar.jsx'
 import {useLanguage} from '../language.jsx'
 import {SceneKit} from '../campaign/Materials.jsx'
 import React,{useEffect,useRef,useState} from 'react'
 import {api} from './api.js'
 import {Navigator,History} from './Navigator.jsx'
 
-function Reader({text,storage}){
+function useChecklist(key){
+  const [tasks,set]=useState(()=>{
+    try{
+      const data=JSON.parse(localStorage.getItem(key))
+      if(Array.isArray(data)&&data.every(t=>typeof t?.text==='string'&&typeof t.done==='boolean'))return data
+    }catch{}
+    return []
+  })
+  const [failed,warn]=useState(false)
+  function change(next){
+    set(next)
+    try{localStorage.setItem(key,JSON.stringify(next));warn(false)}catch{warn(true)}
+  }
+  return [tasks,change,failed]
+}
+
+function Reader({text,storage,active=true,modern,sizeKey}){
+  useEffect(()=>{if(!active)play(false)},[active])
   const {t:tr}=useLanguage()
   const box=useRef(null)
-  const [speed,setSpeed]=useState(28),[size,setSize]=useState(24),[playing,play]=useState(false)
+  const [speed,setSpeed]=useState(28),[classicSize,setClassicSize]=useState(24),[playing,play]=useState(false)
+  const [readingSize,setReadingSize]=useState(()=>{
+    try{
+      const px=Number(localStorage.getItem(sizeKey))
+      if(Number.isInteger(px)&&px>=13&&px<=42)return px
+    }catch{}
+    return 16
+  })
+  const size=modern?readingSize:classicSize
+  function setSize(px){
+    if(!modern)return setClassicSize(px)
+    setReadingSize(px)
+    try{localStorage.setItem(sizeKey,String(px))}catch{}
+  }
   useEffect(()=>{
     const el=box.current
     if(!el)return
@@ -19,13 +50,20 @@ function Reader({text,storage}){
   useEffect(()=>{
     if(!playing)return
     const el=box.current
+    const pauseForTool=e=>{
+      if(e.newState==='open'&&e.target.matches('.dmTool'))play(false)
+    }
+    document.addEventListener('beforetoggle',pauseForTool,true)
     let pos=el.scrollTop
     const timer=setInterval(()=>{
       pos+=speed/25
       el.scrollTop=pos
       if(el.scrollTop+el.clientHeight>=el.scrollHeight-1)play(false)
     },40)
-    return ()=>clearInterval(timer)
+    return ()=>{
+      clearInterval(timer)
+      document.removeEventListener('beforetoggle',pauseForTool,true)
+    }
   },[playing,speed])
   if(!text)return <p>{tr("Dodaj tekst za čitanje u skriptu scene.")}</p>
   return <>
@@ -36,18 +74,40 @@ function Reader({text,storage}){
       <button onClick={()=>play(!playing)}>{playing?tr("Zaustavi čitanje"):tr("Pokreni teleprompter")}</button>
       <button className="alt" onClick={()=>{play(false);box.current.scrollTop=0}}>{tr("Na početak")}</button>
       <label>{tr("Brzina")} <input type="range" min="8" max="90" value={speed} onChange={e=>setSpeed(+e.target.value)}/></label>
-      <label>{tr("Slova")} <input type="range" min="16" max="42" value={size} onChange={e=>setSize(+e.target.value)}/></label>
+      <label>{tr("Slova")}{modern&&" · "+size+" px"} <input type="range" min={modern?13:16} max="42" value={size} onChange={e=>setSize(+e.target.value)}/></label>
     </nav>
   </>
 }
 
-export default function Script({board,live,user,update}){
+export default function Script({board,live,user,update,modern=false,reading=true}){
   const {t:tr}=useLanguage()
+  const {lang}=useLanguage()
+  const en=lang==='en'
   const {story,base}=board
   const path=base+'/story'
   const node=id=>story.nodes.find(n=>n.id===id)
   const scene=node(story.current)
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[preview,setPreview]=useState(null)
+  const [tab,choose]=useState('read')
+  const [tasks,change,failed]=useChecklist(JSON.stringify(['dm-tasks',user.id,board.game.details.id,scene.id]))
+  const draftKey=JSON.stringify(['dm-scene-draft',user.id,board.game.details.id,scene.id])
+  const saved=scene.def.notes||''
+  const [savingNote,saving]=useState(false)
+  const [notes,setNotes]=useState(()=>{
+    try{
+      const draft=JSON.parse(sessionStorage.getItem(draftKey))
+      if(draft?.original===saved&&typeof draft.text==='string')return draft.text
+    }catch{}
+    return saved
+  })
+  function write(text){
+    setNotes(text)
+    try{
+      if(text===saved)sessionStorage.removeItem(draftKey)
+      else sessionStorage.setItem(draftKey,JSON.stringify({original:saved,text}))
+    }catch{}
+  }
+  const done=tasks.filter(t=>t.done).length
   const [focus,setFocus]=useState(false)
   const choices=story.nodes.filter(n=>story.available.includes(n.id)&&!story.blocked.includes(n.id)&&!['scene','ending'].includes(n.kind)&&n.def.mode!=='auto')
   const review=useRef(null)
@@ -59,14 +119,20 @@ export default function Script({board,live,user,update}){
   const locations=story.nodes.filter(n=>['scene','ending'].includes(n.kind)&&n.id!==story.current)
   const active=live?.status==='active'
   async function send(command,simulate=false){
+    saving(command.action==='define'&&command.id===scene.id)
     setBusy(true);setError('');setPreview(null)
     try{
       const data=await api(path+(simulate?'/preview':''),'POST',{...command,version:story.version,actionId:crypto.randomUUID()})
       if(simulate)setPreview({...data,id:command.id})
-      else update(data)
+      else {
+        if(command.action==='define'&&command.id===scene.id){
+          try{sessionStorage.removeItem(draftKey)}catch{}
+        }
+        update(data)
+      }
     }catch(e){
       setError(e===409?"Stanje igre ili uvjeti scene su se promijenili. Kopiraj nacrt prije osvježavanja.":"Radnja nije potvrđena. Provjeri vezu i ovlasti.")
-    }finally{setBusy(false)}
+    }finally{setBusy(false);saving(false)}
   }
   function define(kind){
     return e=>{
@@ -93,14 +159,37 @@ export default function Script({board,live,user,update}){
       }
     }
   }
-  const bookmark=['script',user.id,board.game.details.id,scene.id,story.world.visits[scene.id]].join('/')
+  const readingScope=modern&&live ? 'session-'+live.id : story.world.visits[scene.id]
+  const bookmark=['script',user.id,board.game.details.id,scene.id,readingScope].join('/')
+  const hide=id=>modern&&tab!==id
   return <article className="script">
     <small>{tr("02 / Trenutna scena ·")} {scene.def.public?tr("Javna"):tr("Privatna")}</small>
     <h2>{scene.def.title}</h2>
     {scene.kind==='ending'&&<p className="warn">{tr("Završetak priče · sesiju možeš zasebno završiti u panelu Sesije.")}</p>}
-    <button className="alt" onClick={()=>setFocus(!focus)}>{focus?tr("Prikaži DM kontrole"):tr("Samo tekst za čitanje")}</button>
-    <Reader key={bookmark} storage={bookmark} text={scene.def.text}/>
-    <div hidden={focus}>
+    {modern&&<StatusItem>
+      <span className="dmNoteStatus" role="status" data-state={savingNote||notes!==saved?'draft':'ok'}>
+        {en?'Notes':'Bilješke'} · {savingNote?(en?'Saving…':'Spremam…'):notes!==saved?(en?'Draft':'Nacrt'):saved?(en?'Saved':'Spremljeno'):(en?'Empty':'Prazno')}
+      </span>
+    </StatusItem>}
+    {modern&&<nav className="sceneTabs" aria-label={en?'Scene tools':'Alati scene'}>
+      {Object.entries({read:en?'Read aloud':'Čitanje',tasks:(en?'Tasks':'Zadaci')+(tasks.length?' '+done+'/'+tasks.length:''),notes:(en?'Notes':'Bilješke')+(notes!==(scene.def.notes||'')?' •':''),control:en?'Scenes':'Scene'}).map(([id,label])=>
+        <button key={id} className="alt" aria-pressed={tab===id} onClick={()=>choose(id)}>{label}</button>)}
+    </nav>}
+    <div hidden={hide('read')} className="sceneText">
+    <button hidden={modern} className="alt" onClick={()=>setFocus(!focus)}>{focus?tr("Prikaži DM kontrole"):tr("Samo tekst za čitanje")}</button>
+    <Reader modern={modern} sizeKey={"dm-reader-size:"+user.id} active={reading&&!hide('read')} key={bookmark} storage={bookmark} text={scene.def.text}/>
+    </div>
+    {modern&&<section hidden={hide('notes')} className="sceneNotes">
+      <label>{tr('Privatne bilješke DM-a')}
+        <textarea disabled={busy} rows={5} maxLength={16000} value={notes} onChange={e=>write(e.target.value)}/>
+      </label>
+      <button disabled={busy||notes===(scene.def.notes||'')} onClick={()=>send({action:'define',id:scene.id,kind:scene.kind,definition:{...scene.def,notes}})}>
+        {en?'Save notes':'Spremi bilješke'}
+      </button>
+    </section>}
+    <div hidden={!modern&&focus}>
+      <div hidden={hide('control')}>
+
       {story.nodes.some(n=>n.def.mapId)&&<div>
         <label><input type="checkbox" checked={!!story.world.followSceneMap} disabled={busy}
           onChange={e=>send({action:'followSceneMap',enabled:e.target.checked})}/>
@@ -110,13 +199,15 @@ export default function Script({board,live,user,update}){
       {(scene.def.mapId||scene.def.itemIds?.length>0)&&<SceneKit base={base} scene={scene}/>}
       <p>{tr("Posjet ·")} {story.world.visits[scene.id]||1} {tr("/ Dovršene radnje ·")} {story.world.done.length}</p>
       <details><summary>{tr("Privatne bilješke DM-a")}</summary><p>{scene.def.notes||tr("Nema bilješki.")}</p></details>
+      </div>
       <fieldset disabled={busy}>
+        <div hidden={hide('control')}>
         <Navigator story={story} simulate={(id,override=false)=>send({id,override},true)}/>
         <History path={path} story={story}/>
         <details><summary>{tr("Uredi skriptu")}</summary>
           <form onSubmit={define('edit')}>
             <label>{tr("Tekst za čitanje")}<textarea name="text" maxLength={16000} defaultValue={scene.def.text} rows={6}/></label>
-            <label>{tr("Samo za DM-a")}<textarea name="notes" maxLength={16000} defaultValue={scene.def.notes} rows={3}/></label>
+            <label>{tr("Samo za DM-a")}<textarea name="notes" maxLength={16000} value={notes} onChange={e=>write(e.target.value)} rows={3}/></label>
             <label><input type="checkbox" name="visible" defaultChecked={!!scene.def.public}/> {tr("Naslov i tekst vidljivi svim članovima")}</label>
             <button>{tr("Spremi skriptu")}</button>
           </form>
@@ -150,6 +241,24 @@ export default function Script({board,live,user,update}){
           <p>{tr("Pregledaj pa potvrdi ulazak. Povratak čuva posljedice. Prijelaz u drugu običnu scenu završava iznenađenje.")}</p>
           {locations.filter(n=>n.def.surprise).map(n=><button key={n.id} disabled={busy||!story.available.includes(n.id)} onClick={()=>send({id:n.id},true)}>{tr("Pregled iznenađenja ·")} {n.def.title}</button>)}
         </details>}
+        </div>
+        <div hidden={hide('tasks')}>
+        {modern&&<section className="sceneTasks">
+          <small>{en?'Personal checklist · this browser':'Osobni popis · ovaj preglednik'}</small>
+          {tasks.map((task,i)=><div key={i}>
+            <label><input type="checkbox" checked={task.done} onChange={()=>change(tasks.map((v,j)=>i===j?{...v,done:!v.done}:v))}/>{task.text}</label>
+            <button className="alt" aria-label={(en?'Remove ':'Ukloni ')+task.text} onClick={()=>change(tasks.filter((_,j)=>i!==j))}>×</button>
+          </div>)}
+          <form onSubmit={e=>{
+            e.preventDefault()
+            const input=e.currentTarget.elements.task
+            if(input.value.trim()){change([...tasks,{text:input.value.trim(),done:false}]);input.value=''}
+          }}>
+            <input name="task" maxLength={200} required aria-label={en?'New task':'Novi zadatak'} placeholder={en?'New task…':'Novi zadatak…'}/>
+            <button>{en?'Add':'Dodaj'}</button>
+          </form>
+          {failed&&<p role="alert">{en?'Browser could not save this list.':'Preglednik nije spremio popis.'}</p>}
+        </section>}
         <h3>{tr("Dostupne radnje")}</h3>
         {!active&&<p>{tr("Pregled je dostupan. Za primjenu pokreni ili nastavi sesiju.")}</p>}
         {!choices.length&&<p>{tr("Nema dostupnih radnji za ovu scenu.")}</p>}
@@ -162,7 +271,8 @@ export default function Script({board,live,user,update}){
           </details>
         })}
         {choices.map(n=><button key={n.id} className="alt" onClick={()=>send({id:n.id},true)}>{n.def.title}</button>)}
-        {preview&&<div ref={review} className="consequence">
+        </div>
+        {preview&&(!modern||tab==='control'||tab==='tasks')&&<div ref={review} className="consequence">
           <small>{tr("Pregled posljedica")}</small>
           {preview.override&&<p className="warn">{tr("Zaobilaziš uvjete zaključane scene.")}</p>}
           {preview.skipped.length>0&&<p className="warn">{tr("Nakon prijelaza više neće biti dostupno ·")} {preview.skipped.map(id=>node(id).def.title).join(', ')}</p>}
@@ -172,11 +282,13 @@ export default function Script({board,live,user,update}){
           <p>{tr("Odredište ·")} {node(preview.current).def.title}</p>
           <button disabled={!active} onClick={commit}>{preview.override?tr("Zaobiđi uvjete"):tr("Potvrdi radnju")}</button> <button className="alt" onClick={()=>setPreview(null)}>{tr("Odustani")}</button>
         </div>}
+        <div hidden={hide('control')}>
         <details><summary>{tr("Napredak priče")}</summary>
           {story.world.done.map(id=><p key={id}>{node(id)?.def.title||id}</p>)}
           {Object.entries(story.world.visits).map(([id,count])=><p key={id}>{node(id)?.def.title||id} · {count}×</p>)}
         </details>
         <details><summary>{tr("DM pomoćnik")}</summary><p>{tr("Pročitaj tekst i pričekaj odluku grupe. Odaberi radnju za pregled posljedica prije potvrde.")}</p></details>
+        </div>
       </fieldset>
       {error&&<p role="alert">{tr(error)}</p>}
     </div>

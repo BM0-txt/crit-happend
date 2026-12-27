@@ -78,7 +78,7 @@ function Health({p,group,live,preview}){
   </>
 }
 
-export default function Group({board,live,update}){
+export default function Group({board,live,update,compact,expand}){
   const {t:tr}=useLanguage()
   const {base}=board
   const [group,error,refresh]=usePoll(()=>api(base+'/combat/group'),base+(board.review||0))
@@ -107,7 +107,22 @@ export default function Group({board,live,update}){
     })
   }
   if(!group)return <article>{error?tr("Pregled grupe nije dostupan. Ponovno povezivanje…"):tr("Učitavam grupu…")}</article>
-  return <article className="group">
+  return <article className={compact?'group liveSummary':'group'}>
+    {compact&&<section className="partyReadout">
+      <div><strong>{tr("Grupa")} · {group.players.length}</strong><button className="alt" onClick={expand}>{tr("Uredi")} ↗</button></div>
+      {error&&<p role="alert">{tr("Pregled grupe nije dostupan. Ponovno povezivanje.")}</p>}
+      {!group.players.length&&<p>{tr("Povezani igraci")} · 0</p>}
+      {group.players.map(p=>{
+        const {hp,maxHp,ac,tempHp}=p.values
+        const ready=hp!=null&&maxHp>0
+        return <section key={p.id}>
+          <div><strong>{title(p)}</strong><small>AC {ac??'–'}</small></div>
+          <div><span>{ready?hp+' / '+maxHp+' HP':'HP –'}{tempHp>0?' +'+tempHp:''}</span>{p.unit&&<small>{tr("Inicijativa")} {p.unit.initiative}</small>}</div>
+          {ready&&<progress value={Math.max(0,hp)} max={maxHp} aria-label={title(p)+' HP'} style={{accentColor:hp<=maxHp/4?'#ff7186':'#42e4c2'}}/>}
+          {p.unit?.effects.map((effect,i)=><div className="partyEffect" key={i}><EffectLabel effect={effect}/></div>)}
+        </section>
+      })}
+    </section>}
     <small>{tr("04 / Igrački likovi ·")} {group.players.length}</small>
     <p>{tr("Za promjenu HP-a odaberi traku lika. Podaci se osvježavaju svakih 5 sekundi.")}</p>
     {message&&<p role="status">{tr(message)}</p>}
