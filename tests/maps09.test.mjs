@@ -4,6 +4,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {randomUUID} from 'node:crypto'
 import {existsSync,readFileSync} from 'node:fs'
 import {mapRoutes} from '../apps/server/src/maps/routes.mjs'
+import {atomic} from '../apps/server/src/storage/db.ts'
 import {initial,area,measure} from '../apps/server/src/maps/geometry.mjs'
 const sql=readFileSync(new URL('../database/migrations/009.sql',import.meta.url),'utf8')
 function setup(t){
@@ -43,7 +44,7 @@ function setup(t){
  mapRoutes(api,db,{
   body:r=>r.body,
   member:r=>({game:'g',id:r.user,role:r.user==='dm'?'dm':'player'}),
-  atomic:(d,fn)=>{d.exec('BEGIN');try{const out=fn();d.exec('COMMIT');return out}catch(e){d.exec('ROLLBACK');throw e}},
+  atomic,
   fireMap:(g,id,event)=>events.push(event),
   combatContext:(r,viewer)=>{
     const row=db.prepare('SELECT * FROM combat_state').get(),f=JSON.parse(row.state),who=viewer??r.user

@@ -110,9 +110,9 @@ test('trash hides notes, restores atomically and respects disabled and default r
  await batch('remove',(await get(a,'?kind=note')))
  const later=Date.now()+31*86400000
  await call('PUT',trash+'/policy',dm,{days:0})
- assert.equal(purgeExpired(db,later),0)
+ assert.equal(await purgeExpired(db,later),0)
  await call('PUT',trash+'/policy',dm,{days:30})
- assert.equal(purgeExpired(db,later),2)
+ assert.equal(await purgeExpired(db,later),2)
  assert.equal(db.prepare('SELECT count(*) n FROM note_versions').get().n,0)
 })
 

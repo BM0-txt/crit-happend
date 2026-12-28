@@ -1,4 +1,3 @@
-import {lstatSync,readFileSync} from 'node:fs'
 import {filePath} from '../assets/media.ts'
 
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -22,28 +21,30 @@ async function pdf(html,fail){
    await browser?.close()
  }
 }
-export async function renderExport(rows,m,b,{choice,readable,assetDir,fail}){
+export async function renderExport(rows,m,b,{choice,readable,files,fail}){
  const format=choice(b.format??'json',['json','html','md','txt','pdf'])
  const pictures={},counts=new Map()
  let bytes=0
- const entries=rows.map(({images=[],...r})=>{
+ // readable() reads the database, so the rows are walked in a loop that can await it.
+ const entries=[]
+ for(const {images=[],...r} of rows){
    counts.set(r.category,(counts.get(r.category)??0)+1)
-   if(b.images!==true)return r
+   if(b.images!==true){entries.push(r);continue}
    const ids=[]
    for(const id of images){
      if(!Object.hasOwn(pictures,id)){
-       const info=readable?.(m.game,id,m.id,m.role==='dm')
+       const info=await readable?.(m.game,id,m.id,m.role==='dm')
        if(!info||info.kind!=='image'||!['image/png','image/jpeg','image/webp','image/gif'].includes(info.mime))continue
-       const path=filePath(assetDir,String(info.hash)),stat=lstatSync(path,{throwIfNoEntry:false})
-       if(!stat?.isFile()||stat.size!==info.bytes)fail(410)
-       bytes+=stat.size
+       const hash=String(info.hash)
+       if(await files.size(hash)!==info.bytes)fail(410)
+       bytes+=info.bytes
        if(bytes>16*1024*1024)fail(413)
-       pictures[id]='data:'+info.mime+';base64,'+readFileSync(path).toString('base64')
+       pictures[id]='data:'+info.mime+';base64,'+(await files.read(hash)).toString('base64')
      }
      ids.push(id)
    }
-   return {...r,images:ids}
- })
+   entries.push({...r,images:ids})
+ }
  const stats=b.stats===true?{total:rows.length,categories:Object.fromEntries(counts)}:undefined
  const summary=stats?'Ukupno '+stats.total+' · '+[...counts].map(([k,v])=>k+' ('+v+')').join(' · '):''
  const heading=r=>[r.created,r.minute!=null?'min '+r.minute:null,r.category,r.session_id].filter(Boolean).join(' · ')

@@ -16,7 +16,7 @@ Svaki zapis ima trajnu oznaku faze i redni broj. Primjer upita za izmjenu je „
 | 07 | Campaign Editor | Osnovni opseg provjeren, spremno za 08 |
 | 08 | Interaktivne mape | Otvoreno 08-013 prije testiranja u 09 |
 | 09 | Testiranje i ispravci | U tijeku |
-| 10 | Hosting i online povezivanje | U tijeku |
+| 10 | Objava na Vercelu | U tijeku |
 
 ## 00 – Glavni plan i evidencija razvoja
 
@@ -57,7 +57,7 @@ Svaki zapis ima trajnu oznaku faze i redni broj. Primjer upita za izmjenu je „
 2026-12-12 · Za kasnije · Za 00-010 u fazi 03 odabrati naziv ili ikonu gumba te popis ili skočni prozor. U fazi 06 dogovoriti praktičan način organizacije i odabira podmapa. **Status:** djelomično definirano u [02-041](#02-041--organizacija-zbirke), odabir u sučelju ostaje otvoren. **Djelomično riješeno:** [03-014](#03-014--mape-zvukovi-i-materijali), podmape u fazi 06.
 
 ### 00-013 · Lokalno testiranje i online igra
-2026-12-12 · Odluka · Nastavak 00-009. Arhitektura od početka podržava istu sesiju na više računala i sinkronizaciju uživo, uz lokalno testiranje bez interneta prije objave. Izbor hostinga ostaje otvoren do pripreme objave.
+2026-12-12 · Odluka · Nastavak 00-009. Arhitektura od početka podržava istu sesiju na više računala i sinkronizaciju uživo, uz lokalno testiranje bez interneta prije objave. Izbor hostinga ostaje otvoren do pripreme objave. **Hosting odabran:** [10-001](#10-001--odluke-o-hostingu).
 
 ### 00-014 · Dinamično upravljanje susretima
 2026-12-12 · Odluka · DM vidi igrače te po potrebi neprijatelje i NPC-eve. Može mijenjati statistike, odnos prema grupi i uključiti bilo kojeg NPC-a u borbu usred scene.
@@ -1203,7 +1203,7 @@ Svaki zapis ima trajnu oznaku faze i redni broj. Primjer upita za izmjenu je „
 2026-12-15 · Napredak · U 08-I DM i igrači mogu označiti polje na osam sekundi, crtati, dodavati tekst i uklanjati vlastite oznake, a DM upravlja dozvolom crtanja. Prošli su izgradnja, osam testova mapa i dva Chrome scenarija s provjerama isteka pinga i privatnosti crteža.
 
 ### 08-010 · Pozadina karte pod maglom
-2026-12-15 · Napredak · Za 02-110 i 04-045 lokalni Windows poslužitelj izrađuje zaseban PNG grupne ili osobne karte bez skrivenih piksela, uz zatamnjenje istraženih polja i provjeru ovlasti prije slanja. Prošli su izgradnja, 124 Node testa (jedan preskočen), dva Chrome scenarija i pet istodobnih zahtjeva, a pri selidbi na hosting provjeriti zamjenu za Windows System.Drawing.
+2026-12-15 · Napredak · Za 02-110 i 04-045 lokalni Windows poslužitelj izrađuje zaseban PNG grupne ili osobne karte bez skrivenih piksela, uz zatamnjenje istraženih polja i provjeru ovlasti prije slanja. Prošli su izgradnja, 124 Node testa (jedan preskočen), dva Chrome scenarija i pet istodobnih zahtjeva, a pri selidbi na hosting provjeriti zamjenu za Windows System.Drawing. **Zamijenjeno:** [10-009](#10-009--magla-bez-powershella).
 
 ### 08-011 · Završna provjera interaktivnih mapa
 2026-12-15 · Završetak · U 08-K DM može izraditi prvu kartu sa slikom i neobaveznom maglom, a novi odabir magle čeka spremljenu verziju. Prošli su izgradnja, 124 redovna Node testa, zaseban test uvoza zvuka, Vitest i tri Chrome scenarija na privremenim bazama, dok u 09 treba pripremiti stvarne karte Neon Saintsa i provjeriti fizičke uređaje.
@@ -1786,22 +1786,49 @@ Pri povratku na fizicke uredaje nastaviti 09-F.41 Inventory: DOC 5 vrsta predmet
 ### 09-189 · Nova runda nakon oživljavanja
 2026-12-23 · 09-F.117 · Završena provjera iz 09-188. Sva tri uređaja potvrđuju novu rundu, HEX ima sve tri akcije, DOC 5/19 HP-a i samo reakciju. Završeno fizičko testiranje ovog scenarija smrti, stabilizacije i oživljavanja.
 
-### 09-190 · Nastavak lokalnog testiranja
-2026-12-23 · Odgoda · Lokalno testiranje nastavljamo 24. prosinca 2026. u mapi `crit-happend` nakon provjera iz 10-003.
+## 10 – Objava na Vercelu
 
-### 09-191 · Nastavak od testa 18
-2026-12-27 · Plan · Iz razgovora 04.DM Dashboard nakon 17 potvrdenih testova. Nakon uredivanja listova i objave nastaviti od pada na 0 HP pri napadu iz prilike, zatim kriticni pogoci i ponovna provjera dvostrukog klika na Sljedeci potez.
+### 10-001 · Odluke o hostingu
+2026-12-23 · Odluka · Za 00-013 odabran je Vercel na Hobby planu za vlastitu grupu, uz praznu bazu u oblaku i lokalni Windows način koji ostaje raditi. Baza u oblaku ide na Turso, a materijali u privatni Vercel Blob.
 
-## 10 – Hosting i online povezivanje
+### 10-002 · Plan po prekretnicama
+2026-12-23 · Odluka · Prihvaćen je plan M0 do M6: dokaz izvedivosti, odvajanje poslužitelja od stroja, prvi deploy, sinkronizacija uživo, učvršćivanje, optimizacija i produkcija. Rad ide na grani vercel, a main dobiva spajanje nakon svake prekretnice.
 
-### 10-001 · Priprema za online testiranje
-2026-12-23 · Odluka · U nastavku 00-013 pripremiti hosting za testiranje preko interneta uz očuvanje lokalnog testiranja i svih postojećih funkcionalnosti. Pri izboru hostinga provjeriti Node.js 24+, WebSocket, trajnu pohranu baze i datoteka te prikaz karata iz 08-010.
+### 10-003 · Polazno stanje testova
+2026-12-23 · Napredak · Node 24.24.0 instaliran je uz postojeći Node 16, koji ostaje zadani. Prije izmjena poslužitelja: build prolazi, Node testovi 137 od 139 uz 2 preskočena, Vitest 2 od 2, Playwright 16 od 17. Pada `tests/sync.spec.ts` na provjeri reprodukcije zvuka, uzrok nije istražen.
 
-### 10-002 · Lokalni razvoj i slanje na GitHub
-2026-12-23 · Odluka · Razvoj i testiranje nastavljamo u D&D/crit-happend, uz slanje zaokruženih, provjerenih izmjena na GitHub po procjeni asistenta. Izvorna mapa D&D i klon imaju različite zapise 00-044 o lokalnom kloniranju i objavi na GitHubu, a obje oznake ostaju sačuvane u svojim evidencijama. **Izmijenjeno:** [10-004](#10-004--odobrenje-za-svaki-push-i-pull-request).
+### 10-004 · Asinkrono sučelje baze
+2026-12-23 · Odluka · Poslužitelj prelazi na asinkrono sučelje `storage/db.ts`. Lokalno i dalje omata `node:sqlite`, a transakcija se prenosi kroz `AsyncLocalStorage`, pa pomoćne funkcije ne primaju ručku transakcije. Pod `node --test` svaki poziv baze bez `await` ruši test.
 
-### 10-003 · Pokretanje razvojne verzije
-2026-12-23 · Dovršeno · Razvojni poslužitelj na http://127.0.0.1:4174 vratio je HTTP 200. Izgradnja je uspjela, 139 testova je prošlo, dva su preskočena.
+### 10-005 · Zajednička jezgra poslužitelja
+2026-12-23 · Napredak · API i kanal `/game-sync` izdvojeni su iz `main.ts` u `apps/server/src/app.ts`, koji će koristiti i Vercel funkcija. Provjera adrese čita popis dopuštenih adresa, a bez popisa vrijedi dosadašnje lokalno pravilo.
 
-### 10-004 · Odobrenje za svaki push i pull request
-2026-12-23 · Odluka · Izmjena 10-002. Prije svakog pusha, uključujući dopune otvorenog PR-a, tražiti i pričekati Danijelovu potvrdu. Nakon odobrenog pusha na zasebnu granu otvoriti ili ažurirati pull request prema main i poslati Danijelu poveznicu.
+### 10-006 · Poslužitelj na asinkronoj bazi
+2026-12-23 · Završetak · Svi poslužiteljski moduli koriste asinkrono sučelje iz 10-004, a pozivnica i provjera adrese čitaju javnu adresu iz konteksta. Node testovi 142 od 144 uz 2 preskočena kao u 10-003, Vitest 2 od 2, Playwright 16 od 17. `backup.mjs` i `openDatabase` ostaju sinkroni jer rade samo lokalno.
+
+### 10-007 · Nestabilni preglednički testovi
+2026-12-23 · Prepreka · `tests/battle.spec.ts` (ping nakon odobrenog pomaka) i `tests/sync.spec.ts` (reprodukcija zvuka) povremeno padaju s dva radnika. Ponavljanje na izvornom commitu 70fa1e8 daje isti pad testa borbe, pa uzrok nije pretvorba baze. Vratiti se prije vrata prekretnice M1. **Riješeno:** [10-012](#10-012--vrata-prekretnice-m1).
+
+### 10-008 · Probni projekt za hosting
+2026-12-23 · Napredak · Lokalna grana `spike` u mapi `D:\projects\crit-happend-spike` sadrži probni Fastify poslužitelj s provjerama za WebSocket, Turso, privatni Blob i `includeFiles`. Lokalno prolazi nad libSQL datotekom. Čeka Vercel projekt, Turso bazu i Blob store koje otvara korisnik.
+
+### 10-009 · Magla bez PowerShella
+2026-12-23 · Završetak · Za 08-010 sliku karte pod maglom sada dekodira `sharp` umjesto PowerShella i System.Drawing, pa ista izvedba radi na Windowsu i na Linuxu. Novi `tests/fog.test.mjs` provjerava piksele vidljivih, istraženih i skrivenih polja. Na tri karte kampanje izlaz se od starog razlikuje u najviše 0,09 % bajtova, na rubu uklopljene slike, a crtanje je oko tri puta brže.
+
+### 10-010 · Sučelje za datoteke materijala
+2026-12-23 · Završetak · Novi `assets/store.ts` skriva gdje leže datoteke materijala. Rute materijala, sjeme Neon Saints, izvoz dnevnika, magla i provjera kontrolnih točaka idu kroz njega, zasad s upravljačem za disk. `backup.mjs` i dalje čita disk izravno jer radi samo lokalno.
+
+### 10-011 · Kratkotrajno stanje u bazi
+2026-12-23 · Završetak · Migracija 019 dodaje tablice `presence`, `screens` i `login_attempts`, pa prisutnost, grupni prikaz i ograničenje prijava više ne žive u memoriji procesa. Ograničenje prijava sada vrijedi po adresi (30 u minuti) i po računu (10 u minuti) umjesto jednog brojača za sve. Verzija sheme čita se iz zadnje datoteke migracije.
+
+### 10-012 · Vrata prekretnice M1
+2026-12-23 · Završetak · Za 10-007 test borbe sada čeka da DM-ova karta primi odobreni pomak, a test zvuka čeka do 15 s. Stanje nakon M1: build prolazi, Node testovi 146 od 148 uz 2 preskočena, Vitest 2 od 2, Playwright 17 od 17, Wi-Fi proba se podiže. Preostaje fizička provjera `START-WIFI-PROBA.bat` s mobitelima.
+
+### 10-013 · Pokretanje traži Node 24
+2026-12-23 · Napredak · `scripts\start.bat` je na ovom računalu birao Node 16 iz Program Files, koji ne može pokrenuti projekt. Novi `scripts\find-node.bat` uzima prvi Node 24 ili noviji s PATH-a, iz Program Files, iz nvm-a ili iz Codex okruženja.
+
+### 10-014 · Upravljač za udaljenu bazu
+2026-12-23 · Napredak · `storage/turso.ts` daje isto asinkrono sučelje nad libSQL klijentom i u jednoj instanci propušta jedno pisanje odjednom. `npm run test:hosted` vrti postojeće Node testove kroz taj upravljač nad lokalnom libSQL datotekom, bez mreže: 146 od 148 uz 2 preskočena, isto kao lokalno. Ponašanje na pravom Tursu još treba potvrditi probnim projektom iz 10-008.
+
+### 10-015 · M1 i M2.1 u grani main
+2026-12-23 · Napredak · Na zahtjev korisnika grana `vercel` spojena je u `main` i poslana na GitHub: asinkrona baza, zajednička jezgra, sučelje za datoteke, magla bez PowerShella, migracija 019 i upravljač za udaljenu bazu. Grana `spike` iz 10-008 ostaje lokalna dok ne postoje Vercel projekt i Turso baza.

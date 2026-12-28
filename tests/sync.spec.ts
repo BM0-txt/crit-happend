@@ -67,7 +67,7 @@ for(const [scenario,maps] of [
       const clubAsset=audio.mixes.find((m:{scene:string})=>m.scene==='club').tracks[0].asset
       await Promise.all(listeners.map(p=>p.getByText('Uključi zvuk igre').click()))
       await api('POST','/audio',{action:'play',mode:'online',version:audio.version,mix:'mix-ns-start'})
-      for(const p of listeners)await expect(p.getByText(/Zvuk igre · Reprodukcija u tijeku/)).toBeVisible()
+      for(const p of listeners)await expect(p.getByText(/Zvuk igre · Reprodukcija u tijeku/)).toBeVisible({timeout:15000})
       await a.locator('#lang').click()
       await expect(a.locator('summary').filter({hasText:'Playing'})).toBeVisible()
       await a.locator('#lang').click()
@@ -116,7 +116,7 @@ for(const [scenario,maps] of [
       await b.context().setOffline(false)
       await show('club')
       await Promise.all(clubDownloads)
-      for(const p of listeners)await expect(p.getByText(/Zvuk igre · Reprodukcija u tijeku/)).toBeVisible()
+      for(const p of listeners)await expect(p.getByText(/Zvuk igre · Reprodukcija u tijeku/)).toBeVisible({timeout:15000})
       await a.evaluate(()=>window.addEventListener('audio-refresh',()=>{
         document.documentElement.dataset.audioNotice='received'
       },{once:true}))
