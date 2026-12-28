@@ -1,3 +1,4 @@
+import {isSaint} from '../../../../packages/shared/docSave.js'
 import AttackResult from './AttackResult.jsx'
 import {useLanguage,useMessage} from '../language.jsx'
 import React,{useState} from 'react'
@@ -8,7 +9,7 @@ import {spellRule} from '../../../../packages/shared/spells.js'
 
 const kinds={abilities:'Sposobnosti',spells:'Čarolije'}
 const slots={action:'Akcija',bonus:'Bonus akcija',reaction:'Reakcija'}
-export default function Powers({base,row,battle}){
+export default function Powers({base,row,battle,jump}){
   const {t:tr,sheetText}=useLanguage()
   const [query,search]=useState('')
   const [kind,filter]=useState('')
@@ -30,6 +31,13 @@ export default function Powers({base,row,battle}){
     type,text:sheetText(text),english:dagger?"Dagger":Object.hasOwn(neonPowers,text)?neonPowers[text]:text,source:text,index,key:type+'-'+index+'-'+row.version
     }
   }))
+  React.useEffect(()=>{
+    if(!jump)return
+    const target=list.find(p=>p.type===jump.type&&p.source===jump.value)
+    search('');filter(jump.type);select(target?.key||'');setReceipt(null);notify('')
+  },[jump])
+  const focus=React.useRef(null)
+  React.useEffect(()=>{if(jump&&selected)focus.current?.scrollIntoView({block:'center'})},[jump,selected])
   if(!list.length)return null
   const term=searchKey(query)
   const shown=list.filter(p=>(!kind||p.type===kind)&&[p.text,p.english].some(value=>searchKey(value).includes(term)))
@@ -61,33 +69,8 @@ export default function Powers({base,row,battle}){
       notify(e===409?"Stanje se promijenilo ili akcija nije dostupna. Provjeri potez i resurse.":e===403?"Nemaš ovlasti za ovu radnju.":"Provjeri stanje prije ponavljanja.")
     }finally{reload();lock(false)}
   }
-  return <fieldset className="powers" disabled={busy}>
-    <h4>{tr("Sposobnosti i čarolije")}</h4>
-    <label>{tr("Pretraži popis")}<input type="search" value={query} onChange={e=>search(e.target.value)}/></label>
-    <label>{tr("Vrsta")}<select value={kind} onChange={e=>filter(e.target.value)}>
-      <option value="">{tr("Sve (")}{list.length})</option>
-      {Object.entries(kinds).map(([k,v])=><option key={k} value={k}>{tr(v)} ({row.sheet[k]?.length||0})</option>)}
-    </select></label>
-    {resources.map(([k,r])=><p key={k}>{k} · {r.left} / {r.max} · {r.rest==='short'?tr("kratki ili dugi odmor"):tr("dugi odmor")}</p>)}
-    {!outcome&&<p role="status">{message}</p>}
-    {!shown.length&&<p>{tr("Nema rezultata.")}</p>}
-    {Object.keys(kinds).map(type=>shown.some(p=>p.type===type)&&<section className="powerGroup" key={type}>
-      <h4>{tr(kinds[type])}</h4>
-      {shown.filter(p=>p.type===type).map(p=>{
-        const line=p.text.split('\n')[0].slice(0,80)
-        const split=line.search(/: | \(/)
-        return <button className="alt" key={p.key} aria-pressed={p===power} onClick={()=>{setReceipt(null);select(p===power?'':p.key);notify('')}}>
-          {split>0?<><strong>{line.slice(0,split+(line[split]===':'?1:0))}</strong><span>{line.slice(split+(line[split]===':'?1:0))}</span></>:line}
-        </button>
-      })}
-    </section>)}
-    {outcome?.attack&&<div ref={receipt} role="status" className="healingResult"><AttackResult attack={outcome.attack} summary/></div>}
-    {outcome?.roll&&<div ref={receipt} role="status" className="healingResult">
-      <strong>{sheetText(outcome.source).split(':')[0]} → {outcome.target}</strong>
-      <div>{tr('Bacanje za liječenje')} · {outcome.roll.formula}</div>
-      <strong>{outcome.roll.terms.map(t=>t.dice?t.dice.join(' + '):t.constant).join(' + ')} = {outcome.roll.total} HP</strong>
-    </div>}
-    {power&&<div>
+  const doc=isSaint(row.id)
+  const detail=power&&<div ref={focus} className="powerDetail">
       <p style={{whiteSpace:'pre-wrap'}}>{power.text}</p>
       {!active||fight?.status!=='active'||!unit?<p>{tr("Potrošnja je dostupna tijekom aktivne borbe za lik kojim upravljaš.")}</p>:
       unit.turn.blocked||!available.length?<p>{tr("Nema dostupnih akcija.")}</p>:
@@ -107,6 +90,37 @@ export default function Powers({base,row,battle}){
         </select></label>
         <button>{tr("Upotrijebi u borbi")}</button>
       </form>}
+    </div>
+  return <fieldset className="powers" disabled={busy}>
+    {!doc&&<h4>{tr("Sposobnosti i čarolije")}</h4>}
+    <label>{tr("Pretraži popis")}<input type="search" value={query} onChange={e=>search(e.target.value)}/></label>
+    <label>{tr("Vrsta")}<select value={kind} onChange={e=>filter(e.target.value)}>
+      <option value="">{tr("Sve (")}{list.length})</option>
+      {Object.entries(kinds).map(([k,v])=><option key={k} value={k}>{tr(v)} ({row.sheet[k]?.length||0})</option>)}
+    </select></label>
+    {resources.map(([k,r])=><p className="powerResource" key={k}>{doc&&<progress aria-label={k} max={r.max||1} value={r.left}/>} {k} · {r.left} / {r.max} · {r.rest==='short'?tr("kratki ili dugi odmor"):tr("dugi odmor")}</p>)}
+    {!outcome&&<p role="status">{message}</p>}
+    {!shown.length&&<p>{tr("Nema rezultata.")}</p>}
+    {Object.keys(kinds).map(type=>shown.some(p=>p.type===type)&&<section className="powerGroup" key={type}>
+      <h4>{tr(kinds[type])}</h4>
+      {shown.filter(p=>p.type===type).map(p=>{
+        const line=p.text.split('\n')[0].slice(0,80)
+        const split=line.search(/: | \(/)
+        const symbol=/^(Cure Wounds|Healing Word|Divine Spark)/.test(p.source)?'✚':/^(Sacred Flame|Guiding Bolt|Buzdovan)/.test(p.source)?'⚔':type==='spells'?'✦':'◆'
+        return <React.Fragment key={p.key}><button className="alt" aria-pressed={p===power} onClick={()=>{setReceipt(null);select(p===power?'':p.key);notify('')}}>
+          {doc&&<i aria-hidden="true" data-symbol={symbol}>{symbol}</i>}
+          {split>0?<><strong>{line.slice(0,split+(line[split]===':'?1:0))}</strong><span>{line.slice(split+(line[split]===':'?1:0))}</span></>:line}
+        </button>
+        {doc&&p===power&&detail}
+        </React.Fragment>
+      })}
+    </section>)}
+    {outcome?.attack&&<div ref={receipt} role="status" className="healingResult"><AttackResult attack={outcome.attack} summary/></div>}
+    {outcome?.roll&&<div ref={receipt} role="status" className="healingResult">
+      <strong>{sheetText(outcome.source).split(':')[0]} → {outcome.target}</strong>
+      <div>{tr('Bacanje za liječenje')} · {outcome.roll.formula}</div>
+      <strong>{outcome.roll.terms.map(t=>t.dice?t.dice.join(' + '):t.constant).join(' + ')} = {outcome.roll.total} HP</strong>
     </div>}
+    {!doc&&detail}
   </fieldset>
 }

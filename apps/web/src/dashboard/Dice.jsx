@@ -1,3 +1,4 @@
+import {createPortal} from 'react-dom'
 import AttackResult from './AttackResult.jsx'
 import {PanelNavigation} from './Workspace.jsx'
 import {useLanguage} from '../language.jsx'
@@ -75,8 +76,10 @@ function RollForm({formula,mode,onSubmit,children,...props}){
     {children}
   </form>
 }
-function Composer({board,data,send}){
+function Composer({board,data,send,compact}){
   const {t:tr}=useLanguage()
+  const {lang}=useLanguage()
+  const Options=compact?'details':React.Fragment
   const [formula,setFormula]=useState('d20'),[mode,setMode]=useState('normal')
   const [id,select]=useState(''),[check,setCheck]=useState(''),[ask,setAsk]=useState(false)
   const [audience,setAudience]=useState(board?'dm':'private'),[count,setCount]=useState(1)
@@ -106,7 +109,7 @@ function Composer({board,data,send}){
   }
   return <>
     <nav>{[4,6,8,10,12,20,100].map(n=><button type="button" className="alt" key={n} onClick={()=>{setFormula('d'+n);setCheck('');setMode('normal')}}>d{n}</button>)}</nav>
-    <RollForm formula={expression} mode={mode} onSubmit={submit}>
+    <RollForm className="rollComposer" formula={expression} mode={mode} onSubmit={submit}>
       {!!data.blessed?.length&&(!board||data.blessed.includes(id))&&modifier?.type!=='skill'&&<>
         {!board&&<label>Bless<select name="blessed">{data.blessed.map(k=><option key={k}>{k}</option>)}</select></label>}
         <label>{tr('Vrsta bacanja')}<select name="rollKind" key={id+check}>
@@ -134,16 +137,24 @@ function Composer({board,data,send}){
       <label>{tr("Rezultat vidi")}<select value={audience} onChange={e=>setAudience(e.target.value)}>
         {Object.entries(audiences).filter(([k])=>!ask||k!=='private').map(([k,v])=><option key={k} value={k}>{tr(k==='dm'&&!board?'Posalji DM-u':v)}</option>)}
       </select></label>
+      <Options>
+      {compact&&<summary>{lang==='hr'?'Opis, DC i broj bacanja':'Label, DC and roll count'}{Number(count)>1?' ×'+count:''}</summary>}
       <label>{tr("Opis provjere")}<input name="label" maxLength={120} placeholder={tr("Npr. Percepcija")}/></label>
       <label>{tr("Težina (DC)")}<input type="number" name="dc" min={0} max={1000000} placeholder={tr("Opcija")}/></label>
       {ask?<label><input type="checkbox" name="allow"/> {tr("Dopusti fizičke kockice")}</label>:<>
         <label>{tr("Broj bacanja")}<input type="number" min={1} max={30} required value={count} onChange={e=>setCount(e.target.value)}/></label>
+      </>}
+      </Options>
+      {!ask&&<>
         {Number(count)===1&&<label>{tr("Fizičke kockice")}<input name="physical" placeholder={tr("Prazno za virtualno")}/></label>}
         {board&&Number(count)===1&&audience!=='private'&&<label>{tr("Oznaka priče (opcija)")}<input name="storyKey" pattern="[a-zA-Z0-9_]+" maxLength={60}/></label>}
       </>}
       <button disabled={!data.session||(ask&&!recipient)}>{ask?tr("Pošalji provjeru"):tr("Baci kockice")}</button>
     </RollForm>
+    <Options>
+    {compact&&<summary>{lang==='hr'?'Kako bacati?':'How to roll'}</summary>}
     <p>{tr("Prednost i nedostatak koriste 2d20. Za fizičko bacanje upiši svaku vrijednost odvojeno, npr. 8, 17. Formula 4d6kh3 zadržava tri najveće vrijednosti, a 2d20kl1 manju.")}</p>
+    </Options>
     <details><summary>{tr("Spremljene formule ·")} {data.presets.length}</summary>
       <form onSubmit={e=>{
         e.preventDefault()
@@ -157,7 +168,7 @@ function Composer({board,data,send}){
     </details>
   </>
 }
-export default function Dice({base,board,update,disconnected=false}){
+export default function Dice({base,board,update,disconnected=false,tool,turnHost,compact=false}){
   const launch=React.useContext(PanelNavigation)
   const {t:tr}=useLanguage()
   const path=base+'/combat'
@@ -186,12 +197,22 @@ export default function Dice({base,board,update,disconnected=false}){
     }finally{lock(false);refresh()}
   }
   if(!data)return error?<p role="alert">{tr("Veza s kockicama je prekinuta.")}</p>:null
-  return <article className="dicePanel">
+  const last=data.history[0]
+  const recent=last?.result.rolls[0]
+  return <article className={compact?'dicePanel docDice':'dicePanel'}>
+    {turnHost&&last&&createPortal(<button className="dmLastRoll alt" onClick={()=>launch('dice')}>
+      <span>{last.roller?.kind==='dm'?'DM':last.roller?.name||last.result.character||tr('Kockice')} · {tr(audiences[last.audience])}</span>
+      {last.result.rolls.map((r,i)=><strong key={i}>{r.formula} → {r.total}</strong>)}
+    </button>,turnHost)}
     {launch&&board?.combat.status==='active'&&board.combat.pendingDamage?.filter(p=>p.session===data.session).map(p=>
       <button key={p.roll} onClick={()=>launch('combat')}>{tr('Šteta čeka potvrdu')} · #{p.roll} · {p.target} · {p.amount} ({p.type}) →</button>)}
-    <nav><small>{tr("Kockice i provjere ·")} {data.requests.length} {tr("na čekanju")}</small>
-      <button className="alt" onClick={()=>toggle(!open)}>{open?tr("Sažmi kockice"):tr("Otvori kockice")}</button>
+    <nav>{(!compact||data.requests.length>0)&&<small>{tr("Kockice i provjere ·")} {data.requests.length} {tr("na čekanju")}</small>}
+      {!tool&&<button className="alt" aria-expanded={open} onClick={()=>toggle(!open)}>{open?tr("Sažmi kockice"):tr("Otvori kockice")}</button>}
     </nav>
+    {compact&&!open&&recent&&<div className="docLast" aria-live="polite">
+      <span>{last.roller?.name||last.result.character||tr('Kockice')} · {recent.formula}</span>
+      <strong>{recent.total}</strong>
+    </div>}
     {message&&<p role="status">{tr(message)}</p>}
     {(error||disconnected)&&<p role="alert">{tr("Veza s kockicama je prekinuta.")}</p>}
     <fieldset disabled={busy||!!error||disconnected}>
@@ -204,9 +225,9 @@ export default function Dice({base,board,update,disconnected=false}){
         {!board&&r.physical&&<label>{tr("Fizički rezultat")}<input name="physical" placeholder={tr("Prazno za virtualno")}/></label>}
         <button>{board?tr("Povuci zahtjev"):tr("Odgovori bacanjem")}</button>
       </RollForm>)}
-      {open&&<>
+      {(tool||open)&&<>
         {!data.session&&<p>{tr("Za bacanje pokreni ili nastavi sesiju.")}</p>}
-        <Composer board={board} data={data} send={send}/>
+        <Composer compact={compact} board={board} data={data} send={send}/>
         <label><input type="checkbox" checked={three} onChange={e=>{setThree(e.target.checked);localStorage.dice3d=e.target.checked?'1':'0'}}/> {tr("3D prikaz zadnjeg bacanja")}</label>
         {data.history.length>0&&<Result row={data.history[0]} three={three}/>}
         <details><summary>{tr("Povijest bacanja · zadnjih")} {data.history.length}</summary>

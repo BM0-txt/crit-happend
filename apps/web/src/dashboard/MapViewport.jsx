@@ -53,14 +53,14 @@ export default function MapViewport({children,interactive,style}){
   }
   const end=e=>pointers.delete(e.pointerId)
   return <>
-    <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
+    <div className="mapZoom" style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
       <button aria-label={tr("Umanji kartu")} disabled={z<=1} onClick={()=>change(.8)}>−</button>
       <output>{Math.round(z*100)}%</output>
       <button aria-label={tr("Povećaj kartu")} disabled={z>=5} onClick={()=>change(1.25)}>+</button>
       <button className="alt" onClick={()=>set(initial)}>{tr("Cijela karta")}</button>
     </div>
     <small>{tr("Zumiraj kotačićem ili s dva prsta. Povuci za pomicanje.")}</small>
-    <div ref={frame} style={{...style,overflow:'hidden',touchAction:'none',userSelect:'none',cursor:z>1?'grab':'auto'}}
+    <div className="mapFrame" ref={frame} style={{...style,overflow:'hidden',touchAction:'none',userSelect:'none',cursor:z>1?'grab':'auto'}}
       onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
       onLostPointerCapture={end} onDragStart={e=>e.preventDefault()}
       onClickCapture={e=>{if(dragged.current)e.stopPropagation()}}>

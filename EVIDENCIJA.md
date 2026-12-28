@@ -11,10 +11,10 @@ Svaki zapis ima trajnu oznaku faze i redni broj. Primjer upita za izmjenu je „
 | 02 | Baza podataka | Dovršeno |
 | 03 | Dizajn korisničkog sučelja | Odluke potvrđene, prototip provjeren |
 | 04 | DM Dashboard | Osnovni opseg dovršen, spremno za 05 |
-| 05 | Character Sheets | Osnovni opseg dovršen, spremno za 06 |
+| 05 | Character Sheets | Izgled odobren, provjera na uređajima u 09 |
 | 06 | Soundboard i Asset Manager | Softverski provjereno, fizički uređaji u 09 |
 | 07 | Campaign Editor | Osnovni opseg provjeren, spremno za 08 |
-| 08 | Interaktivne mape | Osnovni opseg softverski provjeren, kampanja i uređaji u 09 |
+| 08 | Interaktivne mape | Otvoreno 08-013 prije testiranja u 09 |
 | 09 | Testiranje i ispravci | U tijeku |
 | 10 | Objava na Vercelu | U tijeku |
 
@@ -798,6 +798,192 @@ Svaki zapis ima trajnu oznaku faze i redni broj. Primjer upita za izmjenu je „
 
 
 
+### 04-046 · Pregled DM sučelja
+2026-12-24 · Prijenos teme iz razgovora 09. Testiranje i ispravci u 04. DM Dashboard. Zbog dugog skrolanja, praznog prostora i lomljenja naslova predložen je zaseban prototip s lijevom navigacijom, scenom i kartom u sredini, igračima i borbom desno te statusom i glazbom na vrhu. Odabir pristupa ostaje otvoren. **Odabrano:** C u [04-047](#04-047--odvojeni-prototip-dm-sučelja).
+
+### 04-047 · Odvojeni prototip DM sučelja
+2026-12-24 · Odluka i napredak · Za 04-046 odabrana je opcija C. U docs/DM-04-C.html izrađen je zaseban lokalni prikaz s kartama Neon Saints, probnim stanjem u memoriji i tihim glazbenim kontrolama, bez povezivanja na igru.
+
+### 04-048 · Provjera rasporeda
+2026-12-24 · Provjera · U Chromeu je početni prikaz provjeren na pet veličina od 390 × 844 do 1440 × 900, kao i navigacija, tokeni, HP, potezi, kockice, bilješke, zadaci i promjena jezika. Prije integracije pregledati prototip s Danijelom.
+
+### 04-049 · Prilagodljiva visina karte
+2026-12-24 · Odluka · Danijel potvrđuje sadašnju gustoću i preglednost desnog panela, a karta može biti manja kada sadržaj scene treba prostor. Prototip prilagođava visinu karte tekstu, bilješkama i zadacima, provjereno u Chromeu na pet veličina prikaza.
+
+### 04-050 · Gornja statusna traka
+2026-12-24 · Napredak · U prototipu 04-U dodani su izbor scene, pregled probne grupe, vrijeme posljednje izmjene, HR/EN i vizualne kontrole glazbe bez zvuka. U Chromeu je provjereno sedam širina od 320 do 1440 px, bez povezivanja na stvarnu igru.
+
+### 04-051 · Prilagodljivi lijevi izbornik
+2026-12-24 · Odluka i provjera · Za 04-V odabrana je opcija C. Prototip pamti odabir između stalno otvorenog izbornika, ikona i automatskog proširenja mišem ili tipkom Tab bez pomicanja karte, provjereno na pet širina i uz donju traku na mobitelu.
+
+### 04-052 · Raspored prema situaciji
+2026-12-24 · Odluka i provjera · Za 04-W potvrđena je opcija C. Prototip mijenja raspored prema probnoj sceni i borbi, uz ručni izbor istraživanja, razgovora, borbe i pripreme, provjereno u Chromeu na sedam veličina zaslona.
+
+### 04-053 · Kontekstualni desni panel
+2026-12-24 · Odluka i provjera · Za 04-X prihvaćena je opcija C. Prototip zadržava HP na vrhu, prikazuje provjere i zahtjeve izvan borbe, inicijativu, akcije i trajanje efekata u borbi te pamti prikvačene sekcije, uz provjeru u Chromeu na pet veličina zaslona.
+
+### 04-054 · Brze akcije i naredbe
+2026-12-24 · Odluka i provjera · 04-Y, opcija C. U zasebnom prototipu provjereni Ctrl + K, lokalni precaci nakon osvjezavanja, dodavanje neprijatelja, povratak iz iznenadne scene, tri zvuka i probni zastor. Chrome 1366x768 i otvaranje naredbi na 390x844. Bez integracije.
+
+### 04-055 · Postupna integracija Dashboarda
+2026-12-24 · Odluka i provjera · 04-Z C, prvi korak u aplikaciji: opcionalni raspored, navigacija, grupa, Ctrl + K i povratak na stari prikaz. Build i oba testa Dashboarda prosla na izoliranoj bazi, slijede kontekstualni paneli i gornja traka.
+
+### 04-056 · Prebacivanje rasporeda u zaglavlju
+2026-12-24 · Ispravak · Obje lokalne kopije imaju Novi Dashboard uz Otvori kartu nakon odabira igre. Provjeren novi paket na portu 4174 i oba testa Dashboarda u glavnoj mapi.
+
+### 04-057 · Izravno otvaranje novog rasporeda
+2026-12-24 · Ispravak · START-DM.bat otvara /?dm#dashboard, novi raspored iznad postavki. Oba testa prosla, ukljucujuci vidljivost navigacije i povratak na stari prikaz.
+
+### 04-058 · Aktivna scena i pregled grupe
+2026-12-24 · Integracija · Zaglavlje igre i scene, ikone, pregled povezane DM karte i HP, AC i efekti grupe. Oba testa Dashboarda prosla, ukljucujuci ucitavanje karte i cetiri lika.
+
+### 04-059 · Borba u desnom panelu
+2026-12-24 · Integracija i provjera · Aktivna i pauzirana borba prikazuju rundu, redoslijed, HP i akcije trenutnog sudionika uz brze kontrole. Tri testa prosla, dodatno provjereni potrosena akcija DOC-a i prijelaz na HEX sa sve tri dostupne akcije u Chromeu.
+
+### 04-060 · Brze radnje, kockice i Soundboard
+2026-12-24 · Integracija i provjera · Desni panel nudi bilješku, NPC-a, kockice, Soundboard i zadnje bacanje. Šest testova u Chromeu prošlo na izoliranim bazama, uključujući zatvaranje bez zastora i očuvanje formule.
+
+### 04-061 · Kartice aktivne scene
+2026-12-24 · Integracija i provjera · Čitanje, Zadaci, Bilješke i Scene ispod karte. Osobni popis ostaje lokalno po sceni, nacrt u kartici preglednika, a spremljene bilješke u kampanji. Četiri testa prošla u Chromeu na izoliranim bazama.
+
+### 04-062 · Prilagodba visine panela
+2026-12-24 · Integracija i provjera · Manja karta, više prostora za čitanje i zaseban red po liku. Početna scena s četiri lika stane na četiri provjerene desktop veličine, na mobilnoj širini 390 px ostaje okomito pomicanje. Četiri testa prošla.
+
+### 04-063 · Manji tekst aktivne scene
+2026-12-24 · Ispravak · Novi raspored koristi 16 px za čitanje, 14 px za sadržaj i 13 px za nazive kartica. Klizač 13–42 px pamti izbor lokalno po korisniku. Oba testa Dashboarda prošla.
+
+### 04-064 · Gornja traka igre
+2026-12-24 · Integracija i provjera · Broj igrača i gostiju sa signalom u 30 s, stanje privatne bilješke scene i lokalna glasnoća glazbe. Šest testova prošlo, dodatno provjeren prikaz 1/2 s jednim povezanim igračem.
+
+### 04-065 · Ikone i veličine kontrola
+2026-12-24 · Integracija i provjera · SVG ikone izbornika, pretraživanja i brzih radnji, manje kontrole i prilagodba borbe širini panela. Šest testova prošlo, uključujući provjeru početne scene na pet veličina zaslona.
+
+### 04-066 · Postavke izvan radnog prostora
+2026-12-24 · Integracija i provjera · Nova igra, pridruživanje i materijali u Postavkama preko izbornika ili Ctrl + K. Šest testova prošlo, početna scena bez okomitog pomicanja stranice na četiri provjerene desktop veličine.
+
+### 04-067 · Prikaz aktivne borbe
+2026-12-24 · Ispravak i provjera · Ispravljeno preklapanje inicijative i imena, akcije u jednom redu, HP iznad brzih radnji, na mobitelu potez iznad karte. Pet testova prošlo, uključujući borbu četiri lika na pet veličina zaslona.
+
+### 04-068 · Karta, kockice i upravljanje igračima
+2026-12-24 · Ispravak i provjera · Manje kontrole karte, obrazac kockica u stupcima, četiri lika u mreži s proširenjem pri uređivanju. Šest testova prošlo, novi test pokriva širine 1366, 1024 i 390 px.
+
+### 04-069 · Privatni slojevi DM-a
+2026-12-24 · Ispravak · U novom prikazu alati privatne karte otvaraju se pojedinačno, uz manje oznake i koordinate tokena. Tri testa prošla, uključujući otvaranje i zatvaranje alata na četiri širine.
+
+### 04-070 · Soundboard, likovi i dnevnik
+2026-12-24 · Dorada · Smanjeni naslovi i kontrole zvuka, prosiren popis likova prije odabira i automatski otvoren dnevnik. Proslo svih sest testova, ukljucujuci raspored na tri sirine.
+
+### 04-071 · Odobrenja, glasanja i priprema sesije
+2026-12-24 · Dorada · Kompaktniji prikaz odluka i glasanja, upozorenja na vrhu provjera te prilagodljiv broj stupaca. Prosla cetiri testa u pregledniku i sest testova logike.
+
+### 04-072 · Sesije i postavke
+2026-12-24 · Dorada · Aktivna ili pauzirana sesija je prva, obrasci se prilagodavaju sirini, a postavke imaju ujednacene retke. Proslo osam testova u pregledniku i cetiri testa rasporeda.
+
+### 04-073 · Simulacija sesije i ishod borbe
+2026-12-24 · Dorada · Ishod i nagrade premjesteni su uz kontrole poteza. Prosli testovi rasporeda i simulacije od pokretanja sesije preko pauze i promjene poteza do potvrde ishoda borbe.
+
+### 04-074 · Pauza telepromptera tijekom borbe
+2026-12-24 · Ispravak · Soundboard, kockice i postavke zaustavljaju automatsko pomicanje teksta. Cetiri testa prosla, ukljucujuci povratak s karte na isto mjesto u tekstu i provjeru poteza.
+
+### 04-075 · Promjena scene tijekom borbe
+2026-12-24 · Ispravak · Novi Dashboard pamti mjesto citanja po sceni i sesiji. Tri testa prosla, ukljucujuci promjenu karte, nacrte biljeski, stanje borbe i pocetak citanja u novoj sesiji.
+
+### 04-076 · Povratak veze tijekom borbe
+2026-12-24 · Dorada · Dashboard prikazuje Bez veze kada preglednik prijavi prekid i odmah se ponovno povezuje po povratku mreze. Proslo pet testova, ukljucujuci osvjezavanje, propusteni potez, lokalni nacrt i zajednicke karte.
+
+### 04-077 · Dvostruki klik tijekom borbe
+2026-12-24 · Ispravak · Dashboard ignorira uzastopno ponavljanje istog poteza ili iste stete unutar 500 ms. Proslo 30 testova, ukljucujuci promjenu scene, zavrsetak borbe i namjerno ponavljanje stete.
+
+### 04-078 · Akcije i efekti u redoslijedu borbe
+2026-12-24 · Dorada · Oznake A/B/R prikazuju potrosnju akcija, a efekti trajanje i promjene statistika. Prosla dva testa u pregledniku, ukljucujuci obnovu akcija, istek efekta i pet velicina zaslona.
+
+### 04-079 · Brza promjena HP-a na karti
+2026-12-24 · Dorada · Klik na HP u redoslijedu borbe otvara unos obicne stete ili lijecenja uz potvrdu. Dva testa prosla, ukljucujuci odustajanje, promjenu HP-a neprijatelja bez gubitka karte i poteza te pet velicina zaslona.
+
+### 04-080 · Probna borba i pokretanje susreta
+2026-12-24 · Ispravak · Dodavanje sesije ostavlja otvoren panel Sesije, Borba izravno prikazuje pripremu i nudi lokalnu probu bez igraca. Cetiri testa prosla, ukljucujuci pokretanje stvarnog susreta u izoliranoj kampanji i pregled statistika uz HP na karti.
+
+### 04-081 · HP i akcije u probnoj borbi
+2026-12-24 · Dorada · Lokalna proba podrzava stetu, lijecenje, trosenje akcija, njihovu obnovu i povratak na pocetno stanje. Prosla dva testa u pregledniku, ukljucujuci provjeru da se verzija stvarne borbe ne mijenja.
+
+### 04-082 · Karta u probnoj borbi
+2026-12-24 · Dorada · Probni tokeni na pozadini scene podrzavaju odabir, povlacenje, strelice i reset bez upisa na stvarnu kartu. Prosla tri testa u pregledniku.
+
+### 04-083 · Napad na karti u probnoj borbi
+2026-12-24 · Dorada · Aktivni sudionik napada odabranu metu uz lokalno bacanje d20, provjeru AC-a, izracun stete i trosenje akcije. Prosla tri testa izracuna i dva testa u pregledniku.
+
+### 04-084 · Prikaz napada na probnoj karti
+2026-12-25 · Dorada · Strelica prati metu, a oznaka prikazuje stvarni gubitak HP-a ili promasaj. Prosla tri testa izracuna i dva testa u pregledniku.
+
+### 04-085 · Udaljenost i doseg napada
+2026-12-25 · Dorada · Probna borba mjeri udaljenost prema mrezi karte i prikazuje odabrani doseg za svakog napadaca. Napad izvan dosega ne trosi akciju. Proslo sedam testova izracuna i dva testa u pregledniku.
+
+### 04-086 · Kretanje u probnoj borbi
+2026-12-25 · Dorada · Kretanje je ograniceno na aktivnog sudionika i njegovu brzinu. Prikaz dosega pri povlacenju, ponistavanje jednog pomaka i obnova kretanja na pocetku poteza provjereni su u sklopu devet testova.
+
+### 04-087 · Stabilno zaglavlje i izbornik
+2026-12-26 · Ispravak · Novi DM Dashboard je poravnat uz vrh i promjena panela vise ne pomice cijelu stranicu. Proslo sest testova u pregledniku, ukljucujuci svih 15 stavki na pet velicina zaslona.
+
+### 04-088 · Dash, Dodge i Disengage
+2026-12-26 · Dorada · Probna borba podrzava tri akcije i napad iz prilike uz potvrdu. Prosli su testovi pravila i prikaza u pregledniku.
+
+### 04-089 · Nova proba izbliza
+2026-12-26 · Dorada · DOC i agent krecu sa susjednih polja. Provjeren izlazak sa i bez Disengagea. Oba testa prosla u ponavljanju nakon jednog dvostrukog slanja naredbe next u testu.
+
+### 04-090 · Izravan ulaz u probu izbliza
+2026-12-26 · Dorada · Obje probe dostupne su i tijekom aktivne ili pauzirane borbe. Testovi rasporeda i povratka iz probe bez promjene stanja borbe su prosli.
+
+### 04-091 · Napad iz prilike uz promašaj
+2026-12-27 · Test · Nakon potvrde agent je automatski bacio d20, prikazan je rezultat i potrosena reakcija. DOC je zadrzao HP i potez, a steta kod pogotka ostaje za provjeru. Provjera pogotka dovršena u 04-106.
+
+### 04-092 · Disengage i sigurno udaljavanje
+2026-12-27 · Test · DOC je potrosio glavnu akciju, dobio oznaku Disengage i udaljio se bez upita za napad iz prilike. Agent je zadrzao reakciju, a DOC HP i potez.
+
+### 04-093 · Dodge i napad s nedostatkom
+2026-12-27 · Test · DOC je potrosio glavnu akciju i zadrzao oznaku Dodge tijekom Helixova poteza. Prikazana su oba d20, primijenjen je nizi rezultat i potvrden ispravan obracun HP-a.
+
+### 04-094 · Trajanje Dodgea
+2026-12-27 · Test · Dodge je ostao aktivan tijekom poteza HEX-a i RIOT-a te istekao na pocetku DOC-ova poteza u drugoj rundi. Obnovljeni su A, B, R i kretanje na 30/30 ft uz sacuvan HP.
+
+### 04-095 · Dash i dvostruko kretanje
+2026-12-27 · Test · Dash je povecao kretanje na 60/60 ft, potrosio A, ostavio B i R dostupnima te onemogucio Dodge i Disengage. Potvrdeni su oznaka na tokenu, kretanje preko 30 ft i tocan prikaz preostale udaljenosti.
+
+### 04-096 · Ograničenje kretanja uz Dash
+2026-12-27 · Test · Pri 5/60 ft pomak od 10 ft odbijen je bez promjene pozicije, a posljednjih 5 ft DOC je mogao iskoristiti. Na 0/60 ft daljnji pomak je blokiran uz poruku o potrosenom kretanju i DOC je ostao na potezu.
+
+### 04-097 · Prestanak Dasha i obnova kretanja
+2026-12-27 · Test · Dash je nestao na kraju DOC-ova poteza. U trecoj rundi DOC je ponovno na potezu s 30/30 ft, dostupnim A, B, R i svim trima taktikama uz sacuvanu poziciju i HP.
+
+### 04-098 · Dash nakon djelomičnog kretanja
+2026-12-27 · Test · Nakon 15 ft Dash je promijenio prikaz s 15/30 na 45/60 ft, a dodatnih 10 ft ostavilo je 35/60 ft. Potrosena je samo glavna akcija i ponovni Dash je blokiran.
+
+### 04-099 · Kretanje prije i nakon napada
+2026-12-27 · Test · DOC je nakon 5 ft napao i zadrzao 25/30 ft kretanja, a nakon dodatnih 10 ft ostalo je 15/30 ft. Glavna akcija je potrosena, a drugi napad, Dash, Dodge i Disengage blokirani su.
+
+### 04-100 · Napad iz prilike nakon glavne akcije
+2026-12-27 · Test · DOC je nakon iskoristene glavne akcije reagirao napadom iz prilike uz automatski d20 i prikaz rezultata. DOC je potrosio reakciju, a Helixov agent zadrzao glavnu akciju i potez.
+
+### 04-101 · Sprječavanje dvostruke reakcije
+2026-12-27 · Test · Helixov agent ponovno je prišao DOC-u i udaljio se bez novog upita ili bacanja d20. DOC-ova reakcija ostala je potrošena, a agent je zadržao HP i potez.
+
+### 04-102 · Obnavljanje reakcije
+2026-12-27 · Test · DOC-ova reakcija ostala je potrošena tijekom poteza HEX-a i RIOT-a te se obnovila na početku DOC-ova poteza. Potvrđeni su A, B, R i 30/30 ft uz sačuvane pozicije i HP svih sudionika.
+
+### 04-103 · Odbijanje napada iz prilike
+2026-12-27 · Test · Nakon odbijanja DOC je dovršio pomak bez bacanja d20 ili gubitka HP-a, a agent je zadržao reakciju. Tek nakon potvrde pri drugom udaljavanju agent je bacio d20 i potrošio reakciju, a DOC je ostao na potezu.
+
+### 04-104 · Poništavanje pomaka nakon napada iz prilike
+2026-12-27 · Test · Potvrda napada blokirala je poništavanje, a nakon odbijanja DOC se mogao jednom vratiti na početno polje s 30/30 ft. HP i potez DOC-a te reakcija agenta ostali su sačuvani.
+
+### 04-105 · Prestanak Disengagea
+2026-12-27 · Test · DOC se udaljio bez napada iz prilike i zadržao poziciju i HP. Disengage je nestao na kraju poteza, a Helixov agent preuzeo je potez s dostupnom reakcijom.
+
+### 04-106 · Pogodak pri napadu iz prilike
+2026-12-27 · Test · Dovršena provjera iz 04-091. Helixov agent pogodio je DOC-a (14 + 5 = 19 protiv AC 14), nanio 4 + 3 = 7 štete i potrošio reakciju. Token i panel prikazali su pad sa 16 na 9 HP, poništavanje je blokirano i DOC je ostao na potezu.
+
+### 04-107 · Pregled DM Dashboarda prije faze 05
+2026-12-27 · Plan · Razgovor 04 ostaje za DM Dashboard. Prije objave povezati probne taktike i napade iz prilike sa stvarnom borbom i listovima likova, uskladiti stanje na 0 HP i ukljuciti nove datoteke u Git. Redoslijed je 05, objava uz 10-004, zatim 09.
+
 ## 05 – Character Sheets
 
 ### 05-001 · Pregled dodijeljenih likova
@@ -859,6 +1045,72 @@ Svaki zapis ima trajnu oznaku faze i redni broj. Primjer upita za izmjenu je „
 
 ### 05-020 · Izvorni listovi Neon Saints
 2026-12-14 · Završetak · U 05-Q riješen je unos iz 05-019 iz dokumenata DOC, HEX, REX-09 i RIOT za nove igre iz sučelja, uključujući početnu opremu, priče i tajne, bez izmjene postojećih igara. Prošli su izgradnja, TypeScript, sedam testova likova i dva Chrome scenarija, a fizičke uređaje i cijelu kampanju provjeriti u 09.
+
+### 05-021 · Probni pregled listova likova
+2026-12-27 · Napredak · START-SHEETS.bat pokreće izoliranu lokalnu probu na portu 4188 za DOC, HEX, REX-09 i RIOT bez promjene dizajna. U Chromeu je na 390 px potvrđen prikaz sva četiri lika u testnom procesu, a pristup iz drugog procesa nije potvrđen. Pokretač zamijenjen u 05-022.
+
+### 05-022 · DOC na računalu i mobitelu
+2026-12-27 · Napredak · START-SHEETS.bat sada otvara samo DOC-a na portu 4189 s lijevim izbornikom od 960 px, a u Chromeu su provjerene dvije istodobne prijave, zasebne kartice i sinkronizacija HP-a. Nakon pregleda prenijeti dogovorene izmjene na ostale likove i testirati na fizičkim uređajima u 09. Pokretanje izmijenjeno u 05-023.
+
+### 05-023 · Automatsko otvaranje DOC-a
+2026-12-27 · Ispravak · Nakon prijave iz 05-022 pokretac bira slobodan port, ispisuje poveznicu i poziva preglednik kad je posluzitelj spreman. Provjereni su BAT i prikaz lista u Chromeu, a automatsko otvaranje na korisnikovoj radnoj povrsini treba potvrditi.
+
+### 05-024 · Avatar i prikaz opreme
+2026-12-27 · Zahtjev · Korisnik je potvrdio automatsko otvaranje iz 05-023 i zatražio avatar za svakog lika, prvo za DOC-a. Prikaz cijele figure s opremom na klik još je prijedlog. Izvedeno u 05-025.
+
+### 05-025 · DOC u tri panela
+2026-12-27 · Napredak · Za 05-024 dodani su portret, statična figura s interaktivnom opremom, pregled atributa i desni panel sa stanjem lika. Chrome je potvrdio sinkronizaciju HP-a i opreme između dvije prijave, a nakon pregleda DOC-a slijede ostali likovi i fizička provjera u 09.
+
+### 05-026 · Sažeti prikaz opreme
+2026-12-27 · Ispravak · U DOC-ovu prozoru Lik i oprema gumb Opremi ili Skini sada je uz naziv i dostupne bonuse, a strelica otvara detalje. Chrome je potvrdio otvaranje detalja i sinkronizaciju opremanja bez širenja retka.
+
+### 05-027 · DOC i mjesta za opremu
+2026-12-27 · Napredak · Odabrana opcija C zamjenjuje prikaz iz 05-026 s deset mjesta oko figure, filtriranjem prema nazivu i kategoriji te usporedbom prije opremanja. Chrome je potvrdio sinkronizaciju opremanja i skidanja štita u dvije prijave.
+
+### 05-028 · Prihvaćen prikaz opreme
+2026-12-27 · Odluka · Korisnik je prihvatio izgled DOC-ova prikaza opreme iz 05-027. Nakon dovršetka DOC-a primijeniti raspored na ostale likove i testirati u fazi 09.
+
+### 05-029 · DOC i pregled provjera
+2026-12-27 · Napredak · DOC ima odvojene atribute, spašavanja, vještine i pasivne provjere, pomoć početnicima i prikaz oporavka uz DM potvrdu. Chrome je za unos 10 potvrdio WIS 13, spašavanja WIS 15 i CHA 11 te Medicinu 15 uz dvije istodobne prijave.
+
+### 05-030 · Široki prikaz i sažeti izbornik
+2026-12-27 · Napredak · DOC na računalu koristi punu širinu, a na mobitelu su kartice u dva reda. U Chromeu je provjerena dostupnost izbornika pri pomicanju i povratak na početak sadržaja na širinama 1920, 1366 i 390 px.
+
+### 05-031 · Mapa, zaglavlje i bacanja uz HP
+2026-12-27 · Napredak · DOC ima Mapu u lijevom izborniku, objedinjeno zaglavlje i atribute sa spašavanjima uz HP na svim karticama. U Chromeu su prošli testovi lista i borbe te provjere zastora i odjave u lokalnoj probi.
+
+### 05-032 · Manja mapa i pregled kartica
+2026-12-27 · Ispravak · DOC-ova mapa na 1366 × 768 smanjena je s 473 na 425 px visine, a na mobilnom prikazu ujednačena je širina sadržaja. Pregledano je sedam kartica i prošli su testovi lista i borbe u Chromeu.
+
+### 05-033 · DOC, sposobnosti i inventar
+2026-12-27 · Napredak · Na 1366 × 768 dva stupca i sažeti filtri smanjili su visinu Sposobnosti s 1573 na 797 px, a Inventara s 1083 na 722 px uz predmete iznad razmjene i trgovine. U Chromeu su prošli pretraga, filtri, detalji i promjena prikaza na računalu i simuliranom mobitelu.
+
+### 05-034 · Ponavljanje panela kockica
+2026-12-27 · Ispravak · Razdvojeni su jednaki React ključevi panela igrača. Nakon 24 promjene kartice i osvježavanja ostao je jedan panel umjesto 50.
+
+### 05-035 · Borba i brze radnje
+2026-12-27 · Napredak · DOC ima osam lokalno podesivih prečaca, prikaz redoslijeda poteza i preostalog kretanja. Prošli su testovi lista i borbe u Chromeu.
+
+### 05-036 · Kockice ispod HP-a
+2026-12-27 · Napredak · Jedini DOC-ov panel kockica premješten je ispod HP-a uz sažetak zadnjeg bacanja i vidljive zahtjeve DM-a. Prošli su testovi lista, prečaca, fizičkog unosa i zahtjeva DM-a u Chromeu.
+
+### 05-037 · DOC, Dnevnik i Priča
+2026-12-27 · Napredak · Prihvaćen je položaj kockica iz 05-036, Dnevnik je dobio odvojeni uređivač i popis, a Priča portret uz biografiju. Chrome je potvrdio zatvorenu tajnu te spremanje, pretragu bez dijakritika i sinkronizaciju uređene bilješke između dvije prijave istog računa.
+
+### 05-038 · Završni pregled DOC-a u borbi
+2026-12-27 · Napredak · START-DOC-BORBA.bat otvara izoliranu borbu na DOC-ovu potezu, a skraćeni obrasci ostavljaju gumbe vidljivima iznad prečaca. Prošla su tri Chrome testa, uključujući potrošnju akcije, izmjenu poteza, pauzu, nastavak i završetak borbe uz dvije prijave.
+
+### 05-039 · Kretanje na karti iz Borbe
+2026-12-27 · Napredak · DOC iz Borbe otvara kartu s odabirom cilja, pregledom udaljenosti i preostalog kretanja, uz zaseban ručni unos. Samo proba iz 05-038 dopušta izravnu potvrdu umjesto čekanja DM-a, a Chrome je provjerio potrošnju 5 od 30 ft i blokadu predalekog pomaka.
+
+### 05-040 · Doseg i putanja na karti
+2026-12-27 · Napredak · U DOC-ovu prikazu iz 05-039 označeni su izravni doseg, putanja i nedostupni cilj, uz provjeru kroz 10 testova karte i 3 testa u Chromeu. U fazi 08 provjeriti nacrtane zidove bez unesene prepreke na karti Posljednja stanica prije testiranja u 09. Otvoreno u 08-013.
+
+### 05-041 · Listovi svih četiriju likova
+2026-12-27 · Napredak · Raspored DOC-a prenesen je na HEX, RIOT i REX-09 uz zasebne ilustracije, opremu i prečace te lokalni izbor kroz START-LIKOVI.bat. U Chromeu je provjeren prikaz sva četiri lika i prošla su četiri automatizirana testa, a provjera na fizičkim uređajima slijedi u 09 nakon 08-013.
+
+### 05-042 · Odobren izgled svih likova
+2026-12-27 · Odluka · Danijel je prihvatio izgled iz 05-041 i odobrio slanje izmjena DM ploče i listova likova na zasebnu granu uz PR prema main. Prije provjere na uređajima slijedi 08-013.
 
 ## 06 – Soundboard i Asset Manager
 
@@ -958,6 +1210,9 @@ Svaki zapis ima trajnu oznaku faze i redni broj. Primjer upita za izmjenu je „
 
 ### 08-012 · Procjena dinamičnog osvjetljenja
 2026-12-15 · Procjena · Za 00-038 provjereno je da prepreke određuju prohodnost, a za dinamično osvjetljenje treba zasebno opisati zaklanjanje pogleda, izvore svjetla i vid likova. Trenutačno otkrivanjem upravlja DM, a o automatizaciji se može odlučiti nakon probne igre u 09.
+
+### 08-013 · Zidovi i prepreke na Posljednjoj stanici
+2026-12-27 · Odgoda · Prije faze 09 uskladiti prohodnost s nacrtanim zidovima, vratima i preprekama na karti Posljednja stanica iz 05-040. Provjeriti da doseg i potvrda pomaka blokiraju prolazak kroz zid, dopuštaju otvorene prolaze i ne otkrivaju skrivene DM podatke.
 
 ## 09 – Testiranje i ispravci
 

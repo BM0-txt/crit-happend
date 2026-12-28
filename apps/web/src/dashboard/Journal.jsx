@@ -115,11 +115,12 @@ function Desk({base}){
     </div>
   </fieldset>
 }
-export default function Journal({base}){
+export default function Journal({base,activePanel}){
   const {t:tr}=useLanguage()
   const [open,toggle]=useState(false)
+  React.useEffect(()=>{if(activePanel)toggle(true)},[activePanel])
   return <article className="journalPanel">
-    <nav><small>{tr("Dnevnik i bilješke")}</small><button className="alt" onClick={()=>toggle(!open)}>{open?tr("Zatvori dnevnik"):tr("Otvori dnevnik")}</button></nav>
+    <nav><small>{tr("Dnevnik i bilješke")}</small><button hidden={!!activePanel} className="alt" onClick={()=>toggle(!open)}>{open?tr("Zatvori dnevnik"):tr("Otvori dnevnik")}</button></nav>
     {open&&<Desk base={base}/>}
   </article>
 }

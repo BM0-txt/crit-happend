@@ -1,4 +1,4 @@
-import {EffectLabel} from './EffectLabel.jsx'
+import {EffectSummary} from './EffectLabel.jsx'
 import {useLanguage} from '../language.jsx'
 import React,{useState} from 'react'
 import {api} from './api.js'
@@ -35,11 +35,7 @@ export default function Turn({f,u,cast,send,name,playing,path}){
     <h4>{tr('Aktivni efekti')} · {name(target)}</h4>
     {!u.effects.length&&<p>{tr('Nema aktivnih efekata.')}</p>}
     {u.effects.map(e=><div key={e.source+'/'+e.name}>
-      <EffectLabel effect={e}/>
-      {!!e.ac&&<> · AC {e.ac>0?'+':''}{e.ac}</>}
-      {!!e.speed&&<> · {tr('Brzina')} {e.speed>0?'+':''}{e.speed}</>}
-      {e.block&&<> · {tr('Blokira akcije')}</>}
-      {manual&&<> · {tr('Ručno')}</>}
+      <EffectSummary effect={e} manual={manual}/>
       <p>{e.concentration?tr('Koncentraciju održava'):tr('Izvor')} · {name(e.source)}</p>
       {active&&e.expiresAtStart&&<details>
         <summary>{tr('Izmijeni učinak')}</summary>

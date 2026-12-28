@@ -55,7 +55,7 @@ export default function TokenControls({base,map,refresh,plan,destination,begin})
         const dead=map.tokens.find(token=>token.id===id)?.dead
         const request=dead?null:pending[id],end=request?.points.at(-1)
         const update=fields=>save({...t,id,action:'token',...fields})
-        return <div key={id}>
+        return <div key={id} data-token-row>
           <strong>{t.label} ({t.x+1}, {t.y+1})</strong>
           {request?<>
             <p>{tr("Zahtjev za pomak na (")}{end.x+1}, {end.y+1})</p>

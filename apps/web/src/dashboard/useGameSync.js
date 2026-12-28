@@ -22,7 +22,26 @@ export function useGameSync(game,isDM,setBoard){
         if(isDM)combat()
       },100)
     }
+    function disconnect(){
+      clearTimeout(retry)
+      if(socket){
+        socket.onopen=socket.onmessage=socket.onclose=null
+        socket.close()
+        socket=null
+      }
+    }
+    function offline(){
+      disconnect()
+      setStatus('offline')
+    }
+    function online(){
+      disconnect()
+      attempt=0
+      connect()
+      refresh()
+    }
     function connect(){
+      if(!navigator.onLine)return offline()
       if(stopped)return
       setStatus('connecting')
       socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/game-sync')
@@ -59,10 +78,12 @@ export function useGameSync(game,isDM,setBoard){
         retry=setTimeout(connect,Math.min(15000,1000*2**attempt++))
       }
     }
+    window.addEventListener('offline',offline)
+    window.addEventListener('online',online)
     connect()
     const fallback=isDM?setInterval(combat,5000):null
     window.addEventListener('focus',refresh)
-    return ()=>{stopped=true;clearTimeout(timer);clearTimeout(mapTimer);clearTimeout(sceneTimer);clearTimeout(retry);clearInterval(fallback);socket.close();window.removeEventListener('focus',refresh)}
+    return ()=>{stopped=true;clearTimeout(timer);clearTimeout(mapTimer);clearTimeout(sceneTimer);clearInterval(fallback);disconnect();window.removeEventListener('offline',offline);window.removeEventListener('online',online);window.removeEventListener('focus',refresh)}
   },[game,isDM,setBoard])
   return game?status:''
 }

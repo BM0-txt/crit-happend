@@ -1,3 +1,7 @@
+import PanelIcon from './PanelIcon.jsx'
+import {Preview} from './BattleMap.jsx'
+import {createPortal} from 'react-dom'
+import './live.css'
 import {useLanguage} from '../language.jsx'
 import Monitor from './Monitor.jsx'
 import Transfer from './Transfer.jsx'
@@ -9,8 +13,28 @@ function read(key){
   try{return restore(JSON.parse(localStorage.getItem(key)))}catch{return restore(null)}
 }
 function toggle(xs,id){return xs.includes(id)?xs.filter(v=>v!==id):[...xs,id]}
-export default function Workspace({base,covered,storage,quick,openMap,mapPanel,children}){
-  const {t}=useLanguage()
+export default function Workspace({settings,base,covered,storage,quick,openMap,mapPanel,children}){
+  const {t,lang}=useLanguage()
+  const en=lang==='en'
+  const modeKey=storage+':dashboard'
+  const [modern,setModern]=useState(()=>{if(location.hash==='#dashboard')return true;try{return localStorage.getItem(modeKey)==='new'}catch{return false}})
+  useEffect(()=>{
+    function enterDashboard(){if(location.hash==='#dashboard')setModern(true)}
+    window.addEventListener('hashchange',enterDashboard)
+    return ()=>window.removeEventListener('hashchange',enterDashboard)
+  },[])
+  const [panel,pick]=useState('script')
+  const [turnHost,setTurnHost]=useState(null)
+  const rail=panel==='group'?'party':'group'
+  const search=useRef(null)
+  const [query,filter]=useState('')
+  const commandName=id=>id==='settings'?(en?'Settings':'Postavke'):id==='sound'?'Soundboard':t(labels[id])
+  const results=[...Object.keys(labels),'sound','settings'].filter(id=>commandName(id).toLowerCase().includes(query.trim().toLowerCase()))
+  function toggleMode(){
+    if(location.hash==='#dashboard')history.replaceState(null,'',location.pathname+location.search)
+    setModern(!modern)
+    try{localStorage.setItem(modeKey,modern?'classic':'new')}catch{}
+  }
   const [book,set]=useState(()=>read(storage))
   const {active,spaces}=book,space=spaces[active],prefs=space.prefs
   const [focus,focusOn]=useState(null)
@@ -27,6 +51,26 @@ export default function Workspace({base,covered,storage,quick,openMap,mapPanel,c
   const drag=useRef(null)
   const [warning,warn]=useState('')
   const nodes=useRef({})
+  React.useLayoutEffect(()=>{
+    const el=settings?.current
+    if(!modern||!el)return
+    el.popover='auto'
+    el.classList.add('dmTool')
+    return ()=>{el.removeAttribute('popover');el.classList.remove('dmTool')}
+  },[modern,settings])
+  const [sound,setSound]=useState(null)
+  React.useLayoutEffect(()=>{
+    if(!modern)return
+    const el=nodes.current.script?.closest('fieldset')?.querySelector('.soundboard')
+    if(!el)return
+    el.popover='auto'
+    el.classList.add('dmTool')
+    setSound(el)
+    return ()=>{el.removeAttribute('popover');el.classList.remove('dmTool');setSound(null)}
+  },[modern,base])
+  useEffect(()=>{
+    if(covered)document.querySelector('.dmTool:popover-open')?.hidePopover()
+  },[covered])
   const views=Object.fromEntries(React.Children.toArray(children).map(child=>[child.props.panelId||child.props['data-panel-id'],child])||[])
   function persist(next){
     set(next)
@@ -52,10 +96,18 @@ export default function Workspace({base,covered,storage,quick,openMap,mapPanel,c
     else persist({...book,spaces:spaces.map((s,i)=>i===active?{...s,name:value}:s)})
   }
   function launch(id){
+    if(modern){
+      const tool=id==='settings'?settings.current:id==='sound'?sound:id==='dice'?nodes.current.dice:null
+      if(tool){tool.showPopover();tool.scrollTop=0;tool.focus({preventScroll:true});return}
+      document.querySelector('.dmTool:popover-open')?.hidePopover()
+    }
     if(has(actions,id)){quick.current?.(id);return}
-    if(groups[id])activate({...tabs,[groups[id]]:id})
-    if(focus)focusOn(id)
-    else if(prefs.hidden.includes(id))save({hidden:toggle(prefs.hidden,id)})
+    if(modern)pick(id)
+    else {
+      if(groups[id])activate({...tabs,[groups[id]]:id})
+      if(focus)focusOn(id)
+      else if(prefs.hidden.includes(id))save({hidden:toggle(prefs.hidden,id)})
+    }
     requestAnimationFrame(()=>{
       const node=nodes.current[id]
       if(id==='map'&&mapPanel.current){
@@ -63,24 +115,28 @@ export default function Workspace({base,covered,storage,quick,openMap,mapPanel,c
         map.open=true
         if(map.ownerDocument!==document)map.ownerDocument.defaultView?.focus()
         map.querySelector('summary')?.focus({preventScroll:true})
-        map.scrollIntoView({block:'start'})
+        if(modern&&map.ownerDocument===document)node.scrollTop=0
+        else map.scrollIntoView({block:'start'})
         return
       }
       node?.focus({preventScroll:true})
-      node?.scrollIntoView({block:'start'})
+      if(!modern)node?.scrollIntoView({block:'start'})
     })
   }
   React.useImperativeHandle(openMap,()=>()=>launch('map'))
   useEffect(()=>{
     function press(e){
       if(document.querySelector('.dm.curtain'))return
+      if(modern&&e.ctrlKey&&e.code==='KeyK'&&!e.repeat&&!document.querySelector('dialog[open]')&&!e.target.closest?.('input,textarea,select,[contenteditable=true]')){
+        e.preventDefault();filter('');search.current.showModal();return
+      }
       if(!e.altKey||!e.shiftKey||e.ctrlKey||e.metaKey||e.repeat||e.defaultPrevented||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select,[contenteditable=true]'))return
       const id=Object.keys(prefs.keys).find(k=>e.code==='Digit'+prefs.keys[k])
       if(id){e.preventDefault();launch(id)}
     }
     window.addEventListener('keydown',press)
     return ()=>window.removeEventListener('keydown',press)
-  },[prefs,focus,book,tabs])
+  },[prefs,focus,book,tabs,modern,sound])
   function move(i,d){
     const order=[...prefs.order]
     order.splice(i+d,0,order.splice(i,1)[0])
@@ -115,7 +171,24 @@ export default function Workspace({base,covered,storage,quick,openMap,mapPanel,c
       }}><option value="">{t('Bez prečaca')}</option>{[...'123456789'].map(n=><option key={n} value={n} disabled={prefs.keys[id]!==n&&Object.values(prefs.keys).includes(n)}>Alt + Shift + {n}</option>)}</select>
     </div>
   }
+  const scene=views.map?.props.scene
+  const header=document.getElementById('dm-layout-controls')
+  const controls=<div className='dmMode'>
+      {modern&&<strong className="dmLocation">{views.group.props.board.game.details.title} · {scene?.def.title}</strong>}
+      <button className="alt" onClick={toggleMode}>{modern?(en?'Classic layout':'Stari raspored'):(en?'New Dashboard':'Novi Dashboard')}</button>
+      {modern&&<button onClick={()=>{filter('');search.current.showModal()}}>{en?'Commands':'Naredbe'} · Ctrl + K</button>}
+    </div>
   return <>
+    {modern&&sound&&createPortal(<button className="dmDismiss alt" onClick={()=>sound.hidePopover()}>{en?'Close':'Zatvori'} ×</button>,sound)}
+    {header?createPortal(controls,header):controls}
+    {modern&&<dialog className="dmFind" ref={search} aria-label={en?'Commands':'Naredbe'}>
+      <input autoFocus placeholder={en?'Find a command':'Pronađi naredbu'} value={query} onChange={e=>filter(e.target.value)}
+        onKeyDown={e=>{if(e.key==='Enter'&&results.length){e.preventDefault();search.current.close();launch(results[0])}}}/>
+      {results.map(id=><button key={id} className="alt" onClick={()=>{search.current.close();launch(id)}}><PanelIcon id={id}/>{commandName(id)}</button>)}
+      {!results.length&&<p>{en?'No matches':'Nema rezultata'}</p>}
+      <button onClick={()=>search.current.close()}>{en?'Close':'Zatvori'}</button>
+    </dialog>}
+    <div hidden={modern}>
     <nav aria-label={t('Omiljene radnje')}>{prefs.stars.map(id=><button key={id} className="alt" onClick={()=>launch(id)}>{t(labels[id])}{prefs.keys[id]&&<small> · Alt ⇧ {prefs.keys[id]}</small>}</button>)}</nav>
     <div className="spaceBar">
       <label>{t('Radni prostor')} <select value={active} onChange={e=>select(Number(e.target.value))}>{spaces.map((s,i)=><option key={i} value={i}>{s.name}</option>)}</select></label>
@@ -153,16 +226,35 @@ export default function Workspace({base,covered,storage,quick,openMap,mapPanel,c
       <button className="alt" onClick={()=>{if(confirm(t('Vratiti početni raspored, omiljene radnje i prečace?')))save(defaults)}}>{t('Vrati početne postavke')}</button>
     </details>
     {warning&&<p role="alert">{t(warning)}</p>}
-    <PanelNavigation.Provider value={launch}><div className="grid" style={{zoom:prefs.scale/100,gridTemplateColumns:prefs.column||focus?'minmax(0,1fr)':undefined}}>
+    </div>
+    <PanelNavigation.Provider value={launch}><div data-panel={modern?panel:undefined} className={modern?"dmLive":"grid"} style={modern?undefined:{zoom:prefs.scale/100,gridTemplateColumns:prefs.column||focus?'minmax(0,1fr)':undefined}}>
+      {modern&&<nav className="dmSections" aria-label="Dashboard">
+        {['script','map','combat','group','dice','sound','party','cast','journal','screen','approvals','polls','prep','sessions','settings'].map(id=>
+          <button key={id} className="alt" aria-pressed={panel===id} onClick={()=>launch(id)}><PanelIcon id={id}/>{id==='script'?'Dashboard':commandName(id)}</button>)}
+      </nav>}
       {prefs.order.map(id=>{
         const members=siblings(id),first=members[0]||id,selected=tabs[groups[id]]
-        const visible=focus?focus===id:opened.includes(id)&&id===(members.includes(selected)?selected:first)
-        return <div key={id} data-work={id} ref={el=>{nodes.current[id]=el}} tabIndex={-1} hidden={!visible}
-          style={{minWidth:0,order:prefs.order.indexOf(first),gridColumn:prefs.compact.includes(first)?'auto':'1/-1'}}>
-          {!focus&&members.length>1&&<nav className="panelStrip" aria-label={t('Kartice')+' '+groups[id]}>
+        const diceTool=modern&&id==='dice'
+        const visible=modern?(diceTool||id===panel||id===rail):focus?focus===id:opened.includes(id)&&id===(members.includes(selected)?selected:first)
+        return <div key={id} data-work={id} popover={diceTool?'auto':undefined} className={diceTool?'dmTool':undefined} ref={el=>{nodes.current[id]=el}} tabIndex={-1} hidden={!visible}
+          style={modern?{gridArea:id===rail?"rail":"main"}:{minWidth:0,order:prefs.order.indexOf(first),gridColumn:prefs.compact.includes(first)?'auto':'1/-1'}}>
+          {!modern&&!focus&&members.length>1&&<nav className="panelStrip" aria-label={t('Kartice')+' '+groups[id]}>
             {members.map(k=><button key={k} className="alt" aria-pressed={id===k} onClick={()=>launch(k)}>{t(panels[k])}</button>)}
           </nav>}
-          <Monitor id={id} covered={covered} visible={visible} scale={prefs.scale}>{views[id]}</Monitor>
+          {modern&&id==='script'&&visible&&<section className="sceneOverview">
+            <div><div><small>{en?'ACTIVE SCENE':'AKTIVNA SCENA'}</small><h2>{scene?.def.title||(en?'No active scene':'Nema aktivne scene')}</h2></div>
+              <button className="alt" onClick={()=>launch('map')}>{en?'Open map':'Otvori mapu'} ↗</button></div>
+            {scene?.def.mapId&&<div className="sceneMini"><Preview key={scene.def.mapId} base={base} id={scene.def.mapId} dm compact/></div>}
+          </section>}
+          {diceTool&&<button className="dmDismiss alt" onClick={()=>nodes.current.dice.hidePopover()}>{en?'Close':'Zatvori'} ×</button>}
+          {modern&&id===rail&&<>
+            <div ref={setTurnHost} className="dmTurnHost"/>
+            <section className="dmShortcuts">
+              <strong>{t('Brze radnje')}</strong>
+              <div>{['note','npc','dice','sound'].map(key=><button key={key} className="alt" title={commandName(key)} aria-label={commandName(key)} onClick={()=>launch(key)}><PanelIcon id={key}/>{commandName(key)}</button>)}</div>
+            </section>
+          </>}
+          <Monitor id={id} covered={covered} visible={visible} scale={prefs.scale}>{modern&&id==='journal'?React.cloneElement(views[id],{activePanel:visible}):modern&&id==='map'?React.cloneElement(views[id],{modern:true}):modern&&id==='party'?React.cloneElement(views[id],{showPlayers:()=>launch('party')}):modern&&id==='script'?React.cloneElement(views[id],{modern:true,reading:visible}):diceTool?React.cloneElement(views[id],{tool:true,turnHost}):modern&&id==='combat'?React.cloneElement(views[id],{turnHost,inspect:()=>launch('combat')}):modern&&id==='group'?React.cloneElement(views[id],{compact:panel!=='group',expand:()=>launch('group')}):views[id]}</Monitor>
         </div>
       })}
     </div></PanelNavigation.Provider>

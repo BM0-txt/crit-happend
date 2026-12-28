@@ -4,7 +4,7 @@ import {api} from './api.js'
 import {Visual} from './Visual.jsx'
 import {usePoll} from './usePoll.js'
 
-export function Preview({base,id,dm,edit=false}){
+export function Preview({base,id,dm,edit=false,compact=false,modern=false}){
   const {t:tr}=useLanguage()
   const [status,say]=useState('')
   async function share(){
@@ -22,19 +22,20 @@ export function Preview({base,id,dm,edit=false}){
     const image=map.asset?(await api(base+'/assets')).find(a=>a.asset===map.asset):null
     return {image,map:{...map,fog:false,cells:{}}}
   },base+id+dm,5000,false,'map-refresh')
+  if(compact)return error?<p>{tr("Karta nije dostupna. Provjeri prava pristupa i odabir karte.")}</p>:visual?<Visual interactive={false} base={base} visual={visual} dm={dm}/>:<p>{tr("Ucitavanje karte.")}</p>
   return <>
     {edit&&dm&&visual&&<><button onClick={share}>{tr("Dodijeli kartu grupi")}</button><small>{status}</small></>}
     <p className={dm?'warn':''}>{dm?tr("Samo DM · prikazane su i skrivene oznake i pozadina bez magle."):tr("Pregled za grupu · ništa se ne objavljuje.")}</p>
     <button className="alt" onClick={refresh}>{tr("Osvježi kartu")}</button>
-    {error?<p role="alert">{tr("Karta nije dostupna. Provjeri prava pristupa i odabir karte.")}</p>:visual?<Visual interactive key={id+dm} base={base} visual={visual} dm={dm} refreshMap={edit&&dm?refresh:null}/>:<p>{tr("Učitavanje karte…")}</p>}
+    {error?<p role="alert">{tr("Karta nije dostupna. Provjeri prava pristupa i odabir karte.")}</p>:visual?<Visual modern={modern} interactive key={id+dm} base={base} visual={visual} dm={dm} refreshMap={edit&&dm?refresh:null}/>:<p>{tr("Učitavanje karte…")}</p>}
   </>
 }
-function MapView({base,id}){
+function MapView({base,id,modern}){
   const {t:tr}=useLanguage()
   const [dm,set]=useState(false)
   return <>
     <label><input type="checkbox" checked={dm} onChange={e=>set(e.target.checked)}/> {tr("Prikaži privatne slojeve DM-a")}</label>
-    <Preview edit key={id+dm} base={base} id={id} dm={dm}/>
+    <Preview modern={modern} edit key={id+dm} base={base} id={id} dm={dm}/>
   </>
 }
 function NewMap({base,created,cancel}){
@@ -83,7 +84,7 @@ function NewMap({base,created,cancel}){
     </fieldset>
   </form>
 }
-function Picker({base,scene}){
+function Picker({base,scene,modern}){
   const {t:tr}=useLanguage()
   const linked=scene?.def.mapId
   const [maps,error,refresh]=usePoll(()=>api(base+'/maps'),JSON.stringify([base,linked]),30000)
@@ -92,7 +93,7 @@ function Picker({base,scene}){
   if(creating)return <NewMap base={base} cancel={()=>create(false)} created={id=>{choose(id);create(false);refresh()}}/>
   if(error)return <p role="alert">{tr("Popis karata nije dostupan.")}</p>
   if(!maps)return <p>{tr("Učitavanje…")}</p>
-  const add=<button className="alt" onClick={()=>create(true)}>{tr("Nova karta")}</button>
+  const add=<button className="alt mapAdd" onClick={()=>create(true)}>{tr("Nova karta")}</button>
   if(!maps.length)return <><p>{tr("U ovoj igri još nema karata.")}</p>{add}</>
   const id=choice||linked
   const selected=maps.find(m=>m.id===id)
@@ -107,15 +108,15 @@ function Picker({base,scene}){
       !selected?<p role="alert">{tr("Karta nije dostupna.")} <button onClick={refresh}>{tr("Osvježi popis")}</button></p>:
       <>
         <strong>{tr("Otvorena karta ·")} {selected.title}</strong>
-        <MapView key={JSON.stringify([id,choice?null:scene?.id])} base={base} id={id}/>
+        <MapView modern={modern} key={JSON.stringify([id,choice?null:scene?.id])} base={base} id={id}/>
       </>}
   </>
 }
-export default function BattleMap({base,scene,mapPanel}){
+export default function BattleMap({base,scene,mapPanel,modern}){
   const {t:tr}=useLanguage()
   const [open,set]=useState(false)
-  return <details ref={mapPanel} onToggle={e=>set(e.currentTarget.open)}>
+  return <details className="mapPicker" ref={mapPanel} onToggle={e=>set(e.currentTarget.open)}>
     <summary>{tr("Karta")}</summary>
-    {open&&<Picker base={base} scene={scene}/>}
+    {open&&<Picker modern={modern} base={base} scene={scene}/>}
   </details>
 }

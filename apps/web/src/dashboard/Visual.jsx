@@ -1,3 +1,4 @@
+import {movementRange,MovementOverlay} from './MovementOverlay.jsx'
 import {useLanguage} from '../language.jsx'
 import React,{useEffect,useId,useState} from 'react'
 import {api} from './api.js'
@@ -8,7 +9,7 @@ import {DrawTools,Mark} from './DrawTools.jsx'
 import {MeasureTools,MeasureOverlay,previewMeasurement} from './Measure.jsx'
 import {FogControls,FogOverlay,rectangle} from './FogControls.jsx'
 
-function ImageView({base,image,dm}){
+export function ImageView({base,image,dm}){
   const {t:tr}=useLanguage()
   const [url,set]=useState(null)
   useEffect(()=>{
@@ -20,20 +21,39 @@ function ImageView({base,image,dm}){
   },[base,image.asset,image.revision,image.background])
   return url?<img src={url} alt={dm?tr("Privatna karta"):tr("Prikaz za grupu")} style={{width:'100%',height:'100%',objectFit:'contain'}}/>:<span>{url===false?tr("Slika nije dostupna."):tr("Učitavanje slike…")}</span>
 }
-export function Visual({base,visual,dm=false,interactive=false,refreshMap,playerControls}){
+export function Visual({base,visual,dm=false,interactive=false,refreshMap,playerControls,initialMove=null,movement,modern=false}){
   const {t:tr}=useLanguage()
-  const [plan,stage]=useState(null)
+  const [tool,setTool]=useState('')
+  const {lang}=useLanguage()
+  const toolBar=React.useRef(null)
+  const [plan,stage]=useState(initialMove)
+  const tabbed=modern&&!!refreshMap
+  const activeTool=plan?(plan.draw?'draw':plan.fog?'fog':plan.measure?'measure':plan.object?'object':'tokens'):tool
+  React.useLayoutEffect(()=>{
+    const bar=toolBar.current
+    if(!bar)return
+    const panel=bar.closest('[data-work=map]')
+    if(!activeTool){if(panel)panel.scrollTop=0;return}
+    const options=bar.nextElementSibling
+    if(options)options.scrollTop=0
+    if(panel&&panel.scrollHeight>panel.clientHeight)
+      panel.scrollTop+=bar.getBoundingClientRect().top-panel.getBoundingClientRect().top-6
+  },[activeTool,!!plan,tabbed])
   const [destination,aim]=useState(null)
   const [origin,anchor]=useState(null)
   const [trail,trace]=useState([])
   function begin(next){stage(next);aim(null);anchor(null);trace([])}
   const [selection,select]=useState(null)
   const id=useId().replace(/[^a-zA-Z0-9]/g,'')
+  const map=visual?.map
+  const mover=movement&&!movement.disabled&&map&&plan?.version===map.version&&map.tokens.find(t=>t.controlled&&t.character===movement.id&&t.id===plan.id)
+  const range=React.useMemo(()=>movementRange(map,mover,movement?.remaining),[map,mover,movement?.remaining])
   if(!visual)return null
   const {image,map:m}=visual
   const picture=m?.background?<ImageView key={m.background} base={base} image={m}/>:
     image&&<ImageView dm={dm} key={image.asset+':'+image.revision} base={base} image={image}/>
   if(!m)return <div style={{maxHeight:'70vh',display:'grid',gridTemplateRows:'minmax(0,1fr)'}}>{picture}</div>
+  const pendingCount=tabbed?Object.keys(m.editor?.pending||{}).length:0
   const points=[...m.objects,...m.tokens]
   const keys=points.map((p,i)=>JSON.stringify([i<m.objects.length,p.id,p.title,p.label,p.x,p.y,i]))
   const active=keys.indexOf(selection)
@@ -55,18 +75,27 @@ export function Visual({base,visual,dm=false,interactive=false,refreshMap,player
     aim(cell)
   }
   return <>
-    {(refreshMap||playerControls)&&(!plan||plan.draw)&&<DrawTools base={base} map={m} dm={dm} plan={plan} begin={begin} draft={draft}/>}
-    {!plan?.draw&&playerControls?.({plan,begin,destination})}
-    {refreshMap&&(!plan||plan.fog)&&<FogControls base={base} map={m} refresh={refreshMap} plan={plan} begin={begin} box={rectangle(origin,destination)}/>}
-    {refreshMap&&(!plan||plan.measure)&&<MeasureTools map={m} plan={plan} begin={begin}/>}
-    {refreshMap&&!plan?.draw&&!plan?.measure&&!plan?.fog&&!plan?.object&&<TokenControls base={base} map={m} refresh={refreshMap} plan={plan} destination={destination} begin={begin}/>}
-    {refreshMap&&(!plan||plan.object)&&<ObjectControls base={base} map={m} selected={m.objects[active]} plan={plan} destination={destination} begin={begin} refresh={refreshMap}/>}
+    {tabbed&&<nav ref={toolBar} className="mapTools" aria-label={lang==='en'?'DM map tools':'DM alati karte'}>
+      {Object.entries(lang==='en'?{tokens:'Tokens',object:'Objects',draw:'Drawing',measure:'Measure',fog:'Fog'}:
+        {tokens:'Tokeni',object:'Objekti',draw:'Crtanje',measure:'Mjerenje',fog:'Magla'}).map(([key,label])=>
+        <button key={key} className="alt" aria-pressed={activeTool===key} disabled={!!plan}
+          onClick={()=>setTool(tool===key?'':key)}>{label}{key==='tokens'&&pendingCount>0?' · '+pendingCount:''}</button>)}
+    </nav>}
+    <div className={tabbed?'mapOptions':undefined} hidden={tabbed&&!activeTool} style={tabbed?undefined:{display:'contents'}}>
+    {(!tabbed||activeTool==='draw')&&(refreshMap||playerControls)&&(!plan||plan.draw)&&<DrawTools base={base} map={m} dm={dm} plan={plan} begin={begin} draft={draft}/>}
+    {!plan?.draw&&playerControls?.({plan,begin,destination,range})}
+    {(!tabbed||activeTool==='fog')&&refreshMap&&(!plan||plan.fog)&&<FogControls base={base} map={m} refresh={refreshMap} plan={plan} begin={begin} box={rectangle(origin,destination)}/>}
+    {(!tabbed||activeTool==='measure')&&refreshMap&&(!plan||plan.measure)&&<MeasureTools map={m} plan={plan} begin={begin}/>}
+    {(!tabbed||activeTool==='tokens')&&refreshMap&&!plan?.draw&&!plan?.measure&&!plan?.fog&&!plan?.object&&<TokenControls base={base} map={m} refresh={refreshMap} plan={plan} destination={destination} begin={begin}/>}
+    {(!tabbed||activeTool==='object')&&refreshMap&&(!plan||plan.object)&&<ObjectControls base={base} map={m} selected={m.objects[active]} plan={plan} destination={destination} begin={begin} refresh={refreshMap}/>}
+    </div>
     <MapViewport interactive={interactive} style={{position:'relative',aspectRatio:m.width+'/'+m.height,background:'#080d19',maxHeight:'75vh',margin:'auto'}}>
       {picture}
       <svg aria-label={dm?tr("Karta DM-a"):tr("Karta grupe")} role="img" viewBox={'0 0 '+m.width+' '+m.height} style={{position:'absolute',inset:0,width:'100%',height:'100%'}}>
         <defs><pattern id={id} width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#9ab4d6" strokeOpacity=".45" strokeWidth=".04"/></pattern></defs>
         {m.fog&&Object.entries(m.cells).map(([k,v])=>{const [x,y]=k.split(',');return <rect key={k} x={x} y={y} width="1" height="1" fillOpacity={m.background?.12:1} fill={v==='visible'?'#30556b':'#1b2b42'}/>})}
         {m.grid==='square'&&<rect width="100%" height="100%" fill={'url(#'+id+')'}/>}
+        {mover&&<MovementOverlay token={mover} range={range} destination={destination}/>}
         {points.map((p,i)=><g key={i} onClick={interactive?()=>toggle(i):undefined} style={interactive?{cursor:"pointer"}:undefined} transform={'translate('+(p.x+.5)+' '+(p.y+.5)+')'}>
           <circle r=".42" fill={p.dead?'#242433':i<m.objects.length?'#ffd080':'#59ead6'} stroke={p.dead?'#ff9b9b':'none'} strokeWidth=".04"/>
           <text y={p.dead?'.21':'.16'} fontSize={p.dead?'.65':'.48'} textAnchor="middle" fill={p.dead?'#fff':'#101426'}>{p.dead?'☠':i+1}</text>
@@ -76,7 +105,7 @@ export function Visual({base,visual,dm=false,interactive=false,refreshMap,player
         {editing&&<>
           {plan.draw?draft&&<Mark mark={draft}/>:plan.measure?<MeasureOverlay result={result} shape={plan.shape} a={origin} b={destination}/>:
             plan.fog?<FogOverlay editor={m.editor} viewer={plan.viewer} box={rectangle(origin,destination)}/>:
-            destination&&<rect {...destination} width="1" height="1" fill="#42faff55" stroke="white" strokeWidth=".08"/>}
+            !mover&&destination&&<rect {...destination} width="1" height="1" fill="#42faff55" stroke="white" strokeWidth=".08"/>}
           <rect width={m.width} height={m.height} fill="transparent" style={{cursor:'crosshair'}}
             onPointerDown={e=>{e.stopPropagation();if(e.isPrimary&&e.button===0){e.currentTarget.setPointerCapture(e.pointerId);target(e)}}}
             onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)&&e.isPrimary)target(e)}}

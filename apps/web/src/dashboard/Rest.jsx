@@ -1,3 +1,4 @@
+import {isSaint} from '../../../../packages/shared/docSave.js'
 import {useLanguage} from '../language.jsx'
 import React,{useState} from 'react'
 
@@ -9,16 +10,20 @@ function Recovery({resources,kind,manual}){
 }
 
 export function RestInfo({battle,row}){
-  const {t:tr}=useLanguage()
+  const {t:tr,lang}=useLanguage()
   const {fight,active}=battle
   const unit=fight?.units.find(u=>u.controlled&&u.id===row.id)
   const manual=fight?.restMode==='manual'
+  const doc=isSaint(row.id)
+  const max=row.effective?.maxHp??row.sheet.maxHp
   return <details>
-    <summary>{tr("Odmor")}</summary>
+    <summary>{tr("Odmor")}{doc&&(' · '+(lang==='hr'?'Oporavak i resursi':'Recovery and resources'))}</summary>
     {!active||['active','paused'].includes(fight?.status)?<p>{tr("Odmor je moguć u aktivnoj sesiji izvan borbe.")}</p>:
     ['dead','archived'].includes(row.sheet.life)?<p>{tr("Odmor nije dostupan.")}</p>:manual?<p>{tr("DM ručno određuje oporavak.")}</p>:<>
       <p>{tr("DM potvrđuje odmor. Kratki odmor vraća dogovoreni broj HP-a do maksimuma.")}</p>
+      {doc&&<h4>{tr('Kratki odmor')} · HP {row.sheet.hp}/{max}</h4>}
       <Recovery resources={unit?.resources} kind="short"/>
+      {doc&&<h4>{tr('Dugi odmor')} · HP {max}/{max}</h4>}
       <p>{tr("Dugi odmor vraća puni HP i uklanja privremeni HP.")}</p>
       <Recovery resources={unit?.resources} kind="long"/>
     </>}

@@ -1,3 +1,5 @@
+import {isSaint} from '../../../../packages/shared/docSave.js'
+import DocEquipment from './DocEquipment.jsx'
 import {useLanguage} from '../language.jsx'
 import {searchKey} from './inventorySearch.js'
 import {GearIcon} from './GearIcon.jsx'
@@ -27,7 +29,7 @@ function Wallet({box,currencies,send}){
   </>
 }
 
-export default function Inventory({base,row,refresh}){
+export default function Inventory({base,row,refresh,inspector=false,jump}){
   const {t:tr}=useLanguage()
   const path=base+'/inventory'
   const [data,error,reload]=usePoll(()=>api(path),path)
@@ -37,6 +39,16 @@ export default function Inventory({base,row,refresh}){
   const [grid,toggle]=useState(false)
   const [busy,lock]=useState(false)
   const [message,notify]=useState('')
+  const jumpTarget=React.useRef(null)
+  React.useEffect(()=>{
+    if(!jump||!data)return
+    choose('');search('');setFilter('all')
+    requestAnimationFrame(()=>{
+      if(!jumpTarget.current)return notify('Nema predmeta za prikaz.')
+      jumpTarget.current.open=true
+      jumpTarget.current.scrollIntoView({block:'center'})
+    })
+  },[jump,!!data])
   if(!data)return error?<button onClick={reload}>{tr("Ponovno učitaj inventar")}</button>:<p>{tr("Učitavam inventar…")}</p>
   const {boxes,items,currencies}=data
   const keys=Object.keys(boxes).filter(k=>{
@@ -63,28 +75,34 @@ export default function Inventory({base,row,refresh}){
   const term=searchKey(query)
   const visible=Object.keys(bag.items).filter(k=>
     (filter==='all'||bag[filter].includes(k))&&searchKey([items[k].name,items[k].category].join(' ')).includes(term))
+  if(inspector)return <DocEquipment {...{row,items,bag,visible,send,busy,message}}/>
+  const doc=isSaint(row.id)
+  const tools=row.sheet.life==='dead'?<p>{tr('Inventar je dostupan samo za pregled.')}</p>:<>
+    {bag.kind==='personal'&&<Shared key={'shared:'+box} box={box} data={data} send={send}/>}
+    {bag.kind==='personal'&&<Trade key={'trade:'+box} box={box} data={data} send={send}/>}
+    {bag.kind==='personal'&&<Merchant key={'merchant:'+box} bag={bag} data={data} send={send}/>}
+    <Wallet key={'wallet:'+box+JSON.stringify(Object.keys(currencies))} box={bag} currencies={currencies} send={send}/>
+    </>
+  const filters=<>
+<label>{tr("Traži predmet ili kategoriju")}<input type="search" value={query} onChange={e=>search(e.target.value)}/></label>
+    <label>{tr("Prikaži")}<select value={filter} onChange={e=>setFilter(e.target.value)}>
+      <option value="all">{tr("Sve")}</option><option value="equipped">{tr("Opremljeno")}</option><option value="favorites">{tr("Omiljeno")}</option>
+    </select></label>
+    <button className="alt" onClick={()=>toggle(!grid)}>{grid?tr("Popis"):tr("Mreža")}</button>
+  </>
   return <fieldset className="pack" disabled={busy}>
     <label>{tr("Spremnik")}<select value={box} onChange={e=>{choose(e.target.value);search('');setFilter('all');notify('')}}>
       {keys.map(k=><option key={k} value={k}>{boxes[k].name}</option>)}
     </select></label>
     <p>{bag.grams} g {bag.mode!=='off'&&'/ '+bag.capacity+' g'} {bag.overloaded&&(" "+tr("· Preopterećenje"))}</p>
     <p role="status">{tr(message)}</p>
-    {row.sheet.life==='dead'?<p>{tr('Inventar je dostupan samo za pregled.')}</p>:<>
-    {bag.kind==='personal'&&<Shared key={'shared:'+box} box={box} data={data} send={send}/>}
-    {bag.kind==='personal'&&<Trade key={'trade:'+box} box={box} data={data} send={send}/>}
-    {bag.kind==='personal'&&<Merchant key={'merchant:'+box} bag={bag} data={data} send={send}/>}
-    <Wallet key={'wallet:'+box+JSON.stringify(Object.keys(currencies))} box={bag} currencies={currencies} send={send}/>
-    </>}
-    <label>{tr("Traži predmet ili kategoriju")}<input type="search" value={query} onChange={e=>search(e.target.value)}/></label>
-    <label>{tr("Prikaži")}<select value={filter} onChange={e=>setFilter(e.target.value)}>
-      <option value="all">{tr("Sve")}</option><option value="equipped">{tr("Opremljeno")}</option><option value="favorites">{tr("Omiljeno")}</option>
-    </select></label>
-    <button className="alt" onClick={()=>toggle(!grid)}>{grid?tr("Popis"):tr("Mreža")}</button>
+    {!doc&&tools}
+    {doc?<div className="bagFilters">{filters}</div>:filters}
     {!visible.length&&<p>{tr("Nema predmeta za prikaz.")}</p>}
     <div className={grid?'packGrid':'packList'} key={'items:'+box}>
       {visible.map(k=>{
         const item=items[k],on=bag.equipped.includes(k),bound=bag.bound.includes(k),fav=bag.favorites.includes(k)
-        return <details key={k}>
+        return <details key={k} ref={jump?.value===k?jumpTarget:null}>
           <summary><GearIcon name={item.name}/><span>{fav?'★ ':''}<span className="gearName">{item.name}</span>{grid?<span className="gearCount">{bag.items[k]}x</span>:<> × {bag.items[k]}</>} {on&&(" "+tr("· Opremljeno"))}</span></summary>
           <p>{item.weight} g · {item.identified?item.category||tr("Predmet"):tr("Neidentificirano")}</p>
           {item.description&&<p>{item.description}</p>}
@@ -118,5 +136,6 @@ export default function Inventory({base,row,refresh}){
         </details>
       })}
     </div>
+    {doc&&tools}
   </fieldset>
 }

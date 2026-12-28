@@ -1,3 +1,4 @@
+import {StatusBar} from './StatusBar.jsx'
 import {useLanguage,LanguageButton} from '../language.jsx'
 import {useGameSync} from './useGameSync.js'
 import Readiness from './Readiness.jsx'
@@ -58,6 +59,9 @@ function TrialEntry({failure}){
 
 export default function Dashboard({trial=false}){
   const {t,lang,locale}=useLanguage()
+  const settings=React.useRef(null)
+  const [libraryHost,setLibraryHost]=useState(null)
+  const [statusHost,setStatusHost]=useState(null)
   const quick=React.useRef(null)
   const openMap=React.useRef(null)
   const mapPanel=React.useRef(null)
@@ -65,6 +69,7 @@ export default function Dashboard({trial=false}){
   const [room,setRoom]=useState(null)
   const [user,setUser]=useState(null), [games,setGames]=useState([]), [board,setBoard]=useState(null)
   const [busy,setBusy]=useState(false), [error,setError]=useState(''), [hidden,setHidden]=useState(false)
+  const [docMode,setDocMode]=React.useState(false)
   const sync=useGameSync(room?room.game:board?.game.details.id,!room,setBoard)
   function clear(){
     delete sessionStorage.waitingRoom
@@ -102,7 +107,7 @@ export default function Dashboard({trial=false}){
   }
   useEffect(()=>{
     if(sessionStorage.dmToken)run(()=>load())
-    const hide=e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))setHidden(true)}
+    const hide=e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open],.dmTool:popover-open'))setHidden(true)}
     window.addEventListener('keydown',hide)
     return ()=>window.removeEventListener('keydown',hide)
   },[])
@@ -124,14 +129,22 @@ export default function Dashboard({trial=false}){
   return <>
     {hidden&&<div className="dm curtain"><button autoFocus onClick={()=>setHidden(false)}>{t('Zatvori zastor')}</button></div>}
     <main className="dm" hidden={hidden} inert={hidden} style={hidden?{display:'none'}:undefined}>
-    <header><a href="/">NEON SAINTS</a> / {room||code?t('Igrači'):t('DM ploča')}<LanguageButton/>
-      {sync&&<span className="gameSync">{t({connecting:'Povezivanje',live:'Uživo',polling:'Periodičko osvježavanje'}[sync])}</span>}
+    {room&&docMode?<header className="docTop">
+      <a href="/">NEON SAINTS</a><span>{lang==='en'?'Players':'Igrači'}</span>
+      {sync&&<span className="gameSync" role="status" data-sync={sync}>{sync==='offline'?(lang==='en'?'Offline':'Bez veze'):(lang==='en'?{connecting:'Connecting',live:'Live',polling:'Periodic refresh'}:{connecting:'Povezivanje',live:'Uživo',polling:'Periodičko osvježavanje'})[sync]}</span>}
+      <strong>{user?.profile?.displayName}</strong><LanguageButton/>
+      <button className="alt" onClick={()=>setHidden(true)}>{lang==='en'?'Curtain':'Zastor'} · Esc</button>
+      <button disabled={busy} className="alt" onClick={()=>run(async()=>{try{await api('/logout','POST')}finally{clear()}})}>{t('Odjava')}</button>
+    </header>:<header><a href="/">NEON SAINTS</a> / {room||code?t('Igrači'):t('DM ploča')}<LanguageButton/>
+      {sync&&<span className="gameSync" role="status" data-sync={sync}>{sync==='offline'?(lang==='en'?'Offline':'Bez veze'):t({connecting:'Povezivanje',live:'Uživo',polling:'Periodičko osvježavanje'}[sync])}</span>}
+      <span id="dm-layout-controls"/>
       {board&&!room&&<button onClick={()=>openMap.current?.()}>{t('Otvori kartu')}</button>}
       {board&&!room&&<Quick launcher={quick} key={board.base} board={board} live={live} update={patch=>setBoard(old=>old?.base===board.base?{...old,...patch}:old)}/>}
       <button onClick={()=>setHidden(true)}>{t('Zastor · Esc')}</button>
-    </header>
+    </header>}
     {error&&<p role="alert">{t(error)}</p>}
     {busy&&<p role="status">{t('Provjeravam stanje…')}</p>}
+    <StatusBar.Provider value={statusHost}>
     <fieldset disabled={busy}>
     {!user?<form className="login" onSubmit={submit(async(data,mode)=>{
       const auth=await api('/'+mode,'POST',data)
@@ -143,15 +156,21 @@ export default function Dashboard({trial=false}){
       <label>{t('Lozinka · najmanje 12 znakova')}<input type="password" name="password" required minLength={12} maxLength={256} autoComplete="current-password"/></label>
       <button value="login">{t('Prijavi se')}</button> <button className="alt" value="register">{t('Registriraj se')}</button>
     </form>:<>
-      <nav>{user.profile?.displayName}
+      {!(room&&docMode)&&<nav>{user.profile?.displayName}
         {!!games.length&&<select aria-label={t('Igra')} value={board?.game.details.id||''} onChange={e=>run(()=>load(e.target.value))}>
           <option value="" disabled>{t('Odaberi igru')}</option>
           {games.map(({details:g})=><option key={g.id} value={g.id}>{g.title}</option>)}
         </select>}
+        {board&&!room&&<div className="dmStatusBar" ref={setStatusHost}/>}
         {!room&&<button onClick={()=>run(()=>load(board?.game.details.id))}>{t('Osvježi')}</button>}
         <button className="alt" onClick={()=>run(async()=>{try{await api('/logout','POST')}finally{clear()}})}>{t('Odjava')}</button>
-      </nav>
-      {room?<WaitingRoom audioLive={sync==='live'} userId={user.id} room={room} leave={()=>{delete sessionStorage.waitingRoom;setRoom(null);run(()=>load())}}/>:<>
+      </nav>}
+      {room?<WaitingRoom setDocMode={setDocMode} docMode={docMode} audioLive={sync==='live'} userId={user.id} room={room} leave={()=>{delete sessionStorage.waitingRoom;setRoom(null);run(()=>load())}}/>:<>
+      <div className="dmSettings" ref={settings} tabIndex={-1}>
+      <div className="dmSettingsTitle">
+        <h2>{lang==='en'?'Settings':'Postavke'}</h2>
+        <button className="alt" onClick={()=>settings.current.hidePopover()}>{lang==='en'?'Close':'Zatvori'} ×</button>
+      </div>
       <details open={!!code}><summary>{t('Pridruži se igri')}</summary>
         <form onSubmit={submit(async data=>{
           const result=await api('/join','POST',{code:data.code.trim()})
@@ -175,11 +194,13 @@ export default function Dashboard({trial=false}){
           <button>{t('Kreiraj igru')}</button>
         </form>
       </details>
-      {board&&<Collection sessionId={live?.id} story={board.story} assets={board.assets} covered={hidden} key={'audio'+board.base} base={board.base} refresh={async()=>{
+      {board&&<div ref={setLibraryHost}/>}
+      </div>
+      {board&&<Collection libraryHost={libraryHost} sessionId={live?.id} story={board.story} assets={board.assets} covered={hidden} key={'audio'+board.base} base={board.base} refresh={async()=>{
         const assets=await api(board.base+'/assets')
         setBoard(old=>old?.base===board.base?{...old,assets}:old)
       }}/>}
-      {board&&<Workspace base={board.base} covered={hidden} key={board.base} storage={JSON.stringify(["dm-work-v1",user.id,board.base])} quick={quick} openMap={openMap} mapPanel={mapPanel}>
+      {board&&<Workspace settings={settings} base={board.base} covered={hidden} key={board.base} storage={JSON.stringify(["dm-work-v1",user.id,board.base])} quick={quick} openMap={openMap} mapPanel={mapPanel}>
         <BattleMap panelId="map" mapPanel={mapPanel} base={board.base} scene={board.story.nodes.find(n=>n.id===board.story.current)}/>
         <Approvals panelId="approvals" key={board.base} base={board.base} update={patch=>setBoard(old=>old?.base===board.base?{...old,...patch,review:(old.review||0)+1}:old)}/>
         <Polls panelId="polls" key={'polls'+board.base} base={board.base} live={live} dm revision={board.review}/>
@@ -189,14 +210,19 @@ export default function Dashboard({trial=false}){
         <Journal panelId="journal" key={'journal'+board.base} base={board.base}/>
         <Party panelId="party" revision={board.review} key={board.base} base={board.base} live={live} reload={()=>run(()=>load(board.game.details.id))} expired={clear}/>
         <article data-panel-id="sessions"><small>{t('01 / Sesije')}</small>
-          {board.sessions.filter(s=>s.status!=='ended').map(s=><div key={s.id}>
+          {board.sessions.filter(s=>s.status!=='ended').sort((a,b)=>Number(b===live)-Number(a===live)).map(s=><div key={s.id} data-session={s.id} className={s===live?'currentSession':undefined}>
             <h3>{s.title} · {t(labels[s.status])}</h3>
             {s.scheduled!=null&&<p>{new Date(s.scheduled).toLocaleString(locale)}</p>}
             {s===live?<><button onClick={()=>transition(s,s.status==='active'?'pause':'resume')}>{s.status==='active'?t('Pauziraj'):t('Nastavi')}</button> <button className="alt" onClick={()=>transition(s,'end')}>{t('Završi')}</button></>:<button disabled={!!live} onClick={()=>transition(s,'start')}>{t('Pokreni')}</button>}
           </div>)}
           <form onSubmit={submit(async data=>{
-            await api(board.base+'/sessions','POST',{title:data.title,scheduled:data.scheduled?new Date(data.scheduled).getTime():null})
-            await load(board.game.details.id)
+            const {session}=await api(board.base+'/sessions','POST',{title:data.title,scheduled:data.scheduled?new Date(data.scheduled).getTime():null})
+            await load(board.game.details.id,true)
+            requestAnimationFrame(()=>{
+              const item=document.querySelector('[data-session="'+CSS.escape(session)+'"]')
+              item?.parentElement.querySelector('form')?.reset()
+              item?.querySelector('button')?.focus()
+            })
           })}><input name="title" required placeholder={t('Naziv sesije')} aria-label={t('Naziv sesije')}/>
             <label>{t('Termin (neobavezno)')} <input type="datetime-local" name="scheduled"/></label>
             <button>{t('Dodaj sesiju')}</button></form>
@@ -220,5 +246,6 @@ export default function Dashboard({trial=false}){
       </>}
     </>}
     </fieldset>
+    </StatusBar.Provider>
   </main></>
 }

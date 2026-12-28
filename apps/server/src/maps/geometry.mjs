@@ -1,3 +1,4 @@
+import {segmentDistance} from '../../../../packages/shared/mapMovement.js'
 export function fail(statusCode=400){throw Object.assign(Error('Invalid map command'),{statusCode})}
 export function obj(v){if(!v||typeof v!=='object'||Array.isArray(v))fail();return v}
 export function text(v,n=120){if(typeof v!=='string'||!v.trim()||v.length>n)fail();return v.trim()}
@@ -36,30 +37,15 @@ export function fogFor(m,user){
  for(const k of Object.keys(fog))if(!['visible','explored'].includes(fog[k]))delete fog[k]
  return fog
 }
-function axial(x,y){
- const z=-x-y
- let a=Math.round(x),b=Math.round(y),c=Math.round(z)
- if(Math.abs(x-a)>Math.max(Math.abs(y-b),Math.abs(z-c)))a=-b-c
- else if(Math.abs(y-b)>Math.abs(z-c))b=-a-c
- return {x:a,y:b}
-}
 export function measure(m,path,allowed){
  if(path.length<2)fail()
  let distance=0
  const obstacles=new Set(Object.values(m.objects).filter(o=>o.blocked).map(cell))
+ const clear=allowed?p=>allowed(p)&&!obstacles.has(cell(p)):undefined
  for(let i=1;i<path.length;i++){
-   const a=path[i-1],dx=path[i].x-a.x,dy=path[i].y-a.y
-   const d=m.grid==='hex'?Math.max(Math.abs(dx),Math.abs(dy),Math.abs(dx+dy)):
-     m.grid==='square'?Math.max(Math.abs(dx),Math.abs(dy)):Math.hypot(dx,dy)
-   distance+=d*m.scale
-   if(allowed){
-     const n=Math.max(1,Math.ceil(d*4))
-     for(let j=1;j<=n;j++){
-       const x=a.x+dx*j/n,y=a.y+dy*j/n
-       const p=m.grid==='hex'?axial(x,y):m.grid==='square'?{x:Math.round(x),y:Math.round(y)}:{x,y}
-       if(!allowed(p)||obstacles.has(cell(p)))fail(409)
-     }
-   }
+   const length=segmentDistance(m,path[i-1],path[i],clear)
+   if(length===null)fail(409)
+   distance+=length
  }
  return Math.round(distance*1e6)/1e6
 }

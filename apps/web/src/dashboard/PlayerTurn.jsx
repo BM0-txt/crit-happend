@@ -1,3 +1,5 @@
+import {isSaint} from '../../../../packages/shared/docSave.js'
+import {PlayerMap} from './PlayerMap.jsx'
 import {EffectLabel} from './EffectLabel.jsx'
 import {useLanguage,useMessage} from '../language.jsx'
 import React,{useState} from 'react'
@@ -5,7 +7,9 @@ import {api} from './api.js'
 
 const labels={action:'Akcija',bonus:'Bonus akcija',reaction:'Reakcija'}
 export default function PlayerTurn({battle,base,row}){
-  const {t:tr}=useLanguage()
+  const {t:tr,lang}=useLanguage()
+  const mapDialog=React.useRef(null)
+  const [mapOpen,showMap]=useState(false)
   const {fight,active,reload}=battle
   const [busy,lock]=useState(false)
   const [message,notify]=useMessage()
@@ -39,6 +43,15 @@ export default function PlayerTurn({battle,base,row}){
   }
   return <div className="playerTurn">
     <h4 aria-live="polite">{tr("Runda")} {fight.round} · {paused?tr("Pauza"):unit.current?tr("Tvoj potez"):tr("Čekaš potez")}</h4>
+    {isSaint(row.id)&&<>
+      <ol className="docOrder" aria-label={lang==='hr'?'Redoslijed borbe':'Turn order'}>
+        {fight.units.map((u,i)=><li key={i} aria-current={u.current?'step':undefined}>
+          {u.current?'▶ ':''}{u.name||tr('Sudionik')} {u.initiative??''}
+        </li>)}
+      </ol>
+      {remaining!=null&&<div className="docMove">{lang==='hr'?'Preostalo kretanje':'Movement left'} · {remaining} / {t.speed} ft
+        <progress value={remaining} max={t.speed||1}/></div>}
+    </>}
     {t.blocked&&!needsSave&&<p>{tr("Lik trenutačno ne može djelovati.")}</p>}
     {saves&&<section aria-live="polite" className="deathSaves">
       <h4>{tr('Provjera smrti')}{saves.stable?' · '+tr('Stabiliziran'):''}</h4>
@@ -65,15 +78,30 @@ export default function PlayerTurn({battle,base,row}){
     </section>}
     {row.sheet.conditions?.map((name,i)=><p key={i}>{tr("Stanje ·")} {name}</p>)}
     {t.prepared&&<p>{tr("Pripremljeno ·")} {t.prepared}</p>}
+    {isSaint(row.id)&&<dialog className="moveDialog" ref={mapDialog} onClose={()=>showMap(false)} aria-label={lang==='hr'?'Kretanje na karti':'Move on map'}>
+      <header><strong>{lang==='hr'?'Kretanje':'Movement'} · {row.id} · {remaining} ft</strong>
+        <button type="button" className="alt" onClick={()=>mapDialog.current.close()}>{tr('Zatvori')} ×</button>
+      </header>
+      {mapOpen&&<PlayerMap embedded base={base} movement={{id:row.id,remaining,disabled:paused||!unit.current||t.blocked||!remaining,reload}}/>}
+    </dialog>}
     <fieldset disabled={busy||paused||t.blocked}>
       {Object.entries(labels).map(([slot,name])=><button key={slot} disabled={!t[slot]||(!unit.current&&slot!=='reaction')} onClick={()=>spend(slot)}>
         {tr(name)} · {!t[slot]?tr("potrošeno"):!unit.current&&slot!=='reaction'?tr("izvan poteza"):tr("iskoristi")}
       </button>)}
       <p>{tr("Prijeđeno:")} {t.moved}{remaining!=null&&(" "+tr("· Preostalo:")+" ")+remaining}</p>
-      {unit.current&&remaining>0&&<form key={t.moved} onSubmit={e=>{e.preventDefault();spend('move',{distance:Number(e.currentTarget.elements.distance.value)})}}>
+      {unit.current&&remaining>0&&(isSaint(row.id)?<div className="moveChoice">
+        <button type="button" onClick={()=>{showMap(true);mapDialog.current.showModal()}}>{lang==='hr'?'Kretanje na karti':'Move on map'} ↗</button>
+        <details><summary>{lang==='hr'?'Ručni unos bez pomaka tokena':'Manual entry without moving the token'}</summary>
+          <p>{lang==='hr'?'Potvrđeni pomak na karti već je uračunat.':'Confirmed map moves are already counted.'}</p>
+          <form key={t.moved} onSubmit={e=>{e.preventDefault();spend('move',{distance:Number(e.currentTarget.elements.distance.value)})}}>
         <label>{tr("Udaljenost")}<input required name="distance" type="number" min="1" max={remaining}/></label>
         <button>{tr("Zabilježi kretanje")}</button>
-      </form>}
+      </form>
+        </details>
+      </div>:<form key={t.moved} onSubmit={e=>{e.preventDefault();spend('move',{distance:Number(e.currentTarget.elements.distance.value)})}}>
+        <label>{tr("Udaljenost")}<input required name="distance" type="number" min="1" max={remaining}/></label>
+        <button>{tr("Zabilježi kretanje")}</button>
+      </form>)}
       {unit.current&&t.action&&<form onSubmit={e=>{e.preventDefault();const prepared=e.currentTarget.elements.plan.value.trim();if(prepared)spend('action',{prepared})}}>
         <label>{tr("Okidač i radnja")}<input required name="plan" maxLength={500} placeholder={tr("Kad se vrata otvore…")}/></label>
         <button>{tr("Pripremi akciju")}</button>
